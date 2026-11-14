@@ -38,3 +38,417 @@ UA = ("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 "
 
 def env(name, default=""):
     value = os.environ.get(name, "")
+    return value.strip() if value and value.strip() else default
+
+
+GEMINI_KEY = env("GEMINI_API_KEY")
+TG_TOKEN = env("TELEGRAM_BOT_TOKEN")
+CHANNEL = env("TELEGRAM_CHANNEL_ID")
+ADMIN = env("ADMIN_CHAT_ID")
+TARGET = env("TARGET", "channel")
+SIGNATURE = env("SIGNATURE")
+MAX_AGE_H = int(env("MAX_AGE_HOURS", "72"))
+_models = [m.strip() for m in env("GEMINI_MODEL", "gemini-2.5-flash").split(",") if m.strip()]
+MODELS = list(dict.fromkeys(_models + ["gemini-flash-latest", "gemini-2.5-flash-lite"]))
+
+EMOJIS = "🧠 🔭 🪐 🌌 🧬 🦠 🐋 🐜 🦕 🌋 🌊 ⚛️ 🧪 🔬 🧮 🏺 🌱 🦴 ❄️ 🔥 ⚡ 🛰️ 🐦 🐙".split()
+HASHTAGS = ("#космос #физика #биология #животные #человек #мозг #медицина #химия "
+            "#земля #климат #океан #археология #палеонтология #технологии "
+            "#математика #растения #история_науки").split()
+
+LOG = []
+
+
+def log(msg):
+    print(msg, flush=True)
+    LOG.append(msg)
+
+
+def flush_summary():
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write("\n".join(f"- {line}" for line in LOG) + "\n")
+
+
+def clean(text):
+    return re.sub(r"\s+", " ", text or "").strip()
+
+
+def norm_url(url):
+    url = url.split("#")[0]
+    url = re.sub(r"[?&](utm_[^=]+|cmpid|ref|src)=[^&]*", "", url)
+    return url.rstrip("/?&").lower()
+
+
+def words(text):
+    return set(w for w in re.findall(r"[a-zа-яё0-9]{4,}", text.lower()))
+
+
+def similar(a, b):
+    wa, wb = words(a), words(b)
+    if not wa or not wb:
+        return False
+    return len(wa & wb) / len(wa | wb) > 0.5
+
+
+# ---------- состояние ----------
+
+def load_state():
+    if STATE_FILE.exists():
+        try:
+            data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            data = {}
+    else:
+        data = {}
+    data.setdefault("urls", [])
+    data.setdefault("titles", [])
+    data.setdefault("topics", [])
+    return data
+
+
+def save_state(state):
+    state["urls"] = state["urls"][-3000:]
+    state["titles"] = state["titles"][-300:]
+    state["topics"] = state["topics"][-40:]
+    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+# ---------- источники ----------
+
+def load_sources():
+    sources = []
+    for line in SOURCES_FILE.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = [p.strip() for p in line.split("|")]
+        if len(parts) >= 2 and parts[1].startswith("http"):
+            sources.append({"name": parts[0], "url": parts[1]})
+    return sources
+
+
+def collect(sources, state):
+    now = time.time()
+    seen = set(state["urls"])
+    items = []
+    for src in sources:
+        try:
+            r = requests.get(src["url"], headers={"User-Agent": UA}, timeout=20)
+            r.raise_for_status()
+            feed = feedparser.parse(r.content)
+        except Exception as e:  # лента недоступна — просто пропускаем
+            log(f"⚠️ {src['name']}: лента не ответила ({str(e)[:80]})")
+            continue
+        fresh = 0
+        for e in feed.entries[:40]:
+            link, title = e.get("link", ""), clean(e.get("title", ""))
+            if not link or not title or norm_url(link) in seen:
+                continue
+            ts = e.get("published_parsed") or e.get("updated_parsed")
+            if ts and now - calendar.timegm(ts) > MAX_AGE_H * 3600:
+                continue
+            summary = clean(BeautifulSoup(e.get("summary", ""), "html.parser").get_text(" "))
+            items.append({"source": src["name"], "link": link, "title": title,
+                          "summary": summary[:400]})
+            fresh += 1
+        log(f"✓ {src['name']}: свежих {fresh}")
+    recent = state["titles"][-80:]
+    items = [i for i in items if not any(similar(i["title"], t) for t in recent)]
+    # убираем дубли одной новости из разных лент
+    unique = []
+    for i in items:
+        if not any(similar(i["title"], u["title"]) for u in unique):
+            unique.append(i)
+    return unique
+
+
+def fetch_article(url):
+    r = requests.get(url, headers={"User-Agent": UA, "Accept-Language": "ru,en;q=0.8"},
+                     timeout=25)
+    r.raise_for_status()
+    soup = BeautifulSoup(r.text, "html.parser")
+    for tag in soup(["script", "style", "nav", "header", "footer", "aside",
+                     "form", "noscript", "figure", "button"]):
+        tag.decompose()
+    root = soup.find("article") or soup.find("main") or soup.body or soup
+    paras = [clean(p.get_text(" ")) for p in root.find_all(["p", "h2", "h3", "li"])]
+    paras = [p for p in paras if len(p) > 40]
+    return "\n".join(dict.fromkeys(paras))[:15000]
+
+
+# ---------- Gemini ----------
+
+def gemini(prompt, temperature=0.4):
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": temperature,
+                                 "responseMimeType": "application/json"}}
+    last = ""
+    for model in MODELS:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        for attempt in range(3):
+            try:
+                r = requests.post(url, json=body, timeout=180,
+                                  headers={"x-goog-api-key": GEMINI_KEY})
+            except requests.RequestException as e:
+                last = str(e)
+                time.sleep(5)
+                continue
+            if r.status_code == 200:
+                try:
+                    parts = r.json()["candidates"][0]["content"]["parts"]
+                    text = "".join(p.get("text", "") for p in parts)
+                    text = re.sub(r"^```(?:json)?|```$", "", text.strip()).strip()
+                    return json.loads(text)
+                except Exception as e:
+                    last = f"{model}: непонятный ответ ({e})"
+                    time.sleep(2)
+                    continue
+            last = f"{model}: HTTP {r.status_code} {r.text[:200]}"
+            if r.status_code in (429, 500, 502, 503):
+                time.sleep(20 * (attempt + 1))
+                continue
+            break  # 400/403/404 — пробуем следующую модель
+        log(f"⚠️ модель {model} не сработала, пробую следующую")
+    raise RuntimeError(f"Gemini недоступен: {last}")
+
+
+RANK_PROMPT = """Ты главный редактор Telegram-канала «🧠 Удивительные факты и наука».
+Аудитория — любознательные неспециалисты. Из списка материалов выбери до 5 лучших для поста.
+
+Критерии:
+1. Вызывает реакцию «ого, не знал!»: неожиданное открытие, измерение, наблюдение, рекорд, загадка.
+2. Это наука: исследование, наблюдение, находка. НЕ политика, бизнес, финансирование,
+   кадровые новости, анонсы конференций, некрологи, реклама продуктов.
+3. НЕ медицинские советы, «чудо-средства», диеты, БАДы.
+4. Разнообразие: недавно в канале были темы {recent}. Не повторяй одну тему подряд.
+
+Материалы:
+{items}
+
+Верни JSON: {{"picks": [{{"id": <номер>, "why": "<коротко>"}}]}} — лучшие первыми."""
+
+WRITE_PROMPT = """Ты автор Telegram-канала «🧠 Удивительные факты и наука». Напиши пост на русском
+по ИСТОЧНИКУ ниже.
+
+Жёсткие правила:
+- Используй ТОЛЬКО факты из ИСТОЧНИКА. Ничего не добавляй из своих знаний.
+- Числа, единицы, даты, имена и названия — ровно как в источнике. Единицы не пересчитывай.
+- Гипотезу не выдавай за доказанный факт: «учёные предполагают», «по данным одного исследования».
+- Если исследование на животных или клетках — так и скажи.
+- Без кликбейта, без «учёные в шоке», без восклицательных знаков подряд.
+- Объём всего поста 300–450 знаков, не больше. Простые слова, короткие предложения, без воды.
+
+ИСТОЧНИК ({source}, заголовок: «{title}»):
+\"\"\"
+{text}
+\"\"\"
+{fix}
+Верни JSON:
+{{
+ "emoji": "<одно из: {emojis}>",
+ "title": "<заголовок до 70 знаков, интригующий, но честный>",
+ "hook": "<одна фраза-крючок>",
+ "body": "<1–2 коротких абзаца, разделённых пустой строкой>",
+ "wow": "<один короткий вывод в одну фразу: почему это удивительно; можно пустую строку>",
+ "hashtags": ["1–3 тега только из списка: {tags}"],
+ "claims": [{{"claim": "<каждое фактическое утверждение поста>",
+             "evidence": "<дословная короткая цитата из ИСТОЧНИКА на его языке>"}}]
+}}"""
+
+CHECK_PROMPT = """Ты строгий фактчекер научного Telegram-канала. Сверь ПОСТ с ИСТОЧНИКОМ.
+
+Проверь каждое утверждение поста: числа, единицы, даты, имена, названия, причинно-следственные
+связи, сравнения и превосходные степени («впервые», «самый»). Отметь как проблему:
+- утверждение, которого нет в источнике (даже если оно верное в целом);
+- искажение чисел, единиц, перевода;
+- преувеличение (в источнике «может», «предполагают», а в посте «доказали»);
+- умолчание о том, что исследование на животных/клетках или что это предварительные данные.
+Верни "reject", если сам источник — не научный материал (реклама, политика, мнение).
+
+ИСТОЧНИК:
+\"\"\"
+{text}
+\"\"\"
+
+ПОСТ:
+\"\"\"
+{post}
+\"\"\"
+
+Верни JSON: {{"verdict": "pass" | "fix" | "reject",
+             "issues": [{{"text": "<фрагмент поста>", "problem": "<что не так>"}}]}}"""
+
+
+# ---------- проверка фактов кодом ----------
+
+def norm_numbers(text):
+    text = text.replace(" ", " ").replace(" ", " ")
+    text = re.sub(r"(?<=\d)[ ](?=\d{3}\b)", "", text)          # 12 500 -> 12500
+    text = re.sub(r"(?<=\d),(?=\d{3}\b)", "", text)            # 12,500 -> 12500
+    found = re.findall(r"\d+(?:[.,]\d+)?", text)
+    return {n.replace(",", ".") for n in found}
+
+
+def code_checks(post, source_text):
+    issues = []
+    src_nums = norm_numbers(source_text)
+    for n in norm_numbers(" ".join([post["title"], post["hook"], post["body"], post.get("wow", "")])):
+        if ("." in n or float(n) >= 10) and n not in src_nums:
+            issues.append({"text": n, "problem": "этого числа нет в источнике"})
+    src_words = words(source_text)
+    for c in post.get("claims", []):
+        ev = words(c.get("evidence", ""))
+        if ev and len(ev & src_words) / len(ev) < 0.7:
+            issues.append({"text": c.get("claim", ""),
+                           "problem": "приведённой цитаты нет в источнике"})
+    return issues
+
+
+# ---------- оформление и Telegram ----------
+
+def render(post, item):
+    esc = html.escape
+    body = "\n\n".join(esc(p.strip()) for p in post["body"].split("\n\n") if p.strip())
+    emoji = post.get("emoji") if post.get("emoji") in EMOJIS else "🧠"
+    parts = [f"{emoji} <b><i>{esc(post['title'].strip())}</i></b>", esc(post["hook"].strip()), body]
+    if post.get("wow", "").strip():
+        parts.append(f"💡 <b><i>{esc(post['wow'].strip())}</i></b>")
+    parts.append(f'🔗 Источник: <a href="{esc(item["link"], quote=True)}">{esc(item["source"])}</a>')
+    tags = [t for t in post.get("hashtags", []) if t in HASHTAGS][:3]
+    if tags:
+        parts.append(" ".join(tags))
+    if SIGNATURE:
+        parts.append(esc(SIGNATURE))
+    return "\n\n".join(parts)
+
+
+def tg(method, **payload):
+    r = requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/{method}", json=payload, timeout=30)
+    data = r.json()
+    if not data.get("ok"):
+        raise RuntimeError(f"Telegram {method}: {data.get('description')}")
+    return data["result"]
+
+
+def send_post(chat_id, text, link):
+    return tg("sendMessage", chat_id=chat_id, text=text, parse_mode="HTML",
+              link_preview_options={"url": link, "prefer_large_media": True,
+                                    "show_above_text": True})
+
+
+def notify_admin(text):
+    if ADMIN:
+        try:
+            tg("sendMessage", chat_id=ADMIN, text=text[:4000])
+        except Exception as e:
+            log(f"⚠️ не смог написать админу: {e}")
+
+
+# ---------- основной сценарий ----------
+
+def make_post(item, text, state):
+    fix = ""
+    for attempt in range(2):
+        post = gemini(WRITE_PROMPT.format(source=item["source"], title=item["title"], text=text,
+                                          fix=fix, emojis=" ".join(EMOJIS),
+                                          tags=" ".join(HASHTAGS)), temperature=0.6)
+        for key in ("title", "hook", "body"):
+            if not isinstance(post.get(key), str) or not post[key].strip():
+                raise ValueError(f"в ответе модели нет поля {key}")
+        plain = "\n".join([post["title"], post["hook"], post["body"], post.get("wow", "")])
+        issues = code_checks(post, text)
+        check = gemini(CHECK_PROMPT.format(text=text, post=plain), temperature=0)
+        verdict = check.get("verdict", "fix")
+        issues += check.get("issues", []) if verdict != "pass" else []
+        if verdict == "reject":
+            log(f"✗ фактчекер отклонил: {item['title'][:70]}")
+            return None
+        if not issues:
+            log(f"✓ проверка фактов пройдена (попытка {attempt + 1})")
+            return post
+        log(f"… замечания фактчекера ({len(issues)}), переписываю")
+        fix = ("\nПРЕДЫДУЩИЙ ВАРИАНТ ОТКЛОНЁН фактчекером. Исправь всё это, а спорное просто убери:\n"
+               + "\n".join(f"- «{i.get('text', '')}»: {i.get('problem', '')}" for i in issues) + "\n")
+    log(f"✗ не удалось исправить замечания: {item['title'][:70]}")
+    return None
+
+
+def main():
+    missing = [n for n, v in [("GEMINI_API_KEY", GEMINI_KEY), ("TELEGRAM_BOT_TOKEN", TG_TOKEN),
+                              ("TELEGRAM_CHANNEL_ID", CHANNEL)] if not v]
+    if missing:
+        log(f"Не заданы секреты: {', '.join(missing)}")
+        return 2
+    if TARGET == "admin" and not ADMIN:
+        log("Для тестового режима задайте секрет ADMIN_CHAT_ID")
+        return 2
+
+    state = load_state()
+    items = collect(load_sources(), state)
+    log(f"Кандидатов после фильтров: {len(items)}")
+    if not items:
+        notify_admin("🧠 Автоканал: нет свежих материалов, пост пропущен.")
+        return 1
+
+    items = items[:60]
+    listing = "\n".join(f"{n}. [{i['source']}] {i['title']} — {i['summary'][:200]}"
+                        for n, i in enumerate(items))
+    recent = ", ".join(state["topics"][-8:]) or "пока нет"
+    picks = gemini(RANK_PROMPT.format(items=listing, recent=recent), temperature=0.2).get("picks", [])
+    order = [p["id"] for p in picks if isinstance(p.get("id"), int) and 0 <= p["id"] < len(items)]
+    log(f"Редактор выбрал: {order}")
+
+    for idx in order[:5]:
+        item = items[idx]
+        log(f"→ пробую: {item['title'][:90]} ({item['source']})")
+        if TARGET != "admin":
+            state["urls"].append(norm_url(item["link"]))  # больше не предлагать этот материал
+        try:
+            text = fetch_article(item["link"])
+        except Exception as e:
+            log(f"✗ статья не скачалась: {str(e)[:100]}")
+            continue
+        if len(text) < 1200:
+            log(f"✗ мало текста ({len(text)} знаков) — вероятно, пейволл")
+            continue
+        try:
+            post = make_post(item, text, state)
+        except Exception as e:
+            log(f"✗ ошибка генерации: {str(e)[:200]}")
+            continue
+        if not post:
+            continue
+        message = render(post, item)
+        if len(message) > 3800:
+            log("✗ пост слишком длинный")
+            continue
+        if TARGET == "admin":
+            send_post(ADMIN, "🧪 ЧЕРНОВИК (в канал не ушёл)\n\n" + message, item["link"])
+            log("✓ черновик отправлен вам в личку")
+            return 0
+        send_post(CHANNEL, message, item["link"])
+        state["titles"].append(item["title"])
+        state["topics"].extend(post.get("hashtags", [])[:1] or [post["title"][:30]])
+        save_state(state)
+        log(f"✓ ОПУБЛИКОВАНО: {post['title']}")
+        return 0
+
+    save_state(state)
+    notify_admin("🧠 Автоканал: ни один материал не прошёл проверку, пост пропущен.\n\n"
+                 + "\n".join(LOG[-12:]))
+    return 1
+
+
+if __name__ == "__main__":
+    try:
+        code = main()
+    except Exception as e:
+        log(f"💥 сбой: {e}")
+        notify_admin(f"🧠 Автоканал: сбой запуска — {e}")
+        code = 1
+    flush_summary()
+    sys.exit(code)
+  
