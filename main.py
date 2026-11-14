@@ -48,8 +48,8 @@ ADMIN = env("ADMIN_CHAT_ID")
 TARGET = env("TARGET", "channel")
 SIGNATURE = env("SIGNATURE")
 MAX_AGE_H = int(env("MAX_AGE_HOURS", "72"))
-_models = [m.strip() for m in env("GEMINI_MODEL", "gemini-3.8-flash").split(",") if m.strip()]
-MODELS = list(dict.fromkeys(_models + ["gemini-3.5-flash-lite", "gemini-3.6-flash"]))
+_models = [m.strip() for m in env("GEMINI_MODEL", "gemini-3.5-flash-lite").split(",") if m.strip()]
+MODELS = list(dict.fromkeys(_models + ["gemini-3.6-flash", "gemini-3.8-flash"]))
 
 EMOJIS = "🧠 🔭 🪐 🌌 🧬 🦠 🐋 🐜 🦕 🌋 🌊 ⚛️ 🧪 🔬 🧮 🏺 🌱 🦴 ❄️ 🔥 ⚡ 🛰️ 🐦 🐙".split()
 HASHTAGS = ("#космос #физика #биология #животные #человек #мозг #медицина #химия "
@@ -245,7 +245,9 @@ WRITE_PROMPT = """Ты автор Telegram-канала «🧠 Удивител�
 - Если исследование на животных или клетках — так и скажи.
 - Без кликбейта, без «учёные в шоке», без восклицательных знаков подряд.
 - Объём всего поста 300–450 знаков, не больше. Простые слова, короткие предложения, без воды.
-
+- Названия университетов, городов и стран склоняй по-русски: «Тюбингенского университета», а не «Университета Тюбинген».
+- Вывод с 💡 не должен повторять заголовок: дай новую мысль, контекст или «почему это важно».
+- Не используй слова «уникальный», «невероятный», «сенсационный».
 ИСТОЧНИК ({source}, заголовок: «{title}»):
 \"\"\"
 {text}
