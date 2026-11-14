@@ -186,32 +186,37 @@ def gemini(prompt, temperature=0.4):
             "generationConfig": {"temperature": temperature,
                                  "responseMimeType": "application/json"}}
     last = ""
+    deadline = time.time() + 360  # не больше 6 минут на всё
     for model in MODELS:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        for attempt in range(3):
+        for attempt in range(2):
+            if time.time() > deadline:
+                raise RuntimeError(f"Gemini: вышло время. Последняя ошибка: {last}")
+            t0 = time.time()
             try:
-                r = requests.post(url, json=body, timeout=180,
+                r = requests.post(url, json=body, timeout=(10, 60),
                                   headers={"x-goog-api-key": GEMINI_KEY})
             except requests.RequestException as e:
-                last = str(e)
-                time.sleep(5)
+                last = f"{model}: {type(e).__name__}"
+                log(f"⚠️ {last} ({time.time() - t0:.0f} с)")
                 continue
             if r.status_code == 200:
                 try:
                     parts = r.json()["candidates"][0]["content"]["parts"]
                     text = "".join(p.get("text", "") for p in parts)
                     text = re.sub(r"^```(?:json)?|```$", "", text.strip()).strip()
+                    log(f"✓ {model} ответил за {time.time() - t0:.0f} с")
                     return json.loads(text)
                 except Exception as e:
                     last = f"{model}: непонятный ответ ({e})"
-                    time.sleep(2)
+                    log(f"⚠️ {last}")
                     continue
             last = f"{model}: HTTP {r.status_code} {r.text[:200]}"
+            log(f"⚠️ {last}")
             if r.status_code in (429, 500, 502, 503):
-                time.sleep(20 * (attempt + 1))
+                time.sleep(10)
                 continue
-            break  # 400/403/404 — пробуем следующую модель
-        log(f"⚠️ модель {model} не сработала, пробую следующую")
+            break  # 400/403/404 — следующая модель
     raise RuntimeError(f"Gemini недоступен: {last}")
 
 
