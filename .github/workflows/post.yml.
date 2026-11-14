@@ -1,0 +1,57 @@
+name: Post
+
+on:
+  schedule:
+    # Время в UTC. 07:17 и 17:17 UTC = 08:17 и 18:17 по Берлину зимой (летом на час позже).
+    # Минуты не ровные специально: в :00 у GitHub очередь и задержки.
+    - cron: "17 7 * * *"
+    - cron: "17 17 * * *"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "admin = черновик вам в личку, channel = сразу в канал"
+        type: choice
+        options: [admin, channel]
+        default: admin
+
+permissions:
+  contents: write
+
+concurrency:
+  group: post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Найти, проверить и опубликовать
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          SIGNATURE: ${{ vars.SIGNATURE }}
+          TARGET: ${{ github.event.inputs.target || 'channel' }}
+        run: python main.py
+
+      - name: Сохранить историю публикаций
+        if: always()
+        run: |
+          git config user.name "channel-bot"
+          git config user.email "channel-bot@users.noreply.github.com"
+          if [ -f state/posted.json ]; then
+            git add state/posted.json
+            git diff --cached --quiet || (git commit -m "state: $(date -u +%F_%H%M)" && git push)
+          fi
