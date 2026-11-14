@@ -1,0 +1,20 @@
+# Формат строки:  Название | ссылка на RSS
+# Строки с # в начале отключены. Недоступная лента просто пропускается (видно в логе запуска).
+
+# --- Англоязычные научные новости (полный текст обычно открыт) ---
+ScienceDaily | https://www.sciencedaily.com/rss/top/science.xml
+Phys.org | https://phys.org/rss-feed/
+Live Science | https://www.livescience.com/feeds/all
+Science News | https://www.sciencenews.org/feed
+Quanta Magazine | https://www.quantamagazine.org/feed/
+NASA | https://www.nasa.gov/feed/
+Smithsonian Magazine | https://www.smithsonianmag.com/rss/science-nature/
+
+# --- Русскоязычные ---
+N+1 | https://nplus1.ru/rss
+Naked Science | https://naked-science.ru/feed
+Элементы | https://elementy.ru/rss/news
+
+# --- Часто за пейволлом: включайте, если хотите попробовать ---
+# New Scientist | https://www.newscientist.com/feed/home/
+# Nature News | https://www.nature.com/nature.rss
