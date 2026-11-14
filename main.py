@@ -48,8 +48,8 @@ ADMIN = env("ADMIN_CHAT_ID")
 TARGET = env("TARGET", "channel")
 SIGNATURE = env("SIGNATURE")
 MAX_AGE_H = int(env("MAX_AGE_HOURS", "72"))
-_models = [m.strip() for m in env("GEMINI_MODEL", "gemini-2.5-flash").split(",") if m.strip()]
-MODELS = list(dict.fromkeys(_models + ["gemini-flash-latest", "gemini-2.5-flash-lite"]))
+_models = [m.strip() for m in env("GEMINI_MODEL", "gemini-3.8-flash").split(",") if m.strip()]
+MODELS = list(dict.fromkeys(_models + ["gemini-3.5-flash-lite", "gemini-3.6-flash"]))
 
 EMOJIS = "🧠 🔭 🪐 🌌 🧬 🦠 🐋 🐜 🦕 🌋 🌊 ⚛️ 🧪 🔬 🧮 🏺 🌱 🦴 ❄️ 🔥 ⚡ 🛰️ 🐦 🐙".split()
 HASHTAGS = ("#космос #физика #биология #животные #человек #мозг #медицина #химия "
