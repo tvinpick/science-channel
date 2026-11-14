@@ -12,7 +12,7 @@ on:
         description: "admin = черновик вам в личку, channel = сразу в канал"
         type: choice
         options: [admin, channel]
-        default: admin
+        default: channel
 
 permissions:
   contents: write
