@@ -408,7 +408,7 @@ def main():
     order = [p["id"] for p in picks if isinstance(p.get("id"), int) and 0 <= p["id"] < len(items)]
     log(f"Редактор выбрал: {order}")
 
-    for idx in order[:5]:
+    for idx in order + [i for i in range(len(items)) if i not in order][:5]:
         item = items[idx]
         log(f"→ пробую: {item['title'][:90]} ({item['source']})")
         if TARGET != "admin":
