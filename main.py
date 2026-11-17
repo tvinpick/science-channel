@@ -166,7 +166,7 @@ def collect(sources, state):
 
 
 def fetch_article(url):
-    r = requests.get(url, headers={"User-Agent": UA, "Accept-Language": "ru,en;q=0.8"},
+        r = requests.get(url, headers={"User-Agent": UA, "Accept-Language": "ru,en;q=0.8", "Accept": "text/html,application/xhtml+xml", "Referer": "https://www.google.com/"},
                      timeout=25)
     r.raise_for_status()
     soup = BeautifulSoup(r.text, "html.parser")
@@ -417,10 +417,14 @@ def main():
             text = fetch_article(item["link"])
         except Exception as e:
             log(f"✗ статья не скачалась: {str(e)[:100]}")
-            continue
-        if len(text) < 1200:
-            log(f"✗ мало текста ({len(text)} знаков) — вероятно, пейволл")
-            continue
+                        text = ""
+                        if len(text) < 1200:
+            if len(item["summary"]) >= 300:
+                text = item["summary"]
+                log("… полного текста нет, беру описание из ленты")
+            else:
+                log(f"✗ мало текста ({len(text)} знаков) — вероятно, пейволл")
+                continue
         try:
             post = make_post(item, text, state)
         except Exception as e:
