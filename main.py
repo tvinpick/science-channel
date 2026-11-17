@@ -166,7 +166,9 @@ def collect(sources, state):
 
 
 def fetch_article(url):
-        r = requests.get(url, headers={"User-Agent": UA, "Accept-Language": "ru,en;q=0.8", "Accept": "text/html,application/xhtml+xml", "Referer": "https://www.google.com/"},
+    r = requests.get(url, headers={"User-Agent": UA, "Accept-Language": "ru,en;q=0.8",
+                                   "Accept": "text/html,application/xhtml+xml",
+                                   "Referer": "https://www.google.com/"},
                      timeout=25)
     r.raise_for_status()
     soup = BeautifulSoup(r.text, "html.parser")
