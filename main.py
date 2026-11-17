@@ -419,8 +419,8 @@ def main():
             text = fetch_article(item["link"])
         except Exception as e:
             log(f"✗ статья не скачалась: {str(e)[:100]}")
-                        text = ""
-                        if len(text) < 1200:
+            text = ""
+        if len(text) < 1200:
             if len(item["summary"]) >= 300:
                 text = item["summary"]
                 log("… полного текста нет, беру описание из ленты")
