@@ -11,7 +11,10 @@
 Настройки берутся из переменных окружения (секреты GitHub Actions):
   GEMINI_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL_ID   — обязательно
   ADMIN_CHAT_ID   — ваш личный chat id: тестовые черновики и сообщения об ошибках
-  TARGET          — channel (по умолчанию) или admin (черновик вам в личку, без записи в историю)
+  TARGET          — review (по умолчанию): пост приходит вам в личку с кнопками
+                    «✅ В канал» / «❌ Отклонить»; channel — сразу в канал;
+                    admin — тестовый черновик без кнопок и без записи в историю
+  Запуск «python main.py approvals» только обрабатывает нажатия кнопок.
   GEMINI_MODEL    — модель или список через запятую (по умолчанию gemini-2.5-flash)
   SIGNATURE       — подпись в конце поста, например «🧠 @my_science_channel»
   MAX_AGE_HOURS   — насколько свежими должны быть материалы (по умолчанию 72)
@@ -45,7 +48,8 @@ GEMINI_KEY = env("GEMINI_API_KEY")
 TG_TOKEN = env("TELEGRAM_BOT_TOKEN")
 CHANNEL = env("TELEGRAM_CHANNEL_ID")
 ADMIN = env("ADMIN_CHAT_ID")
-TARGET = env("TARGET", "channel")
+TARGET = env("TARGET", "review")
+PER_SOURCE = 6  # не больше стольких свежих материалов с одного сайта
 SIGNATURE = env("SIGNATURE")
 MAX_AGE_H = int(env("MAX_AGE_HOURS", "72"))
 _models = [m.strip() for m in env("GEMINI_MODEL", "gemini-3.5-flash-lite").split(",") if m.strip()]
@@ -105,6 +109,9 @@ def load_state():
     data.setdefault("urls", [])
     data.setdefault("titles", [])
     data.setdefault("topics", [])
+    data.setdefault("sources", [])
+    data.setdefault("pending", {})
+    data.setdefault("tg_offset", 0)
     return data
 
 
@@ -112,6 +119,9 @@ def save_state(state):
     state["urls"] = state["urls"][-3000:]
     state["titles"] = state["titles"][-300:]
     state["topics"] = state["topics"][-40:]
+    state["sources"] = state["sources"][-20:]
+    week_ago = time.time() - 7 * 86400
+    state["pending"] = {k: v for k, v in state["pending"].items() if v.get("created", 0) > week_ago}
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
     STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -144,6 +154,8 @@ def collect(sources, state):
             continue
         fresh = 0
         for e in feed.entries[:40]:
+            if fresh >= PER_SOURCE:
+                break
             link, title = e.get("link", ""), clean(e.get("title", ""))
             if not link or not title or norm_url(link) in seen:
                 continue
@@ -170,7 +182,17 @@ def collect(sources, state):
     for i in items:
         if not any(similar(i["title"], u["title"]) for u in unique):
             unique.append(i)
-    return unique
+    # перемешиваем по очереди: 1-й с каждого сайта, потом 2-й и т.д. —
+    # чтобы в списке для редактора были все источники, а не только первые ленты
+    by_src = {}
+    for i in unique:
+        by_src.setdefault(i["source"], []).append(i)
+    mixed = []
+    while any(by_src.values()):
+        for lst in by_src.values():
+            if lst:
+                mixed.append(lst.pop(0))
+    return mixed
 
 
 DESKTOP_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -302,6 +324,8 @@ RANK_PROMPT = """Ты главный редактор Telegram-канала «�
    кадровые новости, анонсы конференций, некрологи, реклама продуктов.
 3. НЕ медицинские советы, «чудо-средства», диеты, БАДы.
 4. Разнообразие: недавно в канале были темы {recent}. Не повторяй одну тему подряд.
+5. Разнообразие источников: последние посты были из {recent_sources}. При сравнимом
+   интересе выбирай материал с ДРУГОГО сайта. В списке лучших — разные источники.
 
 Материалы:
 {items}
@@ -413,10 +437,67 @@ def tg(method, **payload):
     return data["result"]
 
 
-def send_post(chat_id, text, link):
+def send_post(chat_id, text, link, buttons=None):
+    extra = {"reply_markup": {"inline_keyboard": buttons}} if buttons else {}
     return tg("sendMessage", chat_id=chat_id, text=text, parse_mode="HTML",
               link_preview_options={"url": link, "prefer_large_media": True,
-                                    "show_above_text": True})
+                                    "show_above_text": True}, **extra)
+
+
+def remember_published(state, d):
+    state["titles"].append(d["title"])
+    state["topics"].append(d["topic"])
+    state["sources"].append(d["source"])
+
+
+# ---------- модерация: черновик в личку с кнопками ----------
+
+def process_approvals(state):
+    """Забирает нажатия кнопок «✅ В канал» / «❌ Отклонить» и выполняет их."""
+    if not ADMIN:
+        return
+    try:
+        updates = tg("getUpdates", offset=state["tg_offset"], timeout=0,
+                     allowed_updates=["callback_query"])
+    except Exception as e:
+        log(f"⚠️ не смог получить нажатия кнопок: {e}")
+        return
+    for u in updates:
+        state["tg_offset"] = u["update_id"] + 1
+        q = u.get("callback_query")
+        if not q or str(q.get("from", {}).get("id")) != str(ADMIN):
+            continue
+        action, _, pid = (q.get("data") or "").partition(":")
+        d = state["pending"].get(pid)
+        note, label = "", ""
+        if not d:
+            note = "Этот черновик уже обработан или устарел"
+        elif action == "pub":
+            try:
+                send_post(CHANNEL, d["text"], d["link"])
+                remember_published(state, d)
+                state["pending"].pop(pid)
+                note, label = "Опубликовано", "✅ Опубликовано в канале"
+                log(f"✓ ОПУБЛИКОВАНО после одобрения: {d['title'][:70]}")
+            except Exception as e:
+                note = f"Ошибка публикации: {str(e)[:150]}"
+                log(f"✗ {note}")
+        elif action == "rej":
+            state["pending"].pop(pid)
+            note, label = "Отклонено", "❌ Отклонено"
+            log(f"✓ отклонён черновик: {d['title'][:70]}")
+        try:
+            tg("answerCallbackQuery", callback_query_id=q["id"], text=note)
+        except Exception:
+            pass  # если нажали давно, Telegram уже не принимает ответ — не страшно
+        if label:
+            msg = q.get("message") or {}
+            try:
+                tg("editMessageReplyMarkup", chat_id=msg["chat"]["id"],
+                   message_id=msg["message_id"],
+                   reply_markup={"inline_keyboard": [[{"text": label, "callback_data": "done"}]]})
+            except Exception:
+                pass
 
 
 def notify_admin(text):
@@ -462,11 +543,15 @@ def main():
     if missing:
         log(f"Не заданы секреты: {', '.join(missing)}")
         return 2
-    if TARGET == "admin" and not ADMIN:
-        log("Для тестового режима задайте секрет ADMIN_CHAT_ID")
+    if TARGET in ("admin", "review") and not ADMIN:
+        log("Для черновиков в личку задайте секрет ADMIN_CHAT_ID")
         return 2
 
     state = load_state()
+    process_approvals(state)
+    save_state(state)
+    if len(sys.argv) > 1 and sys.argv[1] == "approvals":
+        return 0
     items = collect(load_sources(), state)
     log(f"Кандидатов после фильтров: {len(items)}")
     if not items:
@@ -477,8 +562,15 @@ def main():
     listing = "\n".join(f"{n}. [{i['source']}] {i['title']} — {i['summary'][:200]}"
                         for n, i in enumerate(items))
     recent = ", ".join(state["topics"][-8:]) or "пока нет"
-    picks = gemini(RANK_PROMPT.format(items=listing, recent=recent), temperature=0.2).get("picks", [])
+    recent_src = state["sources"][-4:]
+    picks = gemini(RANK_PROMPT.format(items=listing, recent=recent,
+                                      recent_sources=", ".join(recent_src) or "пока нет"),
+                   temperature=0.2).get("picks", [])
     order = [p["id"] for p in picks if isinstance(p.get("id"), int) and 0 <= p["id"] < len(items)]
+    # сайты двух последних постов — в конец очереди, чтобы источники чередовались
+    last2 = set(recent_src[-2:])
+    order = [i for i in order if items[i]["source"] not in last2] + \
+            [i for i in order if items[i]["source"] in last2]
     log(f"Редактор выбрал: {order}")
 
     for idx in order + [i for i in range(len(items)) if i not in order][:5]:
@@ -514,9 +606,22 @@ def main():
             send_post(ADMIN, "🧪 ЧЕРНОВИК (в канал не ушёл)\n\n" + message, item["link"])
             log("✓ черновик отправлен вам в личку")
             return 0
+        d = {"text": message, "link": item["link"], "title": item["title"],
+             "source": item["source"], "created": time.time(),
+             "topic": (post.get("hashtags") or [post["title"][:30]])[0]}
+        if TARGET == "review":
+            pid = str(int(time.time()))
+            state["pending"][pid] = d
+            buttons = [[{"text": "✅ В канал", "callback_data": f"pub:{pid}"},
+                        {"text": "❌ Отклонить", "callback_data": f"rej:{pid}"}]]
+            send_post(ADMIN, message, item["link"], buttons)
+            # чтобы следующий черновик не был про то же самое
+            state["titles"].append(item["title"])
+            save_state(state)
+            log("✓ черновик с кнопками отправлен вам в личку")
+            return 0
         send_post(CHANNEL, message, item["link"])
-        state["titles"].append(item["title"])
-        state["topics"].extend(post.get("hashtags", [])[:1] or [post["title"][:30]])
+        remember_published(state, d)
         save_state(state)
         log(f"✓ ОПУБЛИКОВАНО: {post['title']}")
         return 0

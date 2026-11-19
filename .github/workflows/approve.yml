@@ -1,0 +1,47 @@
+name: Approve
+
+# Проверяет, нажали ли вы «✅ В канал» / «❌ Отклонить» под черновиком в личке.
+# Каждые 30 минут с 06:00 до 23:30 по Берлину (зимой). Публикация — в течение ~30 минут после нажатия.
+# Ночью не запускается, чтобы экономить бесплатные минуты GitHub (репозиторий приватный).
+on:
+  schedule:
+    - cron: "*/30 5-22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: post
+  cancel-in-progress: false
+
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Обработать нажатия кнопок
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          SIGNATURE: ${{ vars.SIGNATURE }}
+        run: python main.py approvals
+
+      - name: Сохранить состояние
+        if: always()
+        run: |
+          git config user.name "channel-bot"
+          git config user.email "channel-bot@users.noreply.github.com"
+          git add state/
+          git diff --cached --quiet || (git commit -m "state: approvals $(date -u +%F_%H%M)" && git push)

@@ -9,10 +9,10 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "admin = черновик вам в личку, channel = сразу в канал"
+        description: "review = в личку с кнопками, channel = сразу в канал, admin = тест без кнопок"
         type: choice
-        options: [admin, channel]
-        default: channel
+        options: [review, channel, admin]
+        default: review
 
 permissions:
   contents: write
@@ -43,7 +43,7 @@ jobs:
           ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           SIGNATURE: ${{ vars.SIGNATURE }}
-          TARGET: ${{ github.event.inputs.target || 'channel' }}
+          TARGET: ${{ github.event.inputs.target || 'review' }}
         run: python main.py
 
       - name: Сохранить историю публикаций
@@ -51,7 +51,5 @@ jobs:
         run: |
           git config user.name "channel-bot"
           git config user.email "channel-bot@users.noreply.github.com"
-          if [ -f state/posted.json ]; then
-            git add state/posted.json
-            git diff --cached --quiet || (git commit -m "state: $(date -u +%F_%H%M)" && git push)
-          fi
+          git add state/
+          git diff --cached --quiet || (git commit -m "state: $(date -u +%F_%H%M)" && git push)
