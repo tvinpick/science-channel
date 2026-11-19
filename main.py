@@ -172,7 +172,8 @@ def collect(sources, state):
                     full = t
             items.append({"source": src["name"], "link": link, "title": title,
                           "summary": summary[:400],
-                          "feed_text": (full if len(full) > len(summary) else summary)[:15000]})
+                          "feed_text": (full if len(full) > len(summary) else summary)[:15000],
+                          "image": feed_image(e)})
             fresh += 1
         log(f"✓ {src['name']}: свежих {fresh}")
     recent = state["titles"][-80:]
@@ -270,8 +271,32 @@ def extract_text(page):
     return max(candidates, key=len)[:15000]
 
 
+def feed_image(e):
+    """Картинка из RSS: media:content, media:thumbnail или вложение-картинка."""
+    for key in ("media_content", "media_thumbnail"):
+        for m in e.get(key, []) or []:
+            if m.get("url") and m.get("medium", "image") == "image":
+                return m["url"]
+    for l in e.get("links", []) or []:
+        if l.get("rel") == "enclosure" and str(l.get("type", "")).startswith("image"):
+            return l.get("href", "")
+    return ""
+
+
+def page_image(page):
+    soup = BeautifulSoup(page, "html.parser")
+    for attrs in ({"property": "og:image"}, {"name": "og:image"},
+                  {"name": "twitter:image"}, {"property": "twitter:image"}):
+        tag = soup.find("meta", attrs=attrs)
+        if tag and str(tag.get("content", "")).startswith("http"):
+            return tag["content"]
+    return ""
+
+
 def fetch_article(url):
-    return extract_text(download(url))
+    """Возвращает (текст статьи, ссылка на главную картинку)."""
+    page = download(url)
+    return extract_text(page), page_image(page)
 
 
 # ---------- Gemini ----------
@@ -439,7 +464,33 @@ def tg(method, **payload):
     return data["result"]
 
 
-def send_post(chat_id, text, link, buttons=None):
+def send_photo(chat_id, text, image, buttons=None):
+    """Пост картинкой с подписью. Картинку качаем сами — так надёжнее, чем по ссылке."""
+    r = requests.get(image, headers={"User-Agent": DESKTOP_UA, "Referer": "https://www.google.com/"},
+                     timeout=25)
+    r.raise_for_status()
+    ctype = r.headers.get("Content-Type", "")
+    if not ctype.startswith("image") or not 5_000 < len(r.content) < 9_500_000:
+        raise ValueError(f"не картинка ({ctype}, {len(r.content)} байт)")
+    data = {"chat_id": chat_id, "caption": text, "parse_mode": "HTML"}
+    if buttons:
+        data["reply_markup"] = json.dumps({"inline_keyboard": buttons})
+    ext = "png" if "png" in ctype else "jpg"
+    resp = requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendPhoto", data=data,
+                         files={"photo": (f"image.{ext}", r.content, ctype)}, timeout=60).json()
+    if not resp.get("ok"):
+        raise RuntimeError(f"Telegram sendPhoto: {resp.get('description')}")
+    return resp["result"]
+
+
+def send_post(chat_id, text, link, buttons=None, image=""):
+    # подпись к фото в Telegram — максимум 1024 видимых знака
+    visible = len(BeautifulSoup(text, "html.parser").get_text())
+    if image and visible <= 1024:
+        try:
+            return send_photo(chat_id, text, image, buttons)
+        except Exception as e:
+            log(f"⚠️ картинка не отправилась ({str(e)[:100]}), шлю текстом со ссылкой")
     extra = {"reply_markup": {"inline_keyboard": buttons}} if buttons else {}
     return tg("sendMessage", chat_id=chat_id, text=text, parse_mode="HTML",
               link_preview_options={"url": link, "prefer_large_media": True,
@@ -476,7 +527,7 @@ def process_approvals(state):
             note = "Этот черновик уже обработан или устарел"
         elif action == "pub":
             try:
-                send_post(CHANNEL, d["text"], d["link"])
+                send_post(CHANNEL, d["text"], d["link"], image=d.get("image", ""))
                 remember_published(state, d)
                 state["pending"].pop(pid)
                 note, label = "Опубликовано", "✅ Опубликовано в канале"
@@ -582,10 +633,11 @@ def main():
         if TARGET != "admin":
             state["urls"].append(norm_url(item["link"]))  # больше не предлагать этот материал
         try:
-            text = fetch_article(item["link"])
+            text, image = fetch_article(item["link"])
         except Exception as e:
             log(f"✗ статья не скачалась: {str(e)[:100]}")
-            text = ""
+            text, image = "", ""
+        image = image or item.get("image", "")
         if len(text) < 1200:
             feed_text = item.get("feed_text") or item["summary"]
             if len(feed_text) > len(text) and len(feed_text) >= 250:
@@ -606,10 +658,10 @@ def main():
             log("✗ пост слишком длинный")
             continue
         if TARGET == "admin":
-            send_post(ADMIN, "🧪 ЧЕРНОВИК (в канал не ушёл)\n\n" + message, item["link"])
+            send_post(ADMIN, "🧪 ЧЕРНОВИК (в канал не ушёл)\n\n" + message, item["link"], image=image)
             log("✓ черновик отправлен вам в личку")
             return 0
-        d = {"text": message, "link": item["link"], "title": item["title"],
+        d = {"text": message, "link": item["link"], "title": item["title"], "image": image,
              "source": item["source"], "created": time.time(),
              "topic": (post.get("hashtags") or [post["title"][:30]])[0]}
         if TARGET == "review":
@@ -617,13 +669,13 @@ def main():
             state["pending"][pid] = d
             buttons = [[{"text": "✅ В канал", "callback_data": f"pub:{pid}"},
                         {"text": "❌ Отклонить", "callback_data": f"rej:{pid}"}]]
-            send_post(ADMIN, message, item["link"], buttons)
+            send_post(ADMIN, message, item["link"], buttons, image=image)
             # чтобы следующий черновик не был про то же самое
             state["titles"].append(item["title"])
             save_state(state)
             log("✓ черновик с кнопками отправлен вам в личку")
             return 0
-        send_post(CHANNEL, message, item["link"])
+        send_post(CHANNEL, message, item["link"], image=image)
         remember_published(state, d)
         save_state(state)
         log(f"✓ ОПУБЛИКОВАНО: {post['title']}")
