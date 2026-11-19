@@ -151,8 +151,16 @@ def collect(sources, state):
             if ts and now - calendar.timegm(ts) > MAX_AGE_H * 3600:
                 continue
             summary = clean(BeautifulSoup(e.get("summary", ""), "html.parser").get_text(" "))
+            # полный текст, если лента его отдаёт (content:encoded) — запасной вариант,
+            # когда сайт не пускает бота к самой статье
+            full = ""
+            for c in e.get("content", []) or []:
+                t = clean(BeautifulSoup(c.get("value", ""), "html.parser").get_text(" "))
+                if len(t) > len(full):
+                    full = t
             items.append({"source": src["name"], "link": link, "title": title,
-                          "summary": summary[:400]})
+                          "summary": summary[:400],
+                          "feed_text": (full if len(full) > len(summary) else summary)[:15000]})
             fresh += 1
         log(f"✓ {src['name']}: свежих {fresh}")
     recent = state["titles"][-80:]
@@ -165,20 +173,83 @@ def collect(sources, state):
     return unique
 
 
-def fetch_article(url):
-    r = requests.get(url, headers={"User-Agent": UA, "Accept-Language": "ru,en;q=0.8",
-                                   "Accept": "text/html,application/xhtml+xml",
-                                   "Referer": "https://www.google.com/"},
-                     timeout=25)
-    r.raise_for_status()
-    soup = BeautifulSoup(r.text, "html.parser")
+DESKTOP_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+
+
+def download(url):
+    """Скачивает страницу. При 403/429 повторяет с другим «браузером»."""
+    last = None
+    for ua in (DESKTOP_UA, UA):
+        headers = {"User-Agent": ua,
+                   "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                   "Accept-Language": "en-US,en;q=0.9,ru;q=0.8",
+                   "Referer": "https://www.google.com/",
+                   "Upgrade-Insecure-Requests": "1"}
+        try:
+            r = requests.get(url, headers=headers, timeout=25)
+            r.raise_for_status()
+            return r.text
+        except requests.HTTPError as e:
+            last = e
+            if e.response is None or e.response.status_code not in (403, 429):
+                raise
+            time.sleep(2)
+    raise last
+
+
+def json_ld_body(soup):
+    """Многие сайты кладут полный текст статьи в JSON-LD (articleBody)."""
+    best = ""
+    for s in soup.find_all("script", type="application/ld+json"):
+        try:
+            data = json.loads(s.string or "")
+        except Exception:
+            continue
+        stack = [data]
+        while stack:
+            d = stack.pop()
+            if isinstance(d, list):
+                stack.extend(d)
+            elif isinstance(d, dict):
+                body = d.get("articleBody")
+                if isinstance(body, str) and len(body) > len(best):
+                    best = body
+                stack.extend(v for v in d.values() if isinstance(v, (dict, list)))
+    return clean(BeautifulSoup(best, "html.parser").get_text(" ")) if best else ""
+
+
+def extract_text(page):
+    candidates = []
+    try:  # trafilatura лучше всех вытаскивает основной текст
+        import trafilatura
+        t = trafilatura.extract(page, include_comments=False, include_tables=False)
+        if t:
+            candidates.append(t)
+    except Exception:
+        pass
+    soup = BeautifulSoup(page, "html.parser")
+    candidates.append(json_ld_body(soup))
     for tag in soup(["script", "style", "nav", "header", "footer", "aside",
                      "form", "noscript", "figure", "button"]):
         tag.decompose()
-    root = soup.find("article") or soup.find("main") or soup.body or soup
-    paras = [clean(p.get_text(" ")) for p in root.find_all(["p", "h2", "h3", "li"])]
-    paras = [p for p in paras if len(p) > 40]
-    return "\n".join(dict.fromkeys(paras))[:15000]
+    articles = sorted(soup.find_all("article"), key=lambda a: len(a.get_text()), reverse=True)
+    roots = [soup.find(id="article-body"), soup.find(itemprop="articleBody"),
+             soup.find(class_=re.compile(r"article[-_]?(body|content|text)", re.I)),
+             articles[0] if articles else None, soup.find("main"), soup.body]
+    for root in filter(None, roots):
+        paras = [clean(p.get_text(" ")) for p in root.find_all(["p", "h2", "h3", "li"])]
+        paras = [p for p in paras if len(p) > 40]
+        candidates.append("\n".join(dict.fromkeys(paras)))
+    # первый достаточно полный вариант по приоритету (точнее), иначе самый длинный
+    for c in candidates:
+        if len(c) >= 1200:
+            return c[:15000]
+    return max(candidates, key=len)[:15000]
+
+
+def fetch_article(url):
+    return extract_text(download(url))
 
 
 # ---------- Gemini ----------
@@ -421,11 +492,12 @@ def main():
             log(f"✗ статья не скачалась: {str(e)[:100]}")
             text = ""
         if len(text) < 1200:
-            if len(item["summary"]) >= 300:
-                text = item["summary"]
-                log("… полного текста нет, беру описание из ленты")
-            else:
-                log(f"✗ мало текста ({len(text)} знаков) — вероятно, пейволл")
+            feed_text = item.get("feed_text") or item["summary"]
+            if len(feed_text) > len(text) and len(feed_text) >= 250:
+                text = feed_text
+                log(f"… сайт не отдал статью, беру текст из RSS-ленты ({len(text)} знаков)")
+            elif len(text) < 250:
+                log(f"✗ мало текста ({len(text)} знаков) — сайт не пустил бота")
                 continue
         try:
             post = make_post(item, text, state)
