@@ -326,6 +326,8 @@ RANK_PROMPT = """Ты главный редактор Telegram-канала «�
 4. Разнообразие: недавно в канале были темы {recent}. Не повторяй одну тему подряд.
 5. Разнообразие источников: последние посты были из {recent_sources}. При сравнимом
    интересе выбирай материал с ДРУГОГО сайта. В списке лучших — разные источники.
+6. НЕ бери новости, которые уже были в канале, даже если они на другом языке или с другого
+   сайта. Уже были: {recent_titles}
 
 Материалы:
 {items}
@@ -564,7 +566,8 @@ def main():
     recent = ", ".join(state["topics"][-8:]) or "пока нет"
     recent_src = state["sources"][-4:]
     picks = gemini(RANK_PROMPT.format(items=listing, recent=recent,
-                                      recent_sources=", ".join(recent_src) or "пока нет"),
+                                      recent_sources=", ".join(recent_src) or "пока нет",
+                                      recent_titles="; ".join(state["titles"][-30:]) or "пока нет"),
                    temperature=0.2).get("picks", [])
     order = [p["id"] for p in picks if isinstance(p.get("id"), int) and 0 <= p["id"] < len(items)]
     # сайты двух последних постов — в конец очереди, чтобы источники чередовались
