@@ -26,6 +26,7 @@ import json
 import os
 import re
 import sys
+import subprocess
 import time
 from pathlib import Path
 
@@ -100,7 +101,16 @@ def similar(a, b):
 # ---------- состояние ----------
 
 def load_state():
-    if STATE_FILE.exists():
+    if TARGET == "admin" and os.environ.get("GITHUB_ACTIONS") == "true":
+        # Preview branches may have stale state. Read the current production history,
+        # without modifying it or consuming Telegram approval callbacks.
+        subprocess.run(["git", "fetch", "--no-tags", "origin", "main"],
+                       cwd=ROOT, check=True, timeout=60, capture_output=True)
+        result = subprocess.run(["git", "show", "FETCH_HEAD:state/posted.json"],
+                                cwd=ROOT, check=True, timeout=15, capture_output=True,
+                                text=True, encoding="utf-8")
+        data = json.loads(result.stdout)
+    elif STATE_FILE.exists():
         try:
             data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
@@ -141,9 +151,18 @@ def load_sources():
     return sources
 
 
+def recent_titles(state):
+    titles = state.get("titles", []) + [
+        p.get("title", "") for p in state.get("pending", {}).values()
+    ]
+    return list(dict.fromkeys(t for t in titles if isinstance(t, str) and t))[-150:]
+
+
 def collect(sources, state):
     now = time.time()
-    seen = set(state["urls"])
+    seen = set(state["urls"]) | {
+        norm_url(p["link"]) for p in state.get("pending", {}).values() if p.get("link")
+    }
     items = []
     for src in sources:
         try:
@@ -177,7 +196,7 @@ def collect(sources, state):
                           "image": feed_image(e)})
             fresh += 1
         log(f"✓ {src['name']}: свежих {fresh}")
-    recent = state["titles"][-80:]
+    recent = recent_titles(state)
     items = [i for i in items if not any(similar(i["title"], t) for t in recent)]
     # убираем дубли одной новости из разных лент
     unique = []
@@ -368,6 +387,9 @@ WRITE_PROMPT = """Ты научно-популярный журналист Tele
 Редакционный стандарт:
 - Найди конкретный необычный результат. Заголовок (до 90 знаков) должен раскрывать суть
   открытия или задавать вопрос, на который текст действительно отвечает.
+- В посте может быть только иллюстрация статьи, не видео. Не обещай «редкие кадры»,
+  видео, фотографии действия или возможность увидеть событие. Можно сообщить, что
+  исследователи сняли процесс, если это установленный факт, но не обещай показать запись.
 - Крючок: один короткий абзац с неожиданным фактом, вопросом или контрастом. Можно сразу
   сообщить главный результат. Не начинай шаблонами «Удивительное открытие» и «Учёные выяснили».
 - Тело: 2–3 коротких абзаца. Дай новые сведения: что именно обнаружили, как это установили,
@@ -379,6 +401,9 @@ WRITE_PROMPT = """Ты научно-популярный журналист Tele
   прямое утверждение. Не используй одну формулу для каждой новости.
 - Пиши содержательно и просто; избегай канцеляризмов, буквальных переводов и искусственной
   эмоциональности. Расшифровывай сложные термины кратко, если источник позволяет.
+- Термины по-английски переводи или объясняй по-русски; латинские названия видов
+  используй только после понятного русского названия, если они действительно важны.
+- Не вставляй эмодзи в title, hook, body или wow: оформление делает код.
 - Целевой объём заголовка, крючка, тела и финала вместе 550–850 символов. Не добавляй воду
   ради объёма. Пиши обычный текст, без Markdown, HTML, списков и лишних эмодзи.
 
@@ -421,6 +446,15 @@ CHECK_PROMPT = """Ты независимый фактчекер и выпуск
   написать интересный пост без домыслов, верни reject.
 
 Проверка редакционного качества:
+- Не обещаны кадры, видео или изображение действия: бот не прикрепляет видео и не знает,
+  что именно показывает иллюстрация. Сообщение о научной видеосъёмке допустимо только как факт.
+- Иностранные термины объяснены по-русски, нет лишних эмодзи.
+- Если это то же открытие, что уже есть в истории ниже (даже в другом переводе или на другом сайте),
+  верни reject. Общая тема сама по себе не считается дублем.
+
+ИСТОРИЯ ЗАГОЛОВКОВ:
+{history}
+
 - Заголовок конкретный, цепляет внимание и соответствует содержанию.
 - Первый абзац сразу вовлекает читателя.
 - Тело сообщает новые детали, а не пересказывает заголовок и крючок.
@@ -462,6 +496,11 @@ def code_checks(post, source_text):
     issues = []
     fields = [post["title"], post["hook"], post["body"], post.get("wow", "")]
     plain = "\n".join(fields)
+    if re.search(r"\b(?:кадр[а-яё]*|видео[а-яё]*|фото[а-яё]*|посмотрите|смотрите)\b",
+                 post["title"], re.IGNORECASE):
+        issues.append({"text": post["title"], "problem": "заголовок не должен обещать кадры или видео"})
+    if any(re.search(r"[💡🧠🔬🔥⚡]", f) for f in fields):
+        issues.append({"text": "оформление", "problem": "лишние эмодзи внутри текста"})
     if len(post["title"].strip()) > 90:
         issues.append({"text": "заголовок", "problem": "длиннее 90 знаков"})
     if not 400 <= len(plain.strip()) <= 900:
@@ -648,7 +687,8 @@ def make_post(item, text, state):
             post["hashtags"] = []
         plain = "\n".join([post["title"], post["hook"], post["body"], post["wow"]])
         issues = code_checks(post, text)
-        check = gemini(CHECK_PROMPT.format(text=text, post=plain), temperature=0)
+        check = gemini(CHECK_PROMPT.format(text=text, post=plain,
+                                           history="; ".join(recent_titles(state)) or "пусто"), temperature=0)
         if not isinstance(check, dict):
             raise ValueError("фактчекер вернул не объект JSON")
         verdict = check.get("verdict")
@@ -705,7 +745,7 @@ def main():
     recent_src = state["sources"][-4:]
     picks = gemini(RANK_PROMPT.format(items=listing, recent=recent,
                                       recent_sources=", ".join(recent_src) or "пока нет",
-                                      recent_titles="; ".join(state["titles"][-30:]) or "пока нет"),
+                                      recent_titles="; ".join(recent_titles(state)) or "пока нет"),
                    temperature=0.2).get("picks", [])
     order = [p["id"] for p in picks if isinstance(p.get("id"), int) and 0 <= p["id"] < len(items)]
     # сайты двух последних постов — в конец очереди, чтобы источники чередовались
