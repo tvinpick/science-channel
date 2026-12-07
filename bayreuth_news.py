@@ -25,6 +25,14 @@ PLACES = (
     "Allersdorf", "Pittersdorf", "Saas", "Bärenreuth", "Streitau", "Fichtelberg",
     "Speichersdorf", "Kirchenpingarten", "Warmensteinach", "Ahorntal",
 )
+# City districts already present in the supported locality list.
+# Official city reference: https://stadtbauhof.bayreuth.de/abfall/wertstoffsammelplaetze/
+CITY_PLACES = frozenset({
+    "Bayreuth", "Aichig", "Colmdorf", "Laineck", "Meyernberg",
+    "Oberkonnersreuth", "Saas", "Seulbitz", "St. Georgen", "Wolfsbach",
+})
+IMPORTANCE = ("urgent", "major", "normal")
+
 SOURCES = (
     ("Stadt Bayreuth", "https://www.bayreuth.de/rathaus-buergerservice/rathaus-aktuell/", "city"),
     ("Landkreis Bayreuth", "https://www.landkreis-bayreuth.de/", "district"),
@@ -48,7 +56,22 @@ RESEARCH = """Ты редактор местных новостей «Байро
 истекшие объявления и общие новости вне района. Место события, а не адрес пресс-службы,
 должно находиться в одном из переданных населённых пунктов или касаться всего Landkreis
 Bayreuth. Не угадывай географию по одному слову Bayreuth в названии ведомства.
-Формат JSON: {"picks":[{"id":0,"reason":"..."}]}. При отсутствии подходящих верни пустой список."""
+Географический приоритет: сначала сам Байройт и его городские районы (city_places).
+Обычные сообщения окрестностей идут после полезных городских новостей. Исключения:
+urgent — подтверждённая непосредственная опасность или требующее немедленных действий
+официальное предупреждение, независимо от места; major — серьёзное происшествие,
+значительное нарушение транспорта или жизненно важных услуг, либо иное существенное
+событие с подтверждёнными последствиями для многих жителей. Важная районная новость
+выше обычной городской; обычные ремонты, праздники и мелкие полицейские сообщения
+не считать major автоматически. normal — всё остальное.
+Не повышай приоритет только из-за слова «полиция», «пожар» или источника.
+Если доступны полезные новости города и окрестностей, включи хотя бы одну городскую
+новость в четвёрку, кроме случая, когда все четыре — действительно urgent.
+Не заполняй список малозначимыми материалами. Место события определяй по содержанию.
+Если место пока неясно, place оставь пустым. При равном приоритете выбирай более
+актуальные и практически полезные события.
+Формат JSON: {"picks":[{"id":0,"place":"Bayreuth","importance":"normal","reason":"..."}]}.
+При отсутствии подходящих верни пустой список."""
 WRITE = """Ты журналист «Байройт 24». Напиши короткую самостоятельную новость по-русски
 на основании немецкого официального текста. Никаких домыслов, дословного перевода всей статьи,
 кликбейта, рекламы и политической агитации. В первом абзаце конкретное событие, затем важные
@@ -108,8 +131,16 @@ AUDIT = """Ты строгий независимый редактор «Бай�
 немецкое написание и муниципалитет должны соответствовать источнику, без частных адресов.
 Не требуй ссылок на улицы с неоднозначным местоположением.
 Не допускай, если информация недостаточна или устарела. Формат:
-{"verdict":"pass|fix|reject","local":true,"duplicate":false,"current":true,"issues":["..."]}.
-pass допустим только при отсутствии замечаний."""
+{"verdict":"pass|fix|reject","local":true,"duplicate":false,"current":true,"issues":["..."],
+"importance":"urgent|major|normal","importance_quote":"..."}.
+Независимо оцени приоритет по полному оригиналу, а не предварительному отбору:
+urgent — непосредственная опасность или официальное предупреждение с немедленными
+действиями; major — серьёзные происшествия, масштабные перебои важных услуг,
+значительные последствия для многих жителей; normal — обычные местные новости.
+Рутинные дорожные работы, афиши и мелкие происшествия сами по себе normal.
+Для urgent или major importance_quote — точная непрерывная цитата из оригинала,
+доказывающая серьёзность/срочность, а не просто название события. Если доказательств
+недостаточно, выбирай normal и пустую цитату. pass только при отсутствии замечаний."""
 
 
 def now_local():
@@ -225,18 +256,50 @@ def get_article(item):
     return {**item, "url": url, "title": title, "text": text[:20000], "date": published.isoformat()}
 
 
+def priority_rank(place, importance="normal"):
+    """Lower is better; serious regional events can outrank routine city news."""
+    city = place in CITY_PLACES
+    if importance == "urgent":
+        return 0
+    if importance == "major":
+        return 1 if city else 2
+    return 3 if city else 4
+
+
+def confirmed_importance(audit, article):
+    importance = audit.get("importance")
+    quote = audit.get("importance_quote")
+    if importance in ("urgent", "major") and isinstance(quote, str):
+        evidence = normalized(quote)
+        original = normalized(article["title"] + " " + article["text"])
+        if len(evidence) >= 20 and evidence in original:
+            return importance
+    return "normal"
+
+
 def choose(ai, candidates, state):
     result = ai.ask(RESEARCH, {"today": now_local().date().isoformat(),
-                              "places": PLACES, "history": history(state),
+                              "places": PLACES, "city_places": sorted(CITY_PLACES),
+                              "history": history(state),
                               "candidates": [{"id": i, **c} for i, c in enumerate(candidates)]})
     picks = result.get("picks")
-    ids = []
+    selected = []
+    ids = set()
     if isinstance(picks, list):
         for p in picks:
-            i = p.get("id") if isinstance(p, dict) else None
+            if not isinstance(p, dict):
+                continue
+            i = p.get("id")
             if type(i) is int and 0 <= i < len(candidates) and i not in ids:
-                ids.append(i)
-    return [candidates[i] for i in ids[:4]]
+                ids.add(i)
+                place = p.get("place")
+                if not isinstance(place, str) or place not in (*PLACES, "Landkreis Bayreuth"):
+                    place = ""
+                importance = p.get("importance")
+                if importance not in IMPORTANCE:
+                    importance = "normal"
+                selected.append({**candidates[i], "selection_priority": priority_rank(place, importance)})
+    return sorted(selected, key=lambda x: x["selection_priority"])[:4]
 
 
 def local_issues(post, article):
@@ -292,6 +355,7 @@ def prepare_local(ai, article, state):
         if audit.get("verdict") == "reject" or audit.get("duplicate") is True or audit.get("local") is False or audit.get("current") is False:
             return None
         if audit.get("verdict") == "pass" and audit.get("local") is True and audit.get("current") is True and audit.get("duplicate") is False and audit.get("issues") == []:
+            post["importance"] = confirmed_importance(audit, article)
             return post
         feedback = audit.get("issues") or ["Не получено однозначное одобрение"]
     return None

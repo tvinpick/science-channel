@@ -1,6 +1,8 @@
 """Approved Bayreuth 24 artwork, stored as repository-local PNG files."""
 from pathlib import Path
 
+from bayreuth_news import CITY_PLACES
+
 ROOT = Path(__file__).resolve().parent
 COVERS = {
     "city": "file_000000005db08210bd4b1af8f97c96b5.png",
@@ -22,7 +24,7 @@ TOPICS = {"roads": "roads", "transport": "transport", "police": "police",
 
 def cover_for(post):
     category = TOPICS.get(post.get("topic"), "city")
-    if category == "city" and post.get("place") != "Bayreuth":
+    if category == "city" and post.get("place") not in CITY_PLACES:
         category = "district"
     return "cover:" + category
 

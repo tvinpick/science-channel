@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 
-from bayreuth_news import list_candidates, choose, get_article, prepare_local, render_local
+from bayreuth_news import list_candidates, choose, get_article, prepare_local, render_local, priority_rank
 from bayreuth_covers import cover_for
 from science_editor import Gemini
 from science_sources import (ROOT, draft_id, env, known_urls, load_state, log,
@@ -54,6 +54,7 @@ def main():
         return 0
     ai = Gemini()
     choices = choose(ai, candidates, state)
+    best = None
     for candidate in choices:
         try:
             article = get_article(candidate)
@@ -62,18 +63,28 @@ def main():
             post = prepare_local(ai, article, state)
             if not post:
                 continue
-            text = render_local(post, article)
-            image = cover_for(post)
+            rank = priority_rank(post["place"], post.get("importance", "normal"))
+            log(f"Приоритет {rank}: {post['place']}, {post.get('importance', 'normal')}")
+            if best is None or rank < best[0]:
+                best = (rank, article, post)
+            if rank == 0:
+                break
         except Exception as exc:
             log("Материал пропущен: " + type(exc).__name__)
             continue
+    if best is not None:
+        rank, article, post = best
+        log(f"Выбран приоритет {rank}: {post['place']}")
         try:
+            text = render_local(post, article)
+            image = cover_for(post)
             if preview:
                 tg.send(admin, "🧪 ТЕСТ БАЙРОЙТ 24\n\n" + text, image=image)
                 return 0
             draft = {"edition": "bayreuth24", "text": text, "link": article["url"],
                      "title": article["title"], "event": post["event"], "image": image,
-                     "source": article["source"], "topic": post["topic"], "created": time.time()}
+                     "source": article["source"], "topic": post["topic"],
+                     "importance": post.get("importance", "normal"), "created": time.time()}
             if target == "review":
                 pid = draft_id(article["url"])
                 tg.send(admin, text, image=image, buttons=approval_buttons(pid))

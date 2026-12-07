@@ -1,9 +1,9 @@
 """Offline tests for local news filtering, editorial rules and safe migration."""
 import datetime as dt
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from bayreuth_news import article_path, fresh, local_issues, parse_date, render_local, render_paragraph, prepare_local, street_links
+from bayreuth_news import article_path, fresh, local_issues, parse_date, render_local, render_paragraph, prepare_local, street_links, priority_rank, confirmed_importance, choose
 from main import migrate_pending
 from science_telegram import Telegram, MediaUnavailable
 from bayreuth_covers import COVERS, cover_for, cover_path
@@ -26,6 +26,33 @@ POST = {
 
 
 class LocalTests(unittest.TestCase):
+    def test_city_priority(self):
+        self.assertLess(priority_rank("Bayreuth"), priority_rank("Bindlach"))
+        self.assertEqual(priority_rank("Laineck"), priority_rank("Bayreuth"))
+        self.assertEqual(priority_rank("Wolfsbach"), priority_rank("Bayreuth"))
+        self.assertLess(priority_rank("Bindlach", "major"), priority_rank("Bayreuth"))
+        self.assertLess(priority_rank("Eckersdorf", "urgent"), priority_rank("Bayreuth", "major"))
+        self.assertLess(priority_rank("Bayreuth", "major"), priority_rank("Bindlach", "major"))
+
+    def test_importance_requires_source_evidence(self):
+        self.assertEqual(confirmed_importance({"importance": "major", "importance_quote": "erfunden"}, ARTICLE), "normal")
+        self.assertEqual(confirmed_importance({"importance": "urgent"}, ARTICLE), "normal")
+        quote = "Die Stadt warnt vor akuter Gefahr und fordert zur sofortigen Evakuierung auf."
+        article = {**ARTICLE, "text": quote}
+        self.assertEqual(confirmed_importance({"importance": "urgent", "importance_quote": quote}, article), "urgent")
+
+    def test_shortlist_priority_order(self):
+        ai = Mock()
+        ai.ask.return_value = {"picks": [
+            {"id": 0, "place": "Bindlach", "importance": "normal"},
+            {"id": 1, "place": "Bayreuth", "importance": "normal"},
+            {"id": 2, "place": "Eckersdorf", "importance": "major"},
+            {"id": 3, "place": "Laineck", "importance": "normal"},
+        ]}
+        with patch("bayreuth_news.history", return_value={}):
+            result = choose(ai, [{"title": str(i)} for i in range(4)], {})
+        self.assertEqual([x["title"] for x in result], ["2", "1", "3", "0"])
+
     def test_date(self):
         self.assertEqual(parse_date("Vom 07.12.2026"), dt.date(2026, 12, 7))
         self.assertIsNone(parse_date("31.02.2026"))
