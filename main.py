@@ -685,9 +685,12 @@ def main():
         return 2
 
     state = load_state()
-    process_approvals(state)
-    save_state(state)
-    if len(sys.argv) > 1 and sys.argv[1] == "approvals":
+    approvals_only = len(sys.argv) > 1 and sys.argv[1] == "approvals"
+    # A private test must not consume old approval callbacks or change production state.
+    if TARGET != "admin" or approvals_only:
+        process_approvals(state)
+        save_state(state)
+    if approvals_only:
         return 0
     items = collect(load_sources(), state)
     log(f"Кандидатов после фильтров: {len(items)}")
@@ -765,7 +768,8 @@ def main():
         log(f"✓ ОПУБЛИКОВАНО: {post['title']}")
         return 0
 
-    save_state(state)
+    if TARGET != "admin":
+        save_state(state)
     notify_admin("🧠 Автоканал: ни один материал не прошёл проверку, пост пропущен.\n\n"
                  + "\n".join(LOG[-12:]))
     return 1
