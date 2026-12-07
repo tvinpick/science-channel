@@ -3,7 +3,7 @@ import datetime as dt
 import unittest
 from unittest.mock import patch
 
-from bayreuth_news import article_path, fresh, local_issues, parse_date, render_local, render_paragraph, prepare_local
+from bayreuth_news import article_path, fresh, local_issues, parse_date, render_local, render_paragraph, prepare_local, street_links
 from main import migrate_pending
 from science_telegram import Telegram
 
@@ -70,6 +70,23 @@ class LocalTests(unittest.TestCase):
         self.assertIn("<b>Grünewaldstraße:</b>", result)
         self.assertIn("<b>с 8 декабря по 18 декабря</b>", result)
         self.assertIn("&lt;ремонт&gt;", result)
+
+    def test_street_map_link(self):
+        post = {**POST, "streets": [{"name": "Teststraße", "place": "Bayreuth",
+                                     "quote": "In Bayreuth wird die Teststraße"}]}
+        links = street_links(post, ARTICLE)
+        self.assertIn("api=1&query=Teststra%C3%9Fe%2C+Bayreuth%2C+Bayern%2C+Deutschland", links["Teststraße"])
+        result = render_local(post, ARTICLE)
+        self.assertIn('href="https://www.google.com/maps/search/?api=1&amp;query=', result)
+        self.assertIn(">Teststraße</a>", result)
+
+    def test_unverified_street_and_wrong_town_are_not_linked(self):
+        for entry in [
+            {"name": "Teststraße", "place": "Bindlach", "quote": "In Bayreuth wird die Teststraße"},
+            {"name": "Teststraße", "place": "Bayreuth", "quote": "invented quote"},
+            {"name": "Teststraße 21", "place": "Bayreuth", "quote": "In Bayreuth wird die Teststraße"},
+        ]:
+            self.assertEqual(street_links({**POST, "streets": [entry]}, ARTICLE), {})
 
     def test_title_repetition(self):
         post = {**POST, "paragraphs": [POST["title"], POST["paragraphs"][0]]}
