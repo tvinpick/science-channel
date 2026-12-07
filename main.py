@@ -60,6 +60,10 @@ def main():
             text = render(post, article)
             # Direct article image only, never Telegram's link-preview block.
             image = article.image if env("ARTICLE_IMAGES", "source") == "source" else ""
+        except Exception as exc:
+            log("Материал пропущен до отправки: " + type(exc).__name__)
+            continue
+        try:
             if preview:
                 tg.send(admin, f"🧪 ТЕСТ РЕДАКЦИИ 2.0 • {post['score']}/100\n\n" + text,
                         image=image)
