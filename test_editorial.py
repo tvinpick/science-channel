@@ -40,7 +40,7 @@ class EditorialTests(unittest.TestCase):
     def test_prompts_format(self):
         main.RANK_PROMPT.format(items="", recent="", recent_sources="", recent_titles="")
         main.WRITE_PROMPT.format(source="", title="", text="", fix="", emojis="", tags="")
-        main.CHECK_PROMPT.format(text="", post="", history="")
+        main.CHECK_PROMPT.format(text="", post="", history="", title="")
 
     def test_valid_structure(self):
         self.assertEqual(main.code_checks(sample_post(), SOURCE), [])
@@ -85,6 +85,15 @@ class EditorialTests(unittest.TestCase):
     def test_pending_titles_are_in_history(self):
         state = {"titles": ["Old title"], "pending": {"1": {"title": "Pending title"}}}
         self.assertEqual(main.recent_titles(state), ["Old title", "Pending title"])
+
+    def test_moon_emoji(self):
+        self.assertEqual(main.select_emoji({"title": "Пещеры Луны", "emoji": "🪐"},
+                                          {"title": "Lunar lava tubes"}), "🌕")
+
+    def test_no_link_preview(self):
+        with patch.object(main, "tg") as send:
+            main.send_post("test", "Text", "https://example.org")
+        self.assertEqual(send.call_args.kwargs["link_preview_options"], {"is_disabled": True})
 
     def test_writer_can_skip(self):
         item = {"source": "Test", "title": "Example"}
