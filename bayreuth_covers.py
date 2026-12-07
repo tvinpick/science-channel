@@ -23,6 +23,8 @@ TOPICS = {"roads": "roads", "transport": "transport", "police": "police",
 
 
 def cover_for(post):
+    if post.get("importance") == "urgent":
+        return "cover:urgent"
     category = TOPICS.get(post.get("topic"), "city")
     if category == "city" and post.get("place") not in CITY_PLACES:
         category = "district"

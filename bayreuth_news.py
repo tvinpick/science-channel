@@ -36,6 +36,15 @@ IMPORTANCE = ("urgent", "major", "normal")
 SOURCES = (
     ("Stadt Bayreuth", "https://www.bayreuth.de/rathaus-buergerservice/rathaus-aktuell/", "city"),
     ("Landkreis Bayreuth", "https://www.landkreis-bayreuth.de/", "district"),
+    ("Landkreis Bayreuth Presse", "https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen", "district"),
+    ("Staatliches Bauamt Bayreuth", "https://www.stbabt.bayern.de/service/medien/pressemitteilungen/index.php", "road_authority"),
+    ("KFV Bayreuth", "https://www.kfv-bayreuth.de/aktuelles/einsaetze/", "fire_district"),
+    ("Klinikum Bayreuth", "https://klinikum-bayreuth.de/aktuell/news", "hospital"),
+    ("Gemeinde Bindlach", "https://www.bindlacher-nachrichten.de/dg/de/aktuelles/", "bindlach"),
+    ("Gemeinde Eckersdorf", "https://www.eckersdorf.de/", "eckersdorf"),
+    ("Gemeinde Heinersreuth", "https://www.heinersreuth.de/news/1", "heinersreuth"),
+    ("Gemeinde Mistelgau", "https://www.mistelgau.de/", "mistelgau"),
+    ("VG Weidenberg", "https://www.weidenberg.de/", "weidenberg"),
     ("Polizei Oberfranken", "https://www.polizei.bayern.de/aktuelles/pressemitteilungen/index.html?og2=0900400000000", "police"),
     ("Stadtwerke Bayreuth", "https://www.stadtwerke-bayreuth.de/bus-parken/fahrplanaenderungen", "utility"),
     ("Stadtwerke Bayreuth", "https://www.stadtwerke-bayreuth.de/unternehmen/presse/pressemeldungen", "utility"),
@@ -147,11 +156,32 @@ def now_local():
     return dt.datetime.now(TZ)
 
 
+GERMAN_MONTHS = {
+    "januar": 1, "jan": 1, "februar": 2, "feb": 2, "märz": 3, "mär": 3,
+    "mrz": 3, "april": 4, "apr": 4, "mai": 5, "juni": 6, "jun": 6,
+    "juli": 7, "jul": 7, "august": 8, "aug": 8, "september": 9,
+    "sep": 9, "sept": 9, "oktober": 10, "okt": 10, "november": 11,
+    "nov": 11, "dezember": 12, "dez": 12,
+}
+GERMAN_DATE_RE = re.compile(
+    r"(?<!\d)(\d{1,2})\.?\s+(" + "|".join(sorted(GERMAN_MONTHS, key=len, reverse=True))
+    + r")\.?,?\s+(20\d{2})(?!\d)", re.IGNORECASE)
+
+
 def parse_date(s):
+    s = (s or "").replace("\u200b", "").replace("\ufeff", "").replace("\u00ad", "")
+    s = re.sub(r"(?<=\d)\s*\.\s*(?=\d)", ".", s)
+
     m = DATE_RE.search(s or "")
     if m:
         try:
             return dt.date(int(m[3]), int(m[2]), int(m[1]))
+        except ValueError:
+            pass
+    m = GERMAN_DATE_RE.search(s)
+    if m:
+        try:
+            return dt.date(int(m[3]), GERMAN_MONTHS[m[2].lower()], int(m[1]))
         except ValueError:
             pass
     return None
@@ -173,6 +203,26 @@ def article_path(kind, url):
         return host == "www.polizei.bayern.de" and bool(re.fullmatch(r"/aktuelles/pressemitteilungen/\d+/index\.html", path))
     if kind == "utility":
         return host == "www.stadtwerke-bayreuth.de" and path.startswith("/meldung/")
+    domain = host.removeprefix("www.")
+    patterns = {
+        "road_authority": ("stbabt.bayern.de", r"/service/medien/pressemitteilungen/20\d{2}/\d+/index\.html"),
+        "fire_district": ("kfv-bayreuth.de", r"/20\d{2}/(?:0[1-9]|1[0-2])/[^/]+/?"),
+        "hospital": ("klinikum-bayreuth.de", r"/aktuell/news/artikel/[^/]+/?"),
+        "bindlach": ("bindlacher-nachrichten.de", r"/dg/de/aktuelles_a/[^/]+-\d+/?"),
+        "eckersdorf": ("eckersdorf.de", r"/news/\d+/\d+/nachrichten/[^/]+\.html"),
+        "heinersreuth": ("heinersreuth.de", r"/news/\d+/\d+/nachrichten/[^/]+\.html"),
+        "mistelgau": ("mistelgau.de", r"/nachrichten/artikel/[^/]+/?"),
+        "weidenberg": ("weidenberg.de", r"/[a-z0-9][a-z0-9-]+/?"),
+    }
+    if kind in patterns:
+        expected, pattern = patterns[kind]
+        if domain != expected or not re.fullmatch(pattern, path):
+            return False
+        if kind == "weidenberg":
+            # The homepage lists Drupal articles and static navigation together.
+            # Only dated cards are accepted in list_candidates.
+            return path.rstrip("/") not in ("/impressum", "/datenschutz", "/kontakt", "/karriere", "/archiv", "/rathaus", "/startseite", "/aktuelles")
+        return True
     return False
 
 
@@ -200,6 +250,8 @@ def list_candidates(state):
                 date = parse_date(card)
                 if date and not fresh(date, today):
                     continue
+                if kind == "weidenberg" and date is None:
+                    continue
                 if len(title) < 12:
                     title = clean(a.get("title") or a.get("aria-label") or "")
                 if len(title) < 12:
@@ -217,7 +269,9 @@ def list_candidates(state):
             log(f"{name}: {len(rows)} кандидатов")
         except Exception as exc:
             log(f"{name}: {type(exc).__name__}")
-    return items[:60]
+    # Keep every source represented; the previous global 60-item cut could
+    # silently discard all newly added sources.
+    return items
 
 
 def get_article(item):
@@ -244,6 +298,17 @@ def get_article(item):
             published = parse_date(val)
         if published:
             break
+    if published is None:
+        # A visible date near the article heading is preferable to a
+        # listing-card date, which can refer to an event rather than publication.
+        heading = soup.find("h1")
+        if heading:
+            for tag in heading.find_all_next(["time", "p", "div", "span"], limit=12):
+                val = clean(tag.get_text(" ", strip=True))
+                if len(val) <= 150 and re.match(r"^(?:Erstellt(?: von [^|]{1,90}\|)?\s*|Vom\s*|Veröffentlicht(?: am)?\s*|Stand:\s*)?\d{1,2}[.\s]", val, re.I):
+                    published = parse_date(val)
+                    if published:
+                        break
     if published is None and item["date"]:
         published = dt.date.fromisoformat(item["date"])
     if published is None:

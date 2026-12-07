@@ -53,6 +53,27 @@ class LocalTests(unittest.TestCase):
             result = choose(ai, [{"title": str(i)} for i in range(4)], {})
         self.assertEqual([x["title"] for x in result], ["2", "1", "3", "0"])
 
+    def test_expanded_source_paths(self):
+        for kind, url in [
+            ("road_authority", "https://www.stbabt.bayern.de/service/medien/pressemitteilungen/2026/70/index.html"),
+            ("fire_district", "https://www.kfv-bayreuth.de/2026/09/folgenschwerer-unfall-mit-einem-lkw-auf-der-st-2184/"),
+            ("hospital", "https://klinikum-bayreuth.de/aktuell/news/artikel/daisy-award-fuer-anja-oezdemir"),
+            ("bindlach", "https://www.bindlacher-nachrichten.de/dg/de/aktuelles_a/vollsperrung-griesbrueckenweg-2118/"),
+            ("eckersdorf", "https://www.eckersdorf.de/news/1/1320004/nachrichten/digitales-rathaus-eckersdorf.html"),
+            ("heinersreuth", "https://www.heinersreuth.de/news/1/1268687/nachrichten/abfallwirtschaft-viele-services-bequem-online-erledigen.html"),
+            ("mistelgau", "https://www.mistelgau.de/nachrichten/artikel/22-regionaler-kuenstlermarkt-in-mistelgau"),
+            ("weidenberg", "https://weidenberg.de/strassensperrung-obere-marktstrasse-neue-strasse"),
+        ]:
+            with self.subTest(kind=kind):
+                self.assertTrue(article_path(kind, url))
+                self.assertFalse(article_path(kind, url.replace(url.split("/")[2], "example.org")))
+        self.assertFalse(article_path("weidenberg", "https://www.weidenberg.de/impressum"))
+
+    def test_german_dates(self):
+        for value in ("4 Dezember, 2026", "04. Dezember 2026", "04 Dez 2026", "04.\u200b12.\u200b2026"):
+            self.assertEqual(parse_date(value), dt.date(2026, 12, 4))
+        self.assertIsNone(parse_date("31. Februar 2026"))
+
     def test_date(self):
         self.assertEqual(parse_date("Vom 07.12.2026"), dt.date(2026, 12, 7))
         self.assertIsNone(parse_date("31.02.2026"))
@@ -127,6 +148,8 @@ class LocalTests(unittest.TestCase):
             with path.open("rb") as stream:
                 self.assertEqual(stream.read(8), b"\x89PNG\r\n\x1a\n")
         self.assertEqual(cover_for(POST), "cover:roads")
+        self.assertEqual(cover_for({**POST, "importance": "urgent"}), "cover:urgent")
+        self.assertEqual(cover_for({**POST, "importance": "major"}), "cover:roads")
         self.assertEqual(cover_for({"topic": "city", "place": "Bindlach"}), "cover:district")
         self.assertEqual(cover_for({"topic": "health", "place": "Bayreuth"}), "cover:important")
         self.assertIsNone(cover_path("cover:../../secret"))
