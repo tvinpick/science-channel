@@ -5,6 +5,7 @@ import sys
 import time
 
 from bayreuth_news import list_candidates, choose, get_article, prepare_local, render_local
+from bayreuth_covers import cover_for
 from science_editor import Gemini
 from science_sources import (ROOT, draft_id, env, known_urls, load_state, log,
                              remember, save_state, summarize_run)
@@ -62,23 +63,24 @@ def main():
             if not post:
                 continue
             text = render_local(post, article)
+            image = cover_for(post)
         except Exception as exc:
             log("Материал пропущен: " + type(exc).__name__)
             continue
         try:
             if preview:
-                tg.send(admin, "🧪 ТЕСТ БАЙРОЙТ 24\n\n" + text)
+                tg.send(admin, "🧪 ТЕСТ БАЙРОЙТ 24\n\n" + text, image=image)
                 return 0
             draft = {"edition": "bayreuth24", "text": text, "link": article["url"],
-                     "title": article["title"], "event": post["event"], "image": "",
+                     "title": article["title"], "event": post["event"], "image": image,
                      "source": article["source"], "topic": post["topic"], "created": time.time()}
             if target == "review":
                 pid = draft_id(article["url"])
-                tg.send(admin, text, buttons=approval_buttons(pid))
+                tg.send(admin, text, image=image, buttons=approval_buttons(pid))
                 remember(state, draft)
                 state["pending"][pid] = draft
             else:
-                tg.send(channel, text)
+                tg.send(channel, text, image=image)
                 remember(state, draft, published=True)
             save_state(state)
             log("Байройт 24: отправлено")

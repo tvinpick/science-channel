@@ -5,7 +5,8 @@ from unittest.mock import patch
 
 from bayreuth_news import article_path, fresh, local_issues, parse_date, render_local, render_paragraph, prepare_local, street_links
 from main import migrate_pending
-from science_telegram import Telegram
+from science_telegram import Telegram, MediaUnavailable
+from bayreuth_covers import COVERS, cover_for, cover_path
 
 ARTICLE = {
     "title": "Arbeiten in Bayreuth",
@@ -91,6 +92,48 @@ class LocalTests(unittest.TestCase):
     def test_title_repetition(self):
         post = {**POST, "paragraphs": [POST["title"], POST["paragraphs"][0]]}
         self.assertIn("Первый абзац повторяет заголовок", local_issues(post, ARTICLE))
+
+    def test_cover_files_and_topics(self):
+        for category in COVERS:
+            path = cover_path("cover:" + category)
+            self.assertTrue(path.is_file(), category)
+            with path.open("rb") as stream:
+                self.assertEqual(stream.read(8), b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(cover_for(POST), "cover:roads")
+        self.assertEqual(cover_for({"topic": "city", "place": "Bindlach"}), "cover:district")
+        self.assertEqual(cover_for({"topic": "health", "place": "Bayreuth"}), "cover:important")
+        self.assertIsNone(cover_path("cover:../../secret"))
+
+    def test_short_post_with_cover(self):
+        tg = Telegram()
+        with patch.object(tg, "photo") as photo, patch.object(tg, "call") as call:
+            tg.send("admin", "Текст", image="cover:roads")
+        photo.assert_called_once_with("admin", "Текст", "cover:roads", None)
+        call.assert_not_called()
+
+    def test_long_post_keeps_full_text(self):
+        tg = Telegram()
+        text = "Новость " * 180
+        buttons = [[{"text": "OK", "callback_data": "ok"}]]
+        with patch.object(tg, "photo") as photo, patch.object(tg, "call") as call:
+            tg.send("admin", text, image="cover:roads", buttons=buttons)
+        photo.assert_called_once_with("admin", "", "cover:roads")
+        self.assertEqual(call.call_args.kwargs["text"], text)
+        self.assertEqual(call.call_args.kwargs["reply_markup"], {"inline_keyboard": buttons})
+
+    def test_cover_failure_preserves_news(self):
+        tg = Telegram()
+        with patch.object(tg, "photo", side_effect=MediaUnavailable()), patch.object(tg, "call") as call:
+            tg.send("admin", "Текст", image="cover:roads")
+        self.assertEqual(call.call_args.kwargs["text"], "Текст")
+
+    def test_local_photo_upload(self):
+        tg = Telegram()
+        with patch("science_telegram.requests.post") as request:
+            request.return_value.json.return_value = {"ok": True, "result": {"message_id": 1}}
+            tg.photo("admin", "Текст", "cover:roads")
+        self.assertEqual(request.call_args.kwargs["files"]["photo"][2], "image/png")
+        self.assertTrue(request.call_args.kwargs["files"]["photo"][1].startswith(b"\x89PNG\r\n\x1a\n"))
 
     def test_link_preview_disabled(self):
         with patch.object(Telegram, "call") as call:

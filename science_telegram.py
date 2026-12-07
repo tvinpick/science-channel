@@ -7,6 +7,7 @@ import time
 import requests
 from bs4 import BeautifulSoup
 
+from bayreuth_covers import cover_path
 from science_editor import topic_style
 from science_sources import UA, env, log, public_url, remember, save_state
 
@@ -52,23 +53,35 @@ class Telegram:
         return result["result"]
 
     def photo(self, chat, text, image, buttons=None):
-        try:
-            response = requests.get(image, headers={"User-Agent": UA}, timeout=(5, 15), stream=True)
-            with response:
-                response.raise_for_status()
-                content_type = response.headers.get("Content-Type", "").split(";")[0].lower()
-                if content_type not in ("image/jpeg", "image/png", "image/webp"):
-                    raise MediaUnavailable("Неподдерживаемый тип изображения")
-                chunks, size = [], 0
-                for chunk in response.iter_content(65536):
-                    size += len(chunk)
-                    if size > 9_000_000:
-                        raise MediaUnavailable("Изображение слишком большое")
-                    chunks.append(chunk)
-                if size < 3000:
-                    raise MediaUnavailable("Изображение слишком маленькое")
-        except requests.RequestException:
-            raise MediaUnavailable("Не удалось загрузить изображение") from None
+        path = cover_path(image)
+        if path is not None:
+            try:
+                if not 3000 <= path.stat().st_size <= 9_000_000:
+                    raise MediaUnavailable("Некорректный размер обложки")
+                payload = path.read_bytes()
+                if not payload.startswith(b"\x89PNG\r\n\x1a\n"):
+                    raise MediaUnavailable("Обложка не PNG")
+            except OSError:
+                raise MediaUnavailable("Файл обложки недоступен") from None
+            chunks, content_type = [payload], "image/png"
+        else:
+            try:
+                response = requests.get(image, headers={"User-Agent": UA}, timeout=(5, 15), stream=True)
+                with response:
+                    response.raise_for_status()
+                    content_type = response.headers.get("Content-Type", "").split(";")[0].lower()
+                    if content_type not in ("image/jpeg", "image/png", "image/webp"):
+                        raise MediaUnavailable("Неподдерживаемый тип изображения")
+                    chunks, size = [], 0
+                    for chunk in response.iter_content(65536):
+                        size += len(chunk)
+                        if size > 9_000_000:
+                            raise MediaUnavailable("Изображение слишком большое")
+                        chunks.append(chunk)
+                    if size < 3000:
+                        raise MediaUnavailable("Изображение слишком маленькое")
+            except requests.RequestException:
+                raise MediaUnavailable("Не удалось загрузить изображение") from None
         data = {"chat_id": chat, "caption": text, "parse_mode": "HTML"}
         if buttons:
             data["reply_markup"] = json.dumps({"inline_keyboard": buttons})
@@ -82,13 +95,19 @@ class Telegram:
         return result["result"]
 
     def send(self, chat, text, image="", buttons=None):
-        if public_url(image) and visible_length(text) <= 1024:
+        length = visible_length(text)
+        if length > 4096:
+            raise ValueError("Пост превышает допустимую длину")
+        branded = cover_path(image) is not None
+        if branded or public_url(image):
             try:
-                return self.photo(chat, text, image, buttons)
+                if length <= 1024:
+                    return self.photo(chat, text, image, buttons)
+                if branded:
+                    # Preserve the full audited text and map links below the cover.
+                    self.photo(chat, "", image)
             except (MediaUnavailable, TelegramRejected):
                 log("Иллюстрация недоступна — отправляю чистый текст")
-        if visible_length(text) > 4096:
-            raise ValueError("Пост превышает допустимую длину")
         extra = {"reply_markup": {"inline_keyboard": buttons}} if buttons else {}
         return self.call("sendMessage", chat_id=chat, text=text, parse_mode="HTML",
                          link_preview_options={"is_disabled": True}, **extra)
