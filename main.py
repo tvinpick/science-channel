@@ -57,7 +57,7 @@ MAX_AGE_H = int(env("MAX_AGE_HOURS", "72"))
 _models = [m.strip() for m in env("GEMINI_MODEL", "gemini-3.5-flash-lite").split(",") if m.strip()]
 MODELS = list(dict.fromkeys(_models + ["gemini-3.6-flash", "gemini-3.8-flash"]))
 
-EMOJIS = "🧠 🔭 🪐 🌌 🧬 🦠 🐋 🐜 🦕 🌋 🌊 ⚛️ 🧪 🔬 🧮 🏺 🌱 🦴 ❄️ 🔥 ⚡ 🛰️ 🐦 🐙".split()
+EMOJIS = "🧠 🔭 🌕 ☀️ 🌍 🪐 🌌 🧬 🦠 🐟 🐋 🐜 🦕 🌋 🌊 ⚛️ 🧪 🔬 🧮 🏺 🌱 🦴 ❄️ 🔥 ⚡ 🛰️ 🐦 🐙".split()
 HASHTAGS = ("#космос #физика #биология #животные #человек #мозг #медицина #химия "
             "#земля #климат #океан #археология #палеонтология #технологии "
             "#математика #растения #история_науки").split()
@@ -390,6 +390,10 @@ WRITE_PROMPT = """Ты научно-популярный журналист Tele
 - В посте может быть только иллюстрация статьи, не видео. Не обещай «редкие кадры»,
   видео, фотографии действия или возможность увидеть событие. Можно сообщить, что
   исследователи сняли процесс, если это установленный факт, но не обещай показать запись.
+- Заголовок исходной статьи помогает определить центральное открытие: обязательно раскрой его,
+  если оно подтверждено текстом. Не заменяй результат общими вводными сведениями.
+- Эмодзи должен соответствовать объекту новости: 🌕 Луна, ☀️ Солнце, 🌍 Земля,
+  🪐 Сатурн или кольца планет, 🐟 рыбы, 🔭 астрономия. При сомнении выбери 🔬.
 - Крючок: один короткий абзац с неожиданным фактом, вопросом или контрастом. Можно сразу
   сообщить главный результат. Не начинай шаблонами «Удивительное открытие» и «Учёные выяснили».
 - Тело: 2–3 коротких абзаца. Дай новые сведения: что именно обнаружили, как это установили,
@@ -459,11 +463,13 @@ CHECK_PROMPT = """Ты независимый фактчекер и выпуск
 - Первый абзац сразу вовлекает читателя.
 - Тело сообщает новые детали, а не пересказывает заголовок и крючок.
 - Нет повторения мыслей, даже перефразированного. Нет пустого финала, кликбейта или воды.
+- Центральное открытие из исходного заголовка раскрыто конкретно; если его нельзя
+  подтвердить текстом источника, верни reject. Общий пересказ вводных абзацев недопустим.
 - Есть хотя бы один содержательный результат и понятный читателю контекст или метод.
 - Русский язык естественный, абзацы короткие, вывод подкреплён источником.
 - Если текст можно улучшить, верни fix и перечисли конкретные замечания.
 
-ИСТОЧНИК:
+ИСТОЧНИК (оригинальный заголовок: {title}):
 \"\"\"
 {text}
 \"\"\"
@@ -544,10 +550,30 @@ def code_checks(post, source_text):
 
 # ---------- оформление и Telegram ----------
 
+def select_emoji(post, item):
+    title = post["title"].casefold()
+    original = item["title"].casefold()
+    combined = title + " " + original
+    # Prefer the main subject over the model's approximate category.
+    if re.search(r"\b(?:лун[а-яё]*|moon|lunar)\b", combined):
+        return "🌕"
+    if re.search(r"\b(?:солнц[а-яё]*|sun|solar)\b", combined):
+        return "☀️"
+    if re.search(r"\b(?:сатурн[а-яё]*|saturn)\b", combined):
+        return "🪐"
+    if re.search(r"\b(?:удильщик[а-яё]*|рыб[а-яё]*|anglerfish|fish|zebrafish)\b", combined):
+        return "🐟"
+    emoji = post.get("emoji")
+    # A ringed planet is not a generic icon for space.
+    if emoji == "🪐":
+        return "🔭"
+    return emoji if emoji in EMOJIS else "🔬"
+
+
 def render(post, item):
     esc = html.escape
     body = "\n\n".join(esc(p.strip()) for p in post["body"].split("\n\n") if p.strip())
-    emoji = post.get("emoji") if post.get("emoji") in EMOJIS else "🧠"
+    emoji = select_emoji(post, item)
     parts = [f"{emoji} <b>{esc(post['title'].strip())}</b>", esc(post["hook"].strip()), body]
     if post.get("wow", "").strip():
         parts.append(f"<i>{esc(post['wow'].strip())}</i>")
@@ -597,8 +623,7 @@ def send_post(chat_id, text, link, buttons=None, image=""):
             log(f"⚠️ картинка не отправилась ({str(e)[:100]}), шлю текстом со ссылкой")
     extra = {"reply_markup": {"inline_keyboard": buttons}} if buttons else {}
     return tg("sendMessage", chat_id=chat_id, text=text, parse_mode="HTML",
-              link_preview_options={"url": link, "prefer_large_media": True,
-                                    "show_above_text": True}, **extra)
+              link_preview_options={"is_disabled": True}, **extra)
 
 
 def remember_published(state, d):
@@ -687,7 +712,7 @@ def make_post(item, text, state):
             post["hashtags"] = []
         plain = "\n".join([post["title"], post["hook"], post["body"], post["wow"]])
         issues = code_checks(post, text)
-        check = gemini(CHECK_PROMPT.format(text=text, post=plain,
+        check = gemini(CHECK_PROMPT.format(text=text, post=plain, title=item["title"],
                                            history="; ".join(recent_titles(state)) or "пусто"), temperature=0)
         if not isinstance(check, dict):
             raise ValueError("фактчекер вернул не объект JSON")
@@ -785,7 +810,7 @@ def main():
             log("✗ пост слишком длинный")
             continue
         if TARGET == "admin":
-            send_post(ADMIN, "🧪 ЧЕРНОВИК (в канал не ушёл)\n\n" + message, item["link"], image=image)
+            send_post(ADMIN, "🧪 ТЕСТ НОВОЙ РЕДАКЦИИ (в канал не ушёл)\n\n" + message, item["link"], image=image)
             log("✓ черновик отправлен вам в личку")
             return 0
         d = {"text": message, "link": item["link"], "title": item["title"], "image": image,
