@@ -1,0 +1,275 @@
+"""Bayreuth 24: official local news discovery, verification and Russian editorial output."""
+import datetime as dt
+import html
+import re
+from urllib.parse import urljoin, urlsplit
+from zoneinfo import ZoneInfo
+
+import requests
+import trafilatura
+from bs4 import BeautifulSoup
+
+from science_sources import UA, clean, canonical_url, history, known_urls, log, normalized, similar_title
+from science_editor import supported_quotes, number_tokens
+
+TZ = ZoneInfo("Europe/Berlin")
+# Explicit municipality allowlist, not a measured radius. Expand after validation.
+PLACES = (
+    "Bayreuth", "Bindlach", "Heinersreuth", "Eckersdorf", "Mistelbach", "Mistelgau",
+    "Gesees", "Hummeltal", "Haag", "Creußen", "Weidenberg", "Goldkronach",
+    "Bad Berneck", "Emtmannsberg", "Seybothenreuth", "Glashütten", "Neudrossenfeld",
+    "Harsdorf", "Theta", "Benker", "Altenplos", "Unterwaiz", "Oberwaiz",
+    "Donndorf", "Forst", "Wolfsbach", "Laineck", "Seulbitz", "Aichig",
+    "Oberkonnersreuth", "Meyernberg", "St. Georgen", "Colmdorf", "Lankendorf",
+    "Neunkirchen am Main", "Lindenhardt", "Obernsees", "Cottenbach", "Ramsenthal",
+    "Allersdorf", "Pittersdorf", "Saas", "Bärenreuth", "Streitau", "Fichtelberg",
+    "Speichersdorf", "Kirchenpingarten", "Warmensteinach", "Ahorntal",
+)
+SOURCES = (
+    ("Stadt Bayreuth", "https://www.bayreuth.de/rathaus-buergerservice/rathaus-aktuell/", "city"),
+    ("Landkreis Bayreuth", "https://www.landkreis-bayreuth.de/", "district"),
+    ("Polizei Oberfranken", "https://www.polizei.bayern.de/aktuelles/pressemitteilungen/index.html?og2=0900400000000", "police"),
+    ("Stadtwerke Bayreuth", "https://www.stadtwerke-bayreuth.de/bus-parken/fahrplanaenderungen", "utility"),
+    ("Stadtwerke Bayreuth", "https://www.stadtwerke-bayreuth.de/unternehmen/presse/pressemeldungen", "utility"),
+)
+STYLES = {
+    "roads": ("🚧", "#Дороги"), "transport": ("🚌", "#Транспорт"),
+    "police": ("🚓", "#Полиция"), "fire": ("🚒", "#Происшествия"),
+    "utilities": ("🔧", "#КоммунальныеУслуги"), "events": ("🎉", "#Мероприятия"),
+    "schools": ("🏫", "#Образование"), "health": ("🏥", "#Здоровье"),
+    "weather": ("🌦", "#Погода"), "city": ("🏙", "#Город"),
+    "waste": ("♻️", "#Отходы"), "community": ("📍", "#Окрестности"),
+}
+DATE_RE = re.compile(r"(?<!\d)(\d{1,2})\.(\d{1,2})\.(20\d{2})(?!\d)")
+RESEARCH = """Ты редактор местных новостей «Байройт 24» для русскоязычных жителей Германии.
+Из немецких официальных сообщений выбери до 4 полезных новостей, приоритет: ограничения
+движения, общественный транспорт, безопасность, коммунальные услуги, важные изменения,
+школы, мероприятия, городская и сельская жизнь. Не выбирай повтор события из истории,
+истекшие объявления и общие новости вне района. Место события, а не адрес пресс-службы,
+должно находиться в одном из переданных населённых пунктов или касаться всего Landkreis
+Bayreuth. Не угадывай географию по одному слову Bayreuth в названии ведомства.
+Формат JSON: {"picks":[{"id":0,"reason":"..."}]}. При отсутствии подходящих верни пустой список."""
+WRITE = """Ты журналист «Байройт 24». Напиши короткую самостоятельную новость по-русски
+на основании немецкого официального текста. Никаких домыслов, дословного перевода всей статьи,
+кликбейта, рекламы и политической агитации. В первом абзаце конкретное событие, затем важные
+для жителей детали: где, когда, кого касается, что изменится, что делать (только если это
+прямо указано). Не заполняй отсутствующие сведения. Названия улиц, остановок, деревень,
+учреждений оставляй по-немецки, числа форматируй по-русски. Даты и время местные, абсолютные,
+не путай дату публикации и дату события. Не выдавай завершённое за предстоящее.
+Откажись, если событие не входит в список мест или не затрагивает весь Landkreis Bayreuth.
+Для места верни точное значение из списка либо «Landkreis Bayreuth» для районной новости.
+Укажи короткую дословную цитату о местоположении из текста или заголовка; адрес пресс-службы
+не является доказательством места происшествия. В полицейских новостях атрибутируй данные
+полиции, соблюдай презумпцию невиновности, не раскрывай имена частных лиц, детей,
+точные домашние адреса, номера машин. Не добавляй инструкции по совершению преступлений.
+Не используй фотографии, эмодзи, хештеги или HTML в тексте. 2–4 коротких абзаца,
+ориентир 300–900 символов, но короткое важное объявление допустимо.
+Каждому факту дай дословную немецкую цитату из текста. Событие event опиши уникально
+с местом и обстоятельствами, чтобы обнаружить повтор на другом языке.
+Формат: {"ok":true,"title":"...","paragraphs":["..."],"place":"Bayreuth",
+"place_quote":"...","topic":"roads","event":"...","claims":[{"claim":"...","quote":"..."}]}
+или {"ok":false,"reason":"..."}. topic только из списка."""
+AUDIT = """Ты строгий независимый редактор «Байройт 24». Проверь каждое утверждение по исходному
+немецкому сообщению, включая даты, часы, номера маршрутов, названия улиц, место события.
+Проверь, что география реальна, а не адрес полиции или ведомства, и событие в зоне охвата.
+Проверь, не истекло ли объявление на текущую дату, не является ли оно повтором истории.
+Не отклоняй содержательно новое обновление старого события, если оно явно меняет ситуацию.
+Проверь презумпцию невиновности, отсутствие персональных данных частных лиц, точных
+домашних адресов и сенсационности. Текст должен быть понятным и практически полезным.
+Не допускай, если информация недостаточна или устарела. Формат:
+{"verdict":"pass|fix|reject","local":true,"duplicate":false,"current":true,"issues":["..."]}.
+pass допустим только при отсутствии замечаний."""
+
+
+def now_local():
+    return dt.datetime.now(TZ)
+
+
+def parse_date(s):
+    m = DATE_RE.search(s or "")
+    if m:
+        try:
+            return dt.date(int(m[3]), int(m[2]), int(m[1]))
+        except ValueError:
+            pass
+    return None
+
+
+def fresh(date, today, days=4):
+    return date is not None and 0 <= (today - date).days <= days
+
+
+def article_path(kind, url):
+    p = urlsplit(url)
+    host = p.hostname or ""
+    path = p.path
+    if kind == "city":
+        return host in ("www.bayreuth.de", "bayreuth.de") and bool(re.fullmatch(r"/[a-z0-9][a-z0-9-]+/?", path)) and path.rstrip("/") not in ("/impressum", "/datenschutz", "/kontakt", "/barrierefreiheit")
+    if kind == "district":
+        return host in ("www.landkreis-bayreuth.de", "landkreis-bayreuth.de") and "/pressemitteilungen/detail/" in path
+    if kind == "police":
+        return host == "www.polizei.bayern.de" and bool(re.fullmatch(r"/aktuelles/pressemitteilungen/\d+/index\.html", path))
+    if kind == "utility":
+        return host == "www.stadtwerke-bayreuth.de" and path.startswith("/meldung/")
+    return False
+
+
+def list_candidates(state):
+    seen = known_urls(state)
+    items = []
+    today = now_local().date()
+    for name, url, kind in SOURCES:
+        try:
+            res = requests.get(url, headers={"User-Agent": UA}, timeout=(5, 15))
+            res.raise_for_status()
+            soup = BeautifulSoup(res.text, "html.parser")
+            found = {}
+            for a in soup.select("a[href]"):
+                link = canonical_url(urljoin(url, a["href"]))
+                if not article_path(kind, link) or link in seen:
+                    continue
+                title = clean(a.get_text(" ", strip=True))
+                card = title
+                for parent in list(a.parents)[:3]:
+                    ptext = clean(parent.get_text(" ", strip=True))
+                    if len(ptext) <= 1400 and parse_date(ptext):
+                        card = ptext
+                        break
+                date = parse_date(card)
+                if date and not fresh(date, today):
+                    continue
+                if len(title) < 12:
+                    title = clean(a.get("title") or a.get("aria-label") or "")
+                if len(title) < 12:
+                    title = link.rsplit("/", 1)[-1].replace("-", " ")
+                if len(title) < 8:
+                    continue
+                old = found.get(link)
+                entry = {"source": name, "url": link, "kind": kind, "title": title[:350],
+                         "summary": card[:700], "date": date.isoformat() if date else ""}
+                if old is None or len(entry["title"]) > len(old["title"]):
+                    found[link] = entry
+            rows = sorted(found.values(), key=lambda x: x["date"], reverse=True)[:12]
+            items.extend(rows)
+            seen.update(x["url"] for x in rows)
+            log(f"{name}: {len(rows)} кандидатов")
+        except Exception as exc:
+            log(f"{name}: {type(exc).__name__}")
+    return items[:60]
+
+
+def get_article(item):
+    r = requests.get(item["url"], headers={"User-Agent": UA}, timeout=(5, 20))
+    r.raise_for_status()
+    url = canonical_url(r.url)
+    if not article_path(item["kind"], url):
+        return None
+    soup = BeautifulSoup(r.text, "html.parser")
+    h1 = soup.find("h1")
+    title = clean(h1.get_text(" ", strip=True)) if h1 else item["title"]
+    text = clean(trafilatura.extract(r.text, include_comments=False, include_tables=False) or "")
+    if len(text) < 220:
+        main = soup.find("main") or soup.find("article")
+        if main:
+            text = clean(main.get_text(" ", strip=True))
+    # Prefer explicit published metadata, then listing date, then dated article header.
+    published = None
+    for tag in soup.select('meta[property="article:published_time"], meta[name="datePublished"], time[datetime]'):
+        val = tag.get("content") or tag.get("datetime") or ""
+        try:
+            published = dt.date.fromisoformat(val[:10])
+        except ValueError:
+            published = parse_date(val)
+        if published:
+            break
+    if published is None and item["date"]:
+        published = dt.date.fromisoformat(item["date"])
+    if published is None:
+        m = re.search(r"(?:Vom|Veröffentlicht am|Stand:)\s*(\d{1,2}\.\d{1,2}\.20\d{2})", text[:600], re.I)
+        if m:
+            published = parse_date(m[1])
+    if not fresh(published, now_local().date()) or len(text) < 220:
+        log("Отклонено: нет свежей даты или достаточно текста")
+        return None
+    return {**item, "url": url, "title": title, "text": text[:20000], "date": published.isoformat()}
+
+
+def choose(ai, candidates, state):
+    result = ai.ask(RESEARCH, {"today": now_local().date().isoformat(),
+                              "places": PLACES, "history": history(state),
+                              "candidates": [{"id": i, **c} for i, c in enumerate(candidates)]})
+    picks = result.get("picks")
+    ids = []
+    if isinstance(picks, list):
+        for p in picks:
+            i = p.get("id") if isinstance(p, dict) else None
+            if type(i) is int and 0 <= i < len(candidates) and i not in ids:
+                ids.append(i)
+    return [candidates[i] for i in ids[:4]]
+
+
+def local_issues(post, article):
+    title, paragraphs = post.get("title"), post.get("paragraphs")
+    place, quote = post.get("place"), post.get("place_quote")
+    event = post.get("event")
+    if not isinstance(title, str) or not 8 <= len(title) <= 120 or "\n" in title:
+        return ["Некорректный заголовок"]
+    if not isinstance(paragraphs, list) or not 1 <= len(paragraphs) <= 4 or not all(isinstance(p, str) and p.strip() for p in paragraphs):
+        return ["Некорректные абзацы"]
+    if not isinstance(place, str) or place not in (*PLACES, "Landkreis Bayreuth"):
+        return ["Вне территории"]
+    if not isinstance(quote, str) or normalized(quote) not in normalized(article["title"] + " " + article["text"]) or not normalized(quote):
+        return ["Нет доказательства места"]
+    if not isinstance(event, str) or not 5 <= len(event) <= 400:
+        return ["Нет описания события"]
+    if post.get("topic") not in STYLES:
+        return ["Неизвестная рубрика"]
+    text = "\n\n".join([title, *paragraphs])
+    issues = []
+    if not 120 <= len(text) <= 1100:
+        issues.append("Неудачный объём")
+    if re.search(r"https?://|<[^>]+>|\*\*|[\U0001F300-\U0001FAFF]", text):
+        issues.append("Лишнее оформление")
+    # Include source date because it can legitimately be stated in the post.
+    if number_tokens(text) - number_tokens(article["title"] + " " + article["text"] + " " + article["date"]):
+        issues.append("Числа требуют проверки")
+    if not supported_quotes(post.get("claims"), article["text"], minimum=1):
+        issues.append("Нет дословных подтверждений")
+    for i, p in enumerate(paragraphs):
+        if any(similar_title(p, x) for x in paragraphs[:i]):
+            issues.append("Повтор абзацев")
+    return issues
+
+
+def prepare_local(ai, article, state):
+    data = {"article": article, "today": now_local().date().isoformat(), "places": PLACES,
+            "topics": list(STYLES), "history": history(state)}
+    feedback = []
+    for _ in range(2):
+        post = ai.ask(WRITE, {**data, "feedback": feedback}, temperature=.3)
+        if post.get("ok") is not True:
+            return None
+        feedback = local_issues(post, article)
+        if feedback:
+            log("Правка: " + "; ".join(feedback))
+            continue
+        if any(similar_title(post["event"], e) for e in data["history"]["events"]):
+            return None
+        audit = ai.ask(AUDIT, {**data, "post": post}, temperature=0)
+        if audit.get("verdict") == "reject" or audit.get("duplicate") is True or audit.get("local") is False or audit.get("current") is False:
+            return None
+        if audit.get("verdict") == "pass" and audit.get("local") is True and audit.get("current") is True and audit.get("duplicate") is False and audit.get("issues") == []:
+            return post
+        feedback = audit.get("issues") or ["Не получено однозначное одобрение"]
+    return None
+
+
+def render_local(post, article):
+    esc = html.escape
+    emoji, tag = STYLES[post["topic"]]
+    parts = [f"{emoji} <b>{esc(post['title'])}</b>", f"📍 {esc(post['place'])}"]
+    parts += [esc(p.strip()) for p in post["paragraphs"]]
+    date = dt.date.fromisoformat(article["date"]).strftime("%d.%m.%Y")
+    parts.append(f'Источник ({date}): <a href="{esc(article["url"], quote=True)}">{esc(article["source"])}</a>')
+    parts.append("#Байройт24 " + tag)
+    return "\n\n".join(parts)
