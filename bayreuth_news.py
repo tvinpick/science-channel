@@ -2,7 +2,7 @@
 import datetime as dt
 import html
 import re
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urlencode, urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
 import requests
@@ -75,11 +75,20 @@ WRITE = """Ты журналист «Байройт 24». Напиши коро�
 Пиши грамотными законченными предложениями: «улица будет полностью перекрыта», а не
 «проводится полная из-за ремонта». Проверяй падежи и наличие сказуемого.
 Используй простой текст без HTML, Markdown, эмодзи, хештегов и фотографий.
+Отдельно верни streets: список всех явно названных улиц и площадей, включая объезды,
+которые присутствуют в твоём тексте и дословно в оригинале. Для каждого укажи name
+(точное немецкое название без номера дома), place (подтверждённый населённый пункт из
+списка), quote (непрерывный фрагмент оригинала с названием улицы).
+Если населённый пункт отличается от основного place новости, цитата должна содержать
+и название этого населённого пункта. Если место неоднозначно, не добавляй ссылку.
+Не придумывай адреса или координаты. Не включай частные адреса, номера домов и имена людей.
+Если улиц нет, верни пустой streets. Ссылки сформирует программа.
 До 4 коротких абзацев, ориентир 300–900 знаков; при нескольких объектах допустимо до 1500.
 Каждому факту дай дословную немецкую цитату из текста. Событие event опиши уникально
 с местом и обстоятельствами, чтобы обнаружить повтор на другом языке.
 Формат: {"ok":true,"title":"...","paragraphs":["..."],"place":"Bayreuth",
-"place_quote":"...","topic":"roads","event":"...","claims":[{"claim":"...","quote":"..."}]}
+"place_quote":"...","topic":"roads","event":"...","claims":[{"claim":"...","quote":"..."}],
+"streets":[{"name":"...","place":"Bayreuth","quote":"..."}]}
 или {"ok":false,"reason":"..."}. topic только из списка."""
 AUDIT = """Ты строгий независимый редактор «Байройт 24». Проверь каждое утверждение по исходному
 немецкому сообщению, включая даты, часы, номера маршрутов, названия улиц, место события.
@@ -95,6 +104,9 @@ AUDIT = """Ты строгий независимый редактор «Бай�
 сроки, полные/частичные ограничения, участок, важные объезды и доступ к домам,
 если они указаны источником. Разные улицы/маршруты должны иметь отдельные абзацы.
 Не требуй сведений, отсутствующих в источнике. Если пропущена полезная деталь, верни fix.
+Проверь streets: каждая однозначно локализованная улица из текста должна быть представлена,
+немецкое написание и муниципалитет должны соответствовать источнику, без частных адресов.
+Не требуй ссылок на улицы с неоднозначным местоположением.
 Не допускай, если информация недостаточна или устарела. Формат:
 {"verdict":"pass|fix|reject","local":true,"duplicate":false,"current":true,"issues":["..."]}.
 pass допустим только при отсутствии замечаний."""
@@ -285,12 +297,69 @@ def prepare_local(ai, article, state):
     return None
 
 
-def render_paragraph(paragraph, topic):
+def literal_contains(text, value):
+    return bool(re.search(r"(?<!\w)" + re.escape(value) + r"(?!\w)", text, re.IGNORECASE))
+
+
+def street_links(post, article):
+    """Use only source-backed street names; never trust generated URLs."""
+    entries = post.get("streets", [])
+    if not isinstance(entries, list):
+        return {}
+    source = clean(article["title"] + " " + article["text"])
+    published = post["title"] + "\n" + "\n".join(post["paragraphs"])
+    names = {}
+    ambiguous = set()
+    for entry in entries[:30]:
+        if not isinstance(entry, dict):
+            continue
+        name, place, quote = (entry.get(k) for k in ("name", "place", "quote"))
+        if not all(isinstance(v, str) for v in (name, place, quote)):
+            continue
+        name, quote = name.strip(), clean(quote)
+        if not re.fullmatch(r"[A-Za-zÄÖÜäöüßẞ][A-Za-zÄÖÜäöüßẞ .’'\-]{2,79}", name):
+            continue
+        if place not in PLACES or not quote or len(quote) > 500:
+            continue
+        if not literal_contains(quote, name) or not literal_contains(source, quote):
+            continue
+        if not literal_contains(published, name):
+            continue
+        if place != post["place"] and not literal_contains(quote, place):
+            continue
+        key = name.casefold()
+        if key in names and names[key][1] != place:
+            ambiguous.add(key)
+        names[key] = (name, place)
+    return {
+        name: "https://www.google.com/maps/search/?" + urlencode({
+            "api": 1, "query": f"{name}, {place}, Bayern, Deutschland"})
+        for key, (name, place) in names.items() if key not in ambiguous
+    }
+
+
+def link_text(text, links=None):
+    if not links:
+        return html.escape(text)
+    pattern = re.compile(r"(?<!\w)(?:" + "|".join(
+        re.escape(name) for name in sorted(links, key=len, reverse=True)) + r")(?!\w)", re.IGNORECASE)
+    lookup = {name.casefold(): url for name, url in links.items()}
+    parts, pos = [], 0
+    for match in pattern.finditer(text):
+        parts.append(html.escape(text[pos:match.start()]))
+        url = html.escape(lookup[match.group().casefold()], quote=True)
+        parts.append(f'<a href="{url}">{html.escape(match.group())}</a>')
+        pos = match.end()
+    parts.append(html.escape(text[pos:]))
+    return "".join(parts)
+
+
+def render_paragraph(paragraph, topic, links=None):
     """Bold short labels and Russian calendar dates without trusting model HTML."""
     text = paragraph.strip()
     prefix, sep, body = text.partition(":")
     if topic in ("roads", "transport") and sep and 1 <= len(prefix) <= 65 and "\n" not in prefix:
-        start = "<b>" + html.escape(prefix) + ":</b>"
+        start = "<b>" + link_text(prefix, links) + ":</b>"
         rest = body
     else:
         start = ""
@@ -304,18 +373,19 @@ def render_paragraph(paragraph, topic):
     parts = [start]
     pos = 0
     for match in date_pattern.finditer(rest):
-        parts.append(html.escape(rest[pos:match.start()]))
+        parts.append(link_text(rest[pos:match.start()], links))
         parts.append("<b>" + html.escape(match.group()) + "</b>")
         pos = match.end()
-    parts.append(html.escape(rest[pos:]))
+    parts.append(link_text(rest[pos:], links))
     return "".join(parts)
 
 
 def render_local(post, article):
     esc = html.escape
     emoji, tag = STYLES[post["topic"]]
-    parts = [f"{emoji} <b>{esc(post['title'])}</b>", f"📍 {esc(post['place'])}"]
-    parts += [render_paragraph(p, post["topic"]) for p in post["paragraphs"]]
+    links = street_links(post, article)
+    parts = [f"{emoji} <b>{link_text(post['title'], links)}</b>", f"📍 {esc(post['place'])}"]
+    parts += [render_paragraph(p, post["topic"], links) for p in post["paragraphs"]]
     date = dt.date.fromisoformat(article["date"]).strftime("%d.%m.%Y")
     parts.append(f'Источник ({date}): <a href="{esc(article["url"], quote=True)}">{esc(article["source"])}</a>')
     parts.append("#Байройт24 " + tag)
