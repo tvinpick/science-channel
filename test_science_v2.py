@@ -3,7 +3,7 @@ import copy
 import unittest
 from unittest.mock import patch
 
-from science_editor import draft_issues, prepare, supported_quotes, topic_style
+from science_editor import draft_issues, editorial_score, prepare, supported_quotes, topic_style
 from science_sources import Article, Candidate, canonical_url, enough_text, history, remember, similar_title
 from science_telegram import Telegram, render
 
@@ -117,16 +117,25 @@ class TestScienceV2(unittest.TestCase):
         self.assertTrue(rendered.startswith("🌕 <b>"))
         self.assertIn("Science &amp; Test", rendered)
 
+    def test_high_total_does_not_override_low_clarity(self):
+        self.assertIsNone(editorial_score({"ratings": {
+            "accuracy": 20, "clarity": 10, "interest": 20, "substance": 20, "style": 20}}))
+
+    def test_rubric_requires_all_criteria(self):
+        self.assertIsNone(editorial_score({"score": 100}))
+        self.assertEqual(editorial_score({"ratings": {
+            "accuracy": 18, "clarity": 18, "interest": 18, "substance": 18, "style": 18}}), 90)
+
     def test_audit_rejects_missing_result(self):
         a = Article(Candidate("Test", "https://example.org", "title", ""),
                     SOURCE, "https://example.org")
-        self.assertIsNone(prepare(FakeAI({"verdict": "pass", "score": 90, "central_present": False,
+        self.assertIsNone(prepare(FakeAI({"verdict": "pass", "ratings": {"accuracy": 18, "clarity": 18, "interest": 18, "substance": 18, "style": 18}, "central_present": False,
                                          "duplicate": False, "issues": []}), a, state()))
 
     def test_audit_accepts_explicit_pass(self):
         a = Article(Candidate("Test", "https://example.org", "title", ""),
                     SOURCE, "https://example.org")
-        result = prepare(FakeAI({"verdict": "pass", "score": 90, "central_present": True,
+        result = prepare(FakeAI({"verdict": "pass", "ratings": {"accuracy": 18, "clarity": 18, "interest": 18, "substance": 18, "style": 18}, "central_present": True,
                                  "duplicate": False, "issues": []}), a, state())
         self.assertEqual(result["score"], 90)
 
