@@ -3,7 +3,7 @@ import datetime as dt
 import unittest
 from unittest.mock import patch
 
-from bayreuth_news import article_path, fresh, local_issues, parse_date, render_local, prepare_local
+from bayreuth_news import article_path, fresh, local_issues, parse_date, render_local, render_paragraph, prepare_local
 from main import migrate_pending
 from science_telegram import Telegram
 
@@ -64,6 +64,16 @@ class LocalTests(unittest.TestCase):
         self.assertTrue(result.startswith("🚧 <b>"))
         self.assertIn("07.12.2026", result)
         self.assertIn("#Байройт24", result)
+
+    def test_road_paragraph_format(self):
+        result = render_paragraph("Grünewaldstraße: с 8 декабря по 18 декабря <ремонт>.", "roads")
+        self.assertIn("<b>Grünewaldstraße:</b>", result)
+        self.assertIn("<b>с 8 декабря по 18 декабря</b>", result)
+        self.assertIn("&lt;ремонт&gt;", result)
+
+    def test_title_repetition(self):
+        post = {**POST, "paragraphs": [POST["title"], POST["paragraphs"][0]]}
+        self.assertIn("Первый абзац повторяет заголовок", local_issues(post, ARTICLE))
 
     def test_link_preview_disabled(self):
         with patch.object(Telegram, "call") as call:
