@@ -14,6 +14,7 @@ from bs4 import BeautifulSoup
 
 from science_sources import UA, clean, canonical_url, history, known_urls, log, normalized, similar_title
 from science_editor import supported_quotes, number_tokens
+import editorial_stats as stats
 from bayreuth_services import collect_services, render_services
 
 TZ = ZoneInfo("Europe/Berlin")
@@ -295,6 +296,10 @@ def police_feed_rows(content, name, feed_url, today, seen):
                        "title": title[:350], "summary": summary[:700],
                        "date": day.isoformat() if day else ""}
     log(f"{name}: RSS entries={len(feed.entries)}, rejected={rejected}, accepted={len(found)}")
+    for key, metric in (("path", "list_path"), ("duplicate", "list_duplicate"),
+                        ("geography", "list_geo"), ("date", "list_date"), ("title", "list_title")):
+        stats.count(metric, rejected[key])
+    stats.count("list_cap", max(0, len(found) - 12) + max(0, len(feed.entries) - 80))
     return sorted(found.values(), key=lambda row: row["date"], reverse=True)[:12]
 
 
@@ -321,6 +326,7 @@ def list_candidates(state):
                     continue
                 matching_links += 1
                 if link in seen:
+                    stats.count("list_duplicate")
                     continue
                 title = clean(a.get_text(" ", strip=True))
                 card = title
@@ -331,20 +337,24 @@ def list_candidates(state):
                         break
                 date = parse_date(card)
                 if date and not fresh(date, today) and link not in state.get("shared_revisit", []):
+                    stats.count("list_date")
                     continue
                 if kind == "weidenberg" and date is None:
+                    stats.count("list_bad_date")
                     continue
                 if len(title) < 12:
                     title = clean(a.get("title") or a.get("aria-label") or "")
                 if len(title) < 12:
                     title = link.rsplit("/", 1)[-1].replace("-", " ")
                 if len(title) < 8:
+                    stats.count("list_title")
                     continue
                 old = found.get(link)
                 entry = {"source": name, "url": link, "kind": kind, "title": title[:350],
                          "summary": card[:700], "date": date.isoformat() if date else ""}
                 if old is None or len(entry["title"]) > len(old["title"]):
                     found[link] = entry
+            stats.count("list_cap", max(0, len(found) - 12))
             rows = sorted(found.values(), key=lambda x: x["date"], reverse=True)[:12]
             items.extend(rows)
             seen.update(x["url"] for x in rows)
@@ -352,6 +362,7 @@ def list_candidates(state):
             if not matching_links:
                 log(f"{name}: нет ссылок на статьи; требуется проверка разметки или динамической загрузки")
         except Exception as exc:
+            stats.count("source_errors")
             log(f"{name}: {type(exc).__name__}")
     # A scout signal may already have disappeared from the listing. Re-read
     # its original official article, never the scout's generated summary.
@@ -387,6 +398,7 @@ def list_candidates(state):
             item["revisit"] = True
     # Keep every source represented; the previous global 60-item cut could
     # silently discard all newly added sources.
+    stats.count("candidates", len(items))
     return items
 
 
@@ -395,6 +407,7 @@ def get_article(item):
     r.raise_for_status()
     url = canonical_url(r.url)
     if not article_path(item["kind"], url):
+        stats.count("article_url")
         return None
     soup = BeautifulSoup(r.text, "html.parser")
     h1 = soup.find("h1")
@@ -452,8 +465,15 @@ def get_article(item):
     recent = fresh(published, now_local().date()) or (published is not None and
         modified is not None and modified >= published and fresh(modified, now_local().date()))
     if not recent or len(text) < 220:
+        if published is None:
+            stats.count("article_missing_date")
+        elif not recent:
+            stats.count("article_date")
+        else:
+            stats.count("article_short")
         log("Отклонено: нет свежей даты или достаточно текста")
         return None
+    stats.count("loaded")
     return {**item, "url": url, "title": title, "text": text[:20000], "date": published.isoformat(),
             "modified": modified.isoformat() if modified else "",
             "services": collect_services(soup, url, title, text[:20000], item["kind"])}
@@ -502,7 +522,9 @@ def choose(ai, candidates, state):
                 if importance not in IMPORTANCE:
                     importance = "normal"
                 selected.append({**candidates[i], "selection_priority": priority_rank(place, importance)})
-    return sorted(selected, key=lambda x: x["selection_priority"])[:4]
+    selected = sorted(selected, key=lambda x: x["selection_priority"])[:4]
+    stats.shortlist("завершён" if isinstance(picks, list) else "некорректный ответ", len(selected))
+    return selected
 
 
 def local_issues(post, article):
@@ -548,26 +570,34 @@ def prepare_local(ai, article, state):
     for _ in range(2):
         post = ai.ask(WRITE, {**data, "feedback": feedback}, temperature=.3)
         if post.get("ok") is not True:
+            stats.count("write_reject")
             return None
         feedback = local_issues(post, article)
         if feedback:
             log("Правка: " + "; ".join(feedback))
             continue
         if "shared_records" not in state and any(similar_title(post["event"], e) for e in data["history"]["events"]):
+            stats.count("article_duplicate")
             return None
         instruction = AUDIT
         if "shared_records" in state:
             instruction += "\nВ общей истории records проверь идентичность события даже при разных языках и источниках. Верни relation: new, duplicate или update. update только для действительно существенного изменения ранее опубликованной новости, имеющей link; previous_id — ID последней подходящей опубликованной записи, material_change — что реально изменилось, change_quote — дословное подтверждение изменения из нового оригинала. Если событие уже было в предложке или у помощника, повтор без нового факта отклоняй. Не придумывай ID, URL или факты. Для нового события relation=new. В случае сомнений reject."
         audit = ai.ask(instruction, {**data, "post": post}, temperature=0)
         if audit.get("verdict") == "reject" or audit.get("duplicate") is True or audit.get("local") is False or audit.get("current") is False:
+            reason = ("audit_duplicate" if audit.get("duplicate") is True else
+                      "audit_geo" if audit.get("local") is False else
+                      "audit_stale" if audit.get("current") is False else "audit_reject")
+            stats.count(reason)
             return None
         if audit.get("verdict") == "pass" and audit.get("local") is True and audit.get("current") is True and audit.get("duplicate") is False and audit.get("issues") == []:
             if not update_context(state, article, post, audit):
+                stats.count("shared_reject")
                 log("Общая история: повтор или неподтверждённое обновление")
                 return None
             post["importance"] = confirmed_importance(audit, article)
             return post
         feedback = audit.get("issues") or ["Не получено однозначное одобрение"]
+    stats.count("validation_reject")
     return None
 
 

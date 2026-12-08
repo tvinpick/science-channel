@@ -871,5 +871,35 @@ class SharedVersionRegression(unittest.TestCase):
         self.assertIsNone(sh.reserve(article, post, "editor", "base"))
 
 
+class EditorialStatsRegression(unittest.TestCase):
+    def tearDown(self):
+        import editorial_stats as stats
+        stats.ACTIVE = False
+        stats.COUNTS.clear()
+
+    def test_outage_is_not_stale_news(self):
+        import editorial_stats as stats
+        stats.begin()
+        stats.count("candidates", 36)
+        stats.shortlist("ошибка")
+        stats.count("ai_error")
+        text = stats.report()
+        self.assertIn("Кандидатов после первичного фильтра: 36", text)
+        self.assertIn("Ошибка нейросети", text)
+        self.assertIn("вывод об актуальности всех кандидатов невозможен", text)
+        self.assertNotIn("Редактор: событие неактуально", text)
+
+    def test_completed_shortlist_does_not_invent_reasons(self):
+        import editorial_stats as stats
+        stats.begin()
+        stats.count("candidates", 10)
+        stats.shortlist("завершён", 3)
+        stats.count("attempted", 2)
+        stats.count("audit_stale")
+        text = stats.report()
+        self.assertIn("Не вошли в отбор (причина не установлена): 7", text)
+        self.assertIn("Редактор: событие неактуально: 1", text)
+        self.assertIn("Попыток проверки оригиналов: 2", text)
+
 if __name__ == "__main__":
     unittest.main()

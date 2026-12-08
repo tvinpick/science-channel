@@ -10,6 +10,7 @@ from bayreuth_cards import news_card, card_spec, render_card
 from bayreuth_alerts import check_alerts
 from bayreuth_weather import send_forecast
 from science_editor import Gemini, GeminiUnavailable
+import editorial_stats as stats
 from bayreuth_shared import SharedHistory, SharedUnavailable, scan_state, decorate_update, previous_buttons
 from science_sources import (ROOT, draft_id, env, known_urls, load_state, log,
                              remember, save_state, summarize_run, article_fingerprint, known_fingerprints,
@@ -71,6 +72,11 @@ def main():
             except ReserveUnavailable as exc:
                 log("Live OpenRouter audit failed: " + str(exc))
                 return 1
+            return 0
+        if marker == "editorial-stats-check":
+            stats.begin("диагностика источников без ИИ")
+            scan = scan_state(load_state(preview=True), SharedHistory().read(), owner="editor")
+            list_candidates(scan)
             return 0
         if marker == "audit-only":
             log("Audit only: no Telegram or Gemini calls")
@@ -161,11 +167,12 @@ def main():
         log(str(exc))
         return 0
     snapshot = shared.sha
+    stats.begin()
     candidates = list_candidates(scan)
     log(f"Байройт 24: {len(candidates)} кандидатов, режим {target}")
     if not candidates:
         if preview:
-            tg.notify("Байройт 24: новых местных материалов нет.")
+            tg.notify(stats.report())
         return 0
     ai = Gemini(allow_reserve=env("GITHUB_REF_NAME") == "main")
     if review_smoke:
@@ -173,23 +180,31 @@ def main():
     try:
         choices = choose(ai, candidates, scan)
     except GeminiUnavailable as exc:
+        stats.shortlist("ошибка")
+        stats.count("ai_error")
         log("Поиск отложен: " + str(exc))
         if preview or env("GITHUB_EVENT_NAME") == "push":
-            tg.notify("Байройт 24: Основная и резервная нейросети недоступны или достигнут лимит. Новости не отправлены; следующая проверка по расписанию.")
+            tg.notify(stats.report())
         return 0
     best = None
     for candidate in choices:
         try:
+            stats.count("attempted")
             article = get_article(candidate)
-            if not article or article["url"] in known_urls(scan):
+            if not article:
+                continue
+            if article["url"] in known_urls(scan):
+                stats.count("article_duplicate")
                 continue
             fingerprint = article_fingerprint(article["text"])
             if fingerprint and fingerprint in known_fingerprints(scan):
+                stats.count("article_duplicate")
                 log("Повтор содержимого статьи — пропущено")
                 continue
             post = prepare_local(ai, article, scan)
             if not post:
                 continue
+            stats.count("passed")
             rank = priority_rank(post["place"], post.get("importance", "normal"))
             log(f"Приоритет {rank}: {post['place']}, {post.get('importance', 'normal')}")
             if best is None or rank < best[0]:
@@ -197,11 +212,11 @@ def main():
             if rank == 0:
                 break
         except GeminiUnavailable as exc:
+            stats.count("ai_error")
             log("Проверка материалов отложена: " + str(exc))
-            if best is None and (preview or env("GITHUB_EVENT_NAME") == "push"):
-                tg.notify("Байройт 24: проверка новости прервана из-за недоступности нейросетей. Непроверенные материалы не отправлены.")
             break
         except Exception as exc:
+            stats.count("article_error")
             log("Материал пропущен: " + type(exc).__name__)
             continue
     if best is not None:
@@ -216,6 +231,7 @@ def main():
             links = previous_buttons(public_buttons(text, article["url"]), text)
             if preview:
                 tg.send(admin, "🧪 ТЕСТ БАЙРОЙТ 24\n\n" + text, image=image, buttons=links)
+                stats.count("sent")
                 return 0
             draft = {"edition": "bayreuth24", "text": text, "link": article["url"],
                      "title": article["title"], "event": post["event"], "image": image,
@@ -224,6 +240,7 @@ def main():
                      "article_fingerprint": article_fingerprint(article["text"])}
             record = shared.reserve(article, post, "editor", snapshot)
             if record is None:
+                stats.count("reservation_deferred")
                 return 0
             pid = record["id"]
             draft["shared_id"] = pid
@@ -233,6 +250,7 @@ def main():
             state["pending"][pid] = draft
             checkpoint_state(state)
             result = tg.send(admin, text, image=image, buttons=approval_buttons(pid) + links)
+            stats.count("sent")
             draft["review_delivery"] = "sent"
             draft["review_message_id"] = result["message_id"]
             checkpoint_state(state)
@@ -240,11 +258,12 @@ def main():
             log("Байройт 24: отправлено")
             return 0
         except Exception as exc:
+            stats.count("delivery_error")
             log("Ошибка отправки: " + type(exc).__name__)
             return 1
     log("Байройт 24: ни один материал не прошёл контроль; новость не отправлена")
-    if preview:
-        tg.notify("Байройт 24: ни один материал не прошёл контроль. Подробности в Actions.")
+    if preview or env("GITHUB_EVENT_NAME") == "push":
+        tg.notify(stats.report())
     return 0
 
 
@@ -257,5 +276,7 @@ if __name__ == "__main__":
             Telegram().notify("Байройт 24: ошибка запуска, проверьте Actions.")
         code = 1
     finally:
+        if stats.report():
+            log(stats.report())
         summarize_run()
     sys.exit(code)
