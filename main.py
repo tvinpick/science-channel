@@ -52,7 +52,7 @@ def main():
     review_smoke = False
     if env("GITHUB_EVENT_NAME") == "push":
         marker = (ROOT / "requests" / "preview.txt").read_text(encoding="utf-8").strip()
-        review_smoke = marker == "review-smoke:2026-12-08"
+        review_smoke = marker in ("review-smoke:2026-12-08", "review-news-check:2026-12-08")
         if marker.startswith("shared-check:"):
             SharedHistory().check("editor")
             return 0
@@ -113,7 +113,7 @@ def main():
             log("Общая история недоступна: одобрения отложены")
     if approvals_only:
         return 0
-    if review_smoke:
+    if review_smoke and marker.startswith("review-smoke:"):
         result = tg.call("sendMessage", chat_id=admin,
                          text="Байройт 24 — служебная проверка доставки. Это не новость; в канал не отправляется.")
         log("Private Telegram smoke: OK message_id=" + str(result["message_id"]))

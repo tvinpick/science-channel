@@ -840,5 +840,36 @@ class PoliceDomainRegression(unittest.TestCase):
         self.assertFalse(article_path("police", raw.replace("polizei.bayern.de", "polizei.bayern.de.example.org")))
 
 
+class SharedVersionRegression(unittest.TestCase):
+    def test_rejected_update_does_not_block_changed_published_url(self):
+        import copy
+        from bayreuth_shared import SharedHistory, scan_state
+        from science_sources import article_fingerprint, known_urls
+        url = "https://www.bayreuth.de/test-version"
+        old = {"id": "published", "status": "published", "owner": "editor",
+               "url": url, "event": "Straßensperrung Bayreuth", "created": 10,
+               "fp": article_fingerprint("alte Nachricht"), "link": "https://t.me/test_channel/7"}
+        rejected = dict(old, id="rejected", status="rejected", previous="published",
+                        fp=article_fingerprint("abgelehntes Update"), created=20, link="")
+        doc = {"version": 1, "records": [old, rejected], "legacy": {}}
+        state = {"urls": [url], "pending": {}}
+        self.assertNotIn(url, known_urls(scan_state(state, doc)))
+        sh = SharedHistory.__new__(SharedHistory)
+        sh.sha = "base"
+        sh.read = lambda: copy.deepcopy(doc)
+        sh.write = Mock(return_value=True)
+        article = {"url": url, "title": "Neue Meldung", "text": "abgelehntes Update"}
+        post = {"event": old["event"], "place": "Bayreuth", "topic": "roads",
+                "paragraphs": ["Новые сроки"], "shared_previous": "published"}
+        self.assertIsNone(sh.reserve(article, post, "editor", "base"))
+        article["text"] = "Die Sperrung wird bis zum 21 Dezember verlängert."
+        result = sh.reserve(article, post, "editor", "base")
+        self.assertIsNotNone(result)
+        self.assertEqual(result["previous"], "published")
+        doc["records"].append(dict(rejected, id="pending", status="pending", fp="other"))
+        self.assertIn(url, known_urls(scan_state(state, doc)))
+        self.assertIsNone(sh.reserve(article, post, "editor", "base"))
+
+
 if __name__ == "__main__":
     unittest.main()

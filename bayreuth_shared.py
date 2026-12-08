@@ -152,6 +152,9 @@ class SharedHistory:
             if not same:
                 continue
             # Only a verified update may supersede its published chain.
+            if parent and r.get("status") in ("rejected", "expired") and (
+                    r.get("previous") == parent["id"] or r.get("url") == parent.get("url")):
+                continue  # fingerprint check above still blocks the old content
             if not parent or r.get("status") != "published":
                 return None
             if r["id"] != parent["id"] and r.get("created", 0) > parent.get("created", 0):
@@ -189,7 +192,9 @@ def scan_state(state, doc, owner="editor"):
     records = [r for r in doc["records"] if not (owner == "editor" and
                scout_handoff(r))]
     published = {r.get("url") for r in records if r.get("status") == "published" and valid_link(r.get("link"))}
-    blocked = {r.get("url") for r in records if r.get("status") != "published"}
+    # A rejected/expired draft blocks its exact fingerprint, not every future
+    # version of a URL that already has a confirmed publication.
+    blocked = {r.get("url") for r in records if r.get("status") not in ("published", "rejected", "expired")}
     revisit = published - blocked
     legacy = doc["legacy"]
     for field, legacyfield, recordfield in (("urls","urls","url"), ("titles","titles","title"),
