@@ -316,6 +316,8 @@ def check_alerts(tg, state, admin, preview):
         if not group:
             continue
         text, image = render_group(group)
+        from bayreuth_cards import alert_card
+        image = alert_card(group, image, hazard, SEVERITY)
         prefix = "🧪 ТЕСТ\n\n" if preview else ""
         try:
             tg.send(admin, prefix + text, image=image)

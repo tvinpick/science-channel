@@ -10,6 +10,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from bayreuth_covers import cover_path
+from bayreuth_cards import is_card, render_card
 from science_sources import UA, env, log, public_url, remember, save_state
 
 
@@ -39,8 +40,17 @@ class Telegram:
         return result["result"]
 
     def photo(self, chat, text, image, buttons=None):
+        payload = None
+        if is_card(image):
+            try:
+                payload = render_card(image)
+            except Exception:
+                log("Динамическая карточка недоступна — использую фирменную обложку")
+            image = image.get("fallback", "")
         path = cover_path(image)
-        if path is not None:
+        if payload is not None:
+            chunks, content_type = [payload], "image/png"
+        elif path is not None:
             try:
                 if not 3000 <= path.stat().st_size <= 9_000_000:
                     raise MediaUnavailable("Некорректный размер обложки")
@@ -84,12 +94,13 @@ class Telegram:
         length = visible_length(text)
         if length > 4096:
             raise ValueError("Пост превышает допустимую длину")
-        branded = cover_path(image) is not None
+        dynamic = is_card(image)
+        branded = dynamic or cover_path(image) is not None
         if branded or public_url(image):
             try:
                 if length <= 1024:
                     return self.photo(chat, text, image, buttons)
-                if branded:
+                if branded and not dynamic:
                     # Preserve the full audited text and map links below the cover.
                     self.photo(chat, "", image)
             except (MediaUnavailable, TelegramRejected):
@@ -106,6 +117,18 @@ class Telegram:
                           link_preview_options={"is_disabled": True})
             except Exception:
                 log("Не удалось отправить служебное сообщение")
+
+
+def public_buttons(text, source):
+    """Use the verified article URL and only an unambiguous existing street link."""
+    buttons = []
+    if isinstance(source, str) and source.startswith("https://") and public_url(source):
+        buttons.append({"text": "Первоисточник", "url": source})
+    maps = list(dict.fromkeys(a["href"] for a in BeautifulSoup(text, "html.parser").select("a[href]")
+                             if a["href"].startswith("https://www.google.com/maps/search/?")))
+    if len(maps) == 1:
+        buttons.append({"text": "На карте", "url": maps[0]})
+    return [buttons] if buttons else []
 
 
 def approval_buttons(pid):
@@ -150,7 +173,8 @@ def process_approvals(tg, state, admin, channel):
                 # Never blindly retry an ambiguous delivery.
                 draft["delivery_uncertain"] = True
                 save_state(state)
-                tg.send(channel, draft["text"], image=draft.get("image", ""))
+                links = public_buttons(draft["text"], draft.get("link", ""))
+                tg.send(channel, draft["text"], image=draft.get("image", ""), buttons=links or None)
                 state["pending"].pop(pid, None)
                 remember(state, draft, published=True)
                 save_state(state)

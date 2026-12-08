@@ -99,7 +99,8 @@ class LocalTests(unittest.TestCase):
             self.assertTrue(send_forecast(tg, state, "admin", "channel", "admin", True, now))
         self.assertEqual(state, {})
         self.assertEqual(tg.send.call_args.args[0], "admin")
-        self.assertEqual(tg.send.call_args.kwargs["image"], "cover:weather")
+        self.assertEqual(tg.send.call_args.kwargs["image"]["fallback"], "cover:weather")
+        self.assertIn("°C", tg.send.call_args.kwargs["image"]["title"])
 
     def test_weather_production_requires_opt_in(self):
         now, _ = self.weather_fixture()
@@ -482,6 +483,55 @@ class AuditSafetyTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 ai.ask("test",{})
             self.assertEqual(req.call_count,1)
+
+
+class VisualTests(unittest.TestCase):
+    def test_dynamic_cards_render_and_keep_ordinary_covers(self):
+        import io
+        from PIL import Image
+        from bayreuth_cards import news_card, render_card, is_card
+        ordinary = {**POST, "topic": "city", "importance": "normal"}
+        self.assertEqual(news_card(ordinary, "cover:city"), "cover:city")
+        for importance in ("normal", "major", "urgent"):
+            spec = news_card({**POST, "importance": importance}, "cover:roads")
+            self.assertTrue(is_card(spec))
+            image = Image.open(io.BytesIO(render_card(spec)))
+            self.assertEqual(image.size, (1000, 500))
+            self.assertEqual(image.format, "PNG")
+        spec = news_card({**POST, "title": "Длинное название " * 12}, "cover:roads")
+        self.assertTrue(render_card(spec).startswith(b"\x89PNG"))
+
+    def test_public_links_no_approval_callbacks(self):
+        from science_telegram import public_buttons
+        link = "https://www.google.com/maps/search/?api=1&amp;query=Test"
+        text = f'<a href="{link}">улица</a>'
+        buttons = public_buttons(text, ARTICLE["url"])
+        self.assertEqual(len(buttons[0]), 2)
+        self.assertEqual(buttons[0][1]["url"], link.replace("&amp;", "&"))
+        self.assertEqual(len(public_buttons(text + '<a href="https://www.google.com/maps/search/?query=Other">x</a>', ARTICLE["url"])[0]), 1)
+        self.assertEqual(public_buttons("", "javascript:alert(1)"), [])
+        self.assertTrue(all("callback_data" not in b for b in buttons[0]))
+
+    def test_dynamic_photo_upload_and_fallback(self):
+        from bayreuth_cards import news_card
+        spec = news_card(POST, "cover:roads")
+        tg = Telegram()
+        with patch("science_telegram.requests.post") as req:
+            req.return_value.json.return_value = {"ok": True, "result": {"message_id": 1}}
+            tg.send("admin", "Текст", image=spec)
+            self.assertTrue(req.call_args.kwargs["files"]["photo"][1].startswith(b"\x89PNG"))
+            with patch("science_telegram.render_card", side_effect=OSError):
+                tg.send("admin", "Текст", image=spec)
+                self.assertTrue(req.call_args.kwargs["files"]["photo"][1].startswith(b"\x89PNG"))
+
+    def test_long_dynamic_post_single_text_message(self):
+        from bayreuth_cards import news_card
+        tg = Telegram()
+        text = "Новость " * 180
+        with patch.object(tg, "photo") as photo, patch.object(tg, "call") as call:
+            tg.send("admin", text, image=news_card(POST, "cover:roads"))
+        photo.assert_not_called()
+        self.assertEqual(call.call_args.kwargs["text"], text)
 
 
 if __name__ == "__main__":

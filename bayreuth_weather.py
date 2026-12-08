@@ -11,7 +11,8 @@ from zoneinfo import ZoneInfo
 import requests
 from bayreuth_alerts import scan_alerts, is_dwd, hazard
 from science_sources import draft_id, env, log, save_state
-from science_telegram import approval_buttons
+from science_telegram import approval_buttons, public_buttons
+from bayreuth_cards import weather_card
 
 TZ = ZoneInfo("Europe/Berlin")
 API = "https://api.open-meteo.com/v1/forecast"
@@ -192,9 +193,10 @@ def send_forecast(tg, state, admin, channel, target, preview, now=None):
         log("Погода: статус предупреждений недоступен (" + type(exc).__name__ + ")")
         warnings = None
     text = render_forecast(data, now, warnings)
-    image = "cover:weather"
+    image = weather_card(text)
+    links = public_buttons(text, "https://open-meteo.com/")
     if preview:
-        tg.send(admin, "🧪 ТЕСТ БАЙРОЙТ 24\n\n" + text, image=image)
+        tg.send(admin, "🧪 ТЕСТ БАЙРОЙТ 24\n\n" + text, image=image, buttons=links)
         return True
     key = "weather:" + day.isoformat()
     pid = draft_id(key)
@@ -205,7 +207,7 @@ def send_forecast(tg, state, admin, channel, target, preview, now=None):
              "title": "Погода в Байройте " + day.isoformat(), "event": key,
              "source": "Open-Meteo", "topic": "weather", "created": now.timestamp()}
     if target == "review":
-        tg.send(admin, text, image=image, buttons=approval_buttons(pid))
+        tg.send(admin, text, image=image, buttons=approval_buttons(pid) + links)
         state["pending"][pid] = draft
     else:
         raise ValueError("Unexpected weather target")

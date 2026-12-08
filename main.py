@@ -6,12 +6,13 @@ import time
 
 from bayreuth_news import list_candidates, choose, get_article, prepare_local, render_local, priority_rank
 from bayreuth_covers import cover_for
+from bayreuth_cards import news_card
 from bayreuth_alerts import check_alerts
 from bayreuth_weather import send_forecast
 from science_editor import Gemini
 from science_sources import (ROOT, draft_id, env, known_urls, load_state, log,
                              remember, save_state, summarize_run, article_fingerprint, known_fingerprints)
-from science_telegram import Telegram, approval_buttons, process_approvals
+from science_telegram import Telegram, approval_buttons, process_approvals, public_buttons
 
 
 def migrate_pending(state):
@@ -113,9 +114,13 @@ def main():
         log(f"Выбран приоритет {rank}: {post['place']}")
         try:
             text = render_local(post, article)
-            image = cover_for(post)
+            importance = post.get("importance", "normal")
+            if importance in ("urgent", "major"):
+                text = ("🔴 <b>СРОЧНО</b>" if importance == "urgent" else "🟡 <b>ВАЖНО</b>") + "\n\n" + text
+            image = news_card(post, cover_for(post))
+            links = public_buttons(text, article["url"])
             if preview:
-                tg.send(admin, "🧪 ТЕСТ БАЙРОЙТ 24\n\n" + text, image=image)
+                tg.send(admin, "🧪 ТЕСТ БАЙРОЙТ 24\n\n" + text, image=image, buttons=links)
                 return 0
             draft = {"edition": "bayreuth24", "text": text, "link": article["url"],
                      "title": article["title"], "event": post["event"], "image": image,
@@ -123,7 +128,7 @@ def main():
                      "importance": post.get("importance", "normal"), "created": time.time(),
                      "article_fingerprint": article_fingerprint(article["text"])}
             pid = draft_id(article["url"])
-            tg.send(admin, text, image=image, buttons=approval_buttons(pid))
+            tg.send(admin, text, image=image, buttons=approval_buttons(pid) + links)
             remember(state, draft)
             state["pending"][pid] = draft
             save_state(state)
