@@ -334,13 +334,6 @@ def list_candidates(state):
                     stats.count("list_duplicate")
                     continue
                 title = clean(a.get_text(" ", strip=True))
-                if kind == "city" and title.casefold() == "hier gelangen sie zum newsbeitrag":
-                    title = urlsplit(link).path.strip("/").replace("-", " ")
-                    for parent in list(a.parents)[:3]:
-                        headings = parent.select("h2, h3, h4")
-                        if len(headings) == 1:
-                            title = clean(headings[0].get_text(" ", strip=True))
-                            break
                 card = title
                 for parent in list(a.parents)[:3]:
                     ptext = clean(parent.get_text(" ", strip=True))
@@ -356,6 +349,13 @@ def list_candidates(state):
                     continue
                 if len(title) < 12:
                     title = clean(a.get("title") or a.get("aria-label") or "")
+                if kind == "city" and title.casefold() == "hier gelangen sie zum newsbeitrag":
+                    title = urlsplit(link).path.strip("/").replace("-", " ")
+                    for parent in list(a.parents)[:3]:
+                        headings = parent.select("h2, h3, h4")
+                        if len(headings) == 1:
+                            title = clean(headings[0].get_text(" ", strip=True))
+                            break
                 if len(title) < 12:
                     title = link.rsplit("/", 1)[-1].replace("-", " ")
                 if len(title) < 8:
