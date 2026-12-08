@@ -92,6 +92,31 @@
    "shared_id": "fcd0bf571af5459cbef91f9a",
    "review_delivery": "sent",
    "review_message_id": 84
+  },
+  "f32f10e5c3c522c46ab155d1": {
+   "edition": "bayreuth24",
+   "text": "<b>⚠️ Предупреждение DWD: Сильная скользкость дорог и тротуаров</b>\n\n🟡 <b>Предупреждение</b>\nБайройт (город); район Байройт (Landkreis) · <b>08.12, 12:00 — 09.12, 08:00</b>\n<a href=\"https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796722800000.32cd249e-ef4a-4a21-8a3e-6fe21188989a.MUL\">Зона и рекомендации</a>\n\n🟡 <b>Предупреждение</b>\nБайройт (город); район Байройт (Landkreis) · <b>09.12, 11:00–15:00</b>\n<a href=\"https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796753520000.b1648333-37bc-40c6-b158-6d494da05515.MUL\">Зона и рекомендации</a>\n\nИсточник: DWD / NINA. Точные границы — по ссылкам.\n\n#Байройт24 #Предупреждение",
+   "image": {
+    "card": 1,
+    "topic": "alerts",
+    "importance": "major",
+    "title": "Сильная скользкость дорог и тротуаров",
+    "place": "Байройт и район · проверяйте точную зону",
+    "fallback": "cover:weather",
+    "detail": "Официальное предупреждение"
+   },
+   "link": "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796722800000.32cd249e-ef4a-4a21-8a3e-6fe21188989a.MUL",
+   "title": "Amtliche WARNUNG vor MARKANTER GLÄTTE",
+   "event": "alert:f32f10e5c3c522c46ab155d1",
+   "source": "Deutscher Wetterdienst",
+   "topic": "alert",
+   "created": 1796773155.248858,
+   "alert_keys": [
+    "f41a38bb413616340b7a923fd6de99efe59331b7a2f1cfbdfaea8837dc4d1903",
+    "c68b58192ff6fcc6c8c4913f1c41596cd3dbdb066ae6d0f976bda8bb04b81e2a"
+   ],
+   "alert_expires": 1796799600.0,
+   "review_delivery": "uncertain"
   }
  },
  "tg_offset": 462189226,
@@ -107,5 +132,13 @@
   "1e07c625b0e97beeebaea4b914f95a598473cb414b254523575e0b17bdaa2e9f",
   "1da52536c68608015ef476d74d55468a6cf21d0c8e75ac639bf2914dcd80805a"
  ],
- "legacy_science_pending": {}
+ "legacy_science_pending": {},
+ "alert_seen": {
+  "f41a38bb413616340b7a923fd6de99efe59331b7a2f1cfbdfaea8837dc4d1903": "2026-12-08T23:39:15.248858+00:00",
+  "c68b58192ff6fcc6c8c4913f1c41596cd3dbdb066ae6d0f976bda8bb04b81e2a": "2026-12-08T23:39:15.248858+00:00"
+ },
+ "alert_signatures": {
+  "dd809666660cbf0ebd4ffd399e8322c196452a28665597170eeb87dd442e07d2": "2026-12-08T23:39:15.248858+00:00",
+  "e46540a10947712f3b54a5216d4c0833c0c018f91494c4b37e4ad02c9d983309": "2026-12-08T23:39:15.248858+00:00"
+ }
 }
