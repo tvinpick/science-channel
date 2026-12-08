@@ -1,11 +1,13 @@
 {
  "urls": [
   "https://www.bayreuth.de/sperrungen-und-umleitungen-im-stadtgebiet-4",
-  "https://www.bayreuth.de/dienststellen-nur-eingeschraenkt-erreichbar"
+  "https://www.bayreuth.de/dienststellen-nur-eingeschraenkt-erreichbar",
+  "https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/muellabfuhrkalender-2027"
  ],
  "titles": [
   "Sperrungen und Umleitungen im Stadtgebiet",
-  "Dienststellen nur eingeschränkt erreichbar"
+  "Dienststellen nur eingeschränkt erreichbar",
+  "Müllabfuhrkalender 2027"
  ],
  "topics": [],
  "sources": [],
@@ -43,16 +45,39 @@
    "importance": "normal",
    "created": 1796732421.690226,
    "article_fingerprint": "43120f21a2182cd2e0b2c5afd82aa4ce1189cbb7eafc580432f70393f0b2f3bd"
+  },
+  "22f35458769e29c0753b": {
+   "edition": "bayreuth24",
+   "text": "♻️ <b>Календарь вывоза мусора на 2027 год опубликован в Landkreis Bayreuth</b>\n\n📍 Landkreis Bayreuth\n\nГрафик вывоза отходов на 2027 год стал доступен на официальном сайте и в мобильном приложении районного ведомства. Жители могут сформировать индивидуальный календарь с учетом праздничных переносов для любого адреса на территории района.\n\n<b>Полезная информация:</b>\n• <a href=\"https://www.landkreis-bayreuth.de/buergerservice/umwelt-und-abfallwirtschaft/abfallwirtschaft/abfuhrkalender\">Календарь вывоза отходов</a>\n• <a href=\"https://www.landkreis-bayreuth.de/buergerservice/umwelt-und-abfallwirtschaft/abfallwirtschaft/abfall-app\">Официальное приложение</a>\nТелефон ведомства: +49 921728282\n\nИсточник (04.12.2026): <a href=\"https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/muellabfuhrkalender-2027\">Landkreis Bayreuth</a>\n\n#Байройт24 #Отходы",
+   "link": "https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/muellabfuhrkalender-2027",
+   "title": "Müllabfuhrkalender 2027",
+   "event": "Публикация календаря вывоза мусора на 2027 год на сайте и в приложении Landkreis Bayreuth с 4 декабря 2026 года",
+   "image": {
+    "card": 1,
+    "topic": "waste",
+    "importance": "normal",
+    "title": "Календарь вывоза мусора на 2027 год опубликован в Landkreis Bayreuth",
+    "place": "Landkreis Bayreuth",
+    "fallback": "cover:important",
+    "detail": ""
+   },
+   "source": "Landkreis Bayreuth",
+   "topic": "waste",
+   "importance": "normal",
+   "created": 1796740631.1494155,
+   "article_fingerprint": "1e07c625b0e97beeebaea4b914f95a598473cb414b254523575e0b17bdaa2e9f"
   }
  },
  "tg_offset": 462189226,
  "events": [
   "Straßensperrungen und Umleitungen auf der Grünewaldstraße und in St. Georgen in Bayreuth im Dezember 2026",
-  "Ограничения телефонной связи в ведомствах на Wilhelm-Pitz-Straße в Байройте 11 декабря 2026 года из-за работ на трансформаторе"
+  "Ограничения телефонной связи в ведомствах на Wilhelm-Pitz-Straße в Байройте 11 декабря 2026 года из-за работ на трансформаторе",
+  "Публикация календаря вывоза мусора на 2027 год на сайте и в приложении Landkreis Bayreuth с 4 декабря 2026 года"
  ],
  "article_fingerprints": [
   "d09e4558d48880ee37ed63f25e42334b6e8ac667e4d6df1f1d9cb1d2240d2187",
-  "43120f21a2182cd2e0b2c5afd82aa4ce1189cbb7eafc580432f70393f0b2f3bd"
+  "43120f21a2182cd2e0b2c5afd82aa4ce1189cbb7eafc580432f70393f0b2f3bd",
+  "1e07c625b0e97beeebaea4b914f95a598473cb414b254523575e0b17bdaa2e9f"
  ],
  "legacy_science_pending": {}
 }
