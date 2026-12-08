@@ -180,12 +180,11 @@ def render_forecast(data, now, warnings=None):
 def send_forecast(tg, state, admin, channel, target, preview, now=None):
     now = now or dt.datetime.now(dt.timezone.utc)
     day = now.astimezone(TZ).date()
-    if not preview:
-        if env("WEATHER_NONCOMMERCIAL").lower() != "true":
-            log("Погода: расписание отключено до подтверждения некоммерческого использования")
-            return False
-        if not forecast_due(now, state):
-            return False
+    if env("WEATHER_NONCOMMERCIAL").lower() != "true":
+        log("Погода: нет подтверждения некоммерческого использования")
+        return False
+    if not preview and not forecast_due(now, state):
+        return False
     data = load_forecast(day)
     try:
         warnings = scan_alerts(now)

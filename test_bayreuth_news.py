@@ -95,7 +95,7 @@ class LocalTests(unittest.TestCase):
     def test_weather_preview_does_not_modify_state(self):
         now, data = self.weather_fixture()
         tg, state = Mock(), {}
-        with patch("bayreuth_weather.load_forecast", return_value=data), patch("bayreuth_weather.scan_alerts", return_value=([], True)):
+        with patch("bayreuth_weather.env", return_value="true"), patch("bayreuth_weather.load_forecast", return_value=data), patch("bayreuth_weather.scan_alerts", return_value=([], True)):
             self.assertTrue(send_forecast(tg, state, "admin", "channel", "admin", True, now))
         self.assertEqual(state, {})
         self.assertEqual(tg.send.call_args.args[0], "admin")
@@ -471,6 +471,16 @@ class AuditSafetyTests(unittest.TestCase):
         tg.send.assert_not_called()
         self.assertNotIn("old",state["pending"])
         self.assertIn("uncertain",state["pending"])
+
+    def test_malformed_picks_is_provider_error(self):
+        from bayreuth_news import choose
+        from science_editor import GeminiUnavailable
+        ai = Mock()
+        with patch("bayreuth_news.history", return_value={}):
+            for response in ({}, {"picks": None}, {"picks": [{"id": True}]}):
+                ai.ask.return_value = response
+                with self.assertRaises(GeminiUnavailable):
+                    choose(ai, [{"title": "Bayreuth"}], {})
 
     def test_quota_no_retry(self):
         from science_editor import Gemini

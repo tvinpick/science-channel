@@ -13,7 +13,7 @@ import trafilatura
 from bs4 import BeautifulSoup
 
 from science_sources import UA, clean, canonical_url, history, known_urls, log, normalized, similar_title
-from science_editor import supported_quotes, number_tokens
+from science_editor import GeminiUnavailable, supported_quotes, number_tokens
 import editorial_stats as stats
 from bayreuth_services import collect_services, render_services
 
@@ -89,7 +89,7 @@ urgent — подтверждённая непосредственная опа�
 Не заполняй список малозначимыми материалами. Место события определяй по содержанию.
 Если место пока неясно, place оставь пустым. При равном приоритете выбирай более
 актуальные и практически полезные события.
-Формат JSON: {"picks":[{"id":0,"place":"Bayreuth","importance":"normal","reason":"..."}]}.
+Формат JSON: {"picks":[{"id":0,"place":"Bayreuth","importance":"normal"}]}.
 При отсутствии подходящих верни пустой список."""
 WRITE = """Ты журналист «Байройт 24». Напиши короткую самостоятельную новость по-русски
 на основании немецкого официального текста. Никаких домыслов, дословного перевода всей статьи,
@@ -140,7 +140,7 @@ WRITE = """Ты журналист «Байройт 24». Напиши коро�
 "place_quote":"...","topic":"roads","event":"...","claims":[{"claim":"...","quote":"..."}],
 "streets":[{"name":"...","place":"Bayreuth","quote":"..."}],
 "service_ids":[{"id":0,"label":"..."}],"public_phone":null}
-или {"ok":false,"reason":"..."}. topic только из списка."""
+или {"ok":false}. topic только из списка."""
 AUDIT = """Ты строгий независимый редактор «Байройт 24». Проверь каждое утверждение по исходному
 немецкому сообщению, включая даты, часы, номера маршрутов, названия улиц, место события.
 Проверь, что география реальна, а не адрес полиции или ведомства, и событие в зоне охвата.
@@ -300,7 +300,12 @@ def police_feed_rows(content, name, feed_url, today, seen):
                         ("geography", "list_geo"), ("date", "list_date"), ("title", "list_title")):
         stats.count(metric, rejected[key])
     stats.count("list_cap", max(0, len(found) - 12) + max(0, len(feed.entries) - 80))
-    return sorted(found.values(), key=lambda row: row["date"], reverse=True)[:12]
+    def local_priority(row):
+        location_text = row["title"] + " " + row["summary"]
+        local = any(re.search(r"(?<!\w)" + re.escape(place) + r"(?!\w)", location_text, re.I)
+                    for place in PLACES)
+        return local, row["date"]
+    return sorted(found.values(), key=local_priority, reverse=True)[:12]
 
 
 def list_candidates(state):
@@ -501,11 +506,26 @@ def confirmed_importance(audit, article):
 
 
 def choose(ai, candidates, state):
-    result = ai.ask(RESEARCH + "\\nПоля revisit и scout_handoff означают повторную проверку оригинала. Не отклоняй только из-за знакомого URL, если изменились существенные обстоятельства.", {"today": now_local().date().isoformat(),
-                              "places": PLACES, "city_places": sorted(CITY_PLACES),
-                              "history": history(state),
-                              "candidates": [{"id": i, **c} for i, c in enumerate(candidates)]})
+    cards = []
+    for i, candidate in enumerate(candidates):
+        title = candidate.get("title", "")
+        summary = candidate.get("summary", "").removeprefix(title).strip()
+        card = {"id": i, "source": candidate.get("source"), "title": title,
+                "date": candidate.get("date"), "summary": summary[:450]}
+        for flag in ("revisit", "scout_handoff"):
+            if candidate.get(flag):
+                card[flag] = True
+        cards.append(card)
+    past = history(state)
+    result = ai.ask(RESEARCH + "\nПроверь существенные изменения для revisit и scout_handoff.", {"today": now_local().date().isoformat(),
+                            "places": PLACES, "city_places": sorted(CITY_PLACES),
+                            "recent_events": past.get("events", [])[-20:], "candidates": cards})
     picks = result.get("picks")
+    if not isinstance(picks, list) or any(
+        not isinstance(p, dict) or type(p.get("id")) is not int
+        or not 0 <= p["id"] < len(cards) for p in picks
+    ):
+        raise GeminiUnavailable("Отбор: неверная структура списка picks")
     selected = []
     ids = set()
     if isinstance(picks, list):
@@ -569,6 +589,8 @@ def prepare_local(ai, article, state):
     feedback = []
     for _ in range(2):
         post = ai.ask(WRITE, {**data, "feedback": feedback}, temperature=.3)
+        if type(post.get("ok")) is not bool:
+            raise GeminiUnavailable("Автор: отсутствует логический признак ok")
         if post.get("ok") is not True:
             stats.count("write_reject")
             return None

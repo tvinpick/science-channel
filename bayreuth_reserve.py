@@ -1,5 +1,6 @@
 """Free-only OpenRouter fallback. No paid routes, no secret logging."""
 import json
+import re
 import time
 from pathlib import Path
 
@@ -64,6 +65,9 @@ class FreeRouter:
             left = deadline - time.monotonic()
             if self.remaining <= 0 or left < 8:
                 break
+            if attempt == 1:
+                payload["model"] = "meta/muse-ember-1.1:free"
+                payload["reasoning"] = {"effort": "minimal"}
             reserve_attempt()
             self.remaining -= 1
             try:
@@ -78,6 +82,13 @@ class FreeRouter:
                 else:
                     body = response.json()
                     choice = body["choices"][0]
+                    usage = body.get("usage") or {}
+                    route = str(body.get("model", "unknown"))
+                    reason = str(choice.get("finish_reason"))
+                    if re.fullmatch(r"[a-zA-Z0-9._:/-]{1,120}", route) and re.fullmatch(r"[a-zA-Z_]{1,30}", reason):
+                        counts = [usage.get(k) for k in ("prompt_tokens", "completion_tokens")]
+                        log(f"OpenRouter model={route} finish={reason} tokens=" +
+                            "/".join(str(n) if type(n) is int else "?" for n in counts))
                     if choice.get("finish_reason") != "stop":
                         raise ValueError("Incomplete response")
                     result = json.loads(choice["message"]["content"])

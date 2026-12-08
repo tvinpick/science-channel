@@ -185,7 +185,7 @@ def main():
         log("Поиск отложен: " + str(exc))
         if preview or env("GITHUB_EVENT_NAME") == "push":
             tg.notify(stats.report())
-        return 0
+        return 1
     best = None
     for candidate in choices:
         try:
@@ -261,6 +261,10 @@ def main():
             stats.count("delivery_error")
             log("Ошибка отправки: " + type(exc).__name__)
             return 1
+    if stats.COUNTS["ai_error"]:
+        if preview or env("GITHUB_EVENT_NAME") == "push":
+            tg.notify(stats.report())
+        return 1
     log("Байройт 24: ни один материал не прошёл контроль; новость не отправлена")
     if preview or env("GITHUB_EVENT_NAME") == "push":
         tg.notify(stats.report())
