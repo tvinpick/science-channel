@@ -10,7 +10,7 @@ from bayreuth_alerts import check_alerts
 from bayreuth_weather import send_forecast
 from science_editor import Gemini
 from science_sources import (ROOT, draft_id, env, known_urls, load_state, log,
-                             remember, save_state, summarize_run)
+                             remember, save_state, summarize_run, article_fingerprint, known_fingerprints)
 from science_telegram import Telegram, approval_buttons, process_approvals
 
 
@@ -46,8 +46,10 @@ def main():
         process_approvals(tg, state, admin, channel)
     if approvals_only:
         return 0
-    weather_only = env("RUN_MODE") == "weather"
-    if weather_only:
+    mode = env("RUN_MODE", "all")
+    if mode not in ("all", "news", "weather", "alerts"):
+        raise ValueError("Invalid RUN_MODE")
+    if mode == "weather":
         try:
             send_forecast(tg, state, admin, channel, target, preview)
         except Exception as exc:
@@ -56,20 +58,20 @@ def main():
                 tg.notify("Байройт 24: тест прогноза не удался, проверьте Actions.")
             return 1
         return 0
-    # Independent from Gemini; warnings are delivered to the editor first.
-    try:
-        sent_alerts = check_alerts(tg, state, admin, preview)
-    except Exception as exc:
-        log("NINA: ошибка мониторинга (" + type(exc).__name__ + ")")
-        sent_alerts = 0
-    if preview:
+    if mode in ("all", "alerts"):
         try:
-            send_forecast(tg, state, admin, channel, target, preview)
+            sent_alerts = check_alerts(tg, state, admin, preview)
         except Exception as exc:
-            log("Погода: ошибка теста (" + type(exc).__name__ + ")")
-            tg.notify("Байройт 24: тест прогноза не удался, проверьте Actions.")
-    if sent_alerts:
-        return 0
+            log("NINA: ошибка мониторинга (" + type(exc).__name__ + ")")
+            if mode == "alerts":
+                return 1
+            sent_alerts = 0
+        if mode == "alerts":
+            if preview and not sent_alerts:
+                tg.notify("Проверка NINA завершена; новых предупреждений для отправки нет. Статус источника — в Actions.")
+            return 0
+        # A warning is sent separately to the editor. It must not block
+        # the ordinary news search or starve a manual news-only test.
     if not env("GEMINI_API_KEY"):
         raise ValueError("Missing Gemini key")
     candidates = list_candidates(state)
@@ -85,6 +87,10 @@ def main():
         try:
             article = get_article(candidate)
             if not article or article["url"] in known_urls(state):
+                continue
+            fingerprint = article_fingerprint(article["text"])
+            if fingerprint and fingerprint in known_fingerprints(state):
+                log("Повтор содержимого статьи — пропущено")
                 continue
             post = prepare_local(ai, article, state)
             if not post:
@@ -110,7 +116,8 @@ def main():
             draft = {"edition": "bayreuth24", "text": text, "link": article["url"],
                      "title": article["title"], "event": post["event"], "image": image,
                      "source": article["source"], "topic": post["topic"],
-                     "importance": post.get("importance", "normal"), "created": time.time()}
+                     "importance": post.get("importance", "normal"), "created": time.time(),
+                     "article_fingerprint": article_fingerprint(article["text"])}
             if target == "review":
                 pid = draft_id(article["url"])
                 tg.send(admin, text, image=image, buttons=approval_buttons(pid))

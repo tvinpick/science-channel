@@ -2,10 +2,9 @@ name: Post
 
 on:
   schedule:
-    # Время в UTC. 07:17 и 17:17 UTC = 08:17 и 18:17 по Берлину зимой (летом на час позже).
-    # Минуты не ровные специально: в :00 у GitHub очередь и задержки.
-    - cron: "17 7 * * *"
-    - cron: "17 17 * * *"
+    # Every 30 minutes; no post is generated if there is no suitable news.
+    # Scheduled runs remain review-only by default.
+    - cron: "17,47 * * * *"
     # 06:30 Berlin (summer/winter); Python checks local time and date.
     - cron: "30 4 * * *"
     - cron: "30 5 * * *"
@@ -16,6 +15,11 @@ on:
         type: choice
         options: [review, channel, admin]
         default: review
+      mode:
+        description: "news = новости, alerts = предупреждения, weather = прогноз, all = новости и предупреждения"
+        type: choice
+        options: [news, alerts, weather, all]
+        default: news
 
 permissions:
   contents: write
@@ -30,6 +34,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v5
         with:
@@ -47,7 +53,7 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           SIGNATURE: ${{ vars.SIGNATURE }}
           TARGET: ${{ github.event.inputs.target || 'review' }}
-          RUN_MODE: ${{ (github.event.schedule == '30 4 * * *' || github.event.schedule == '30 5 * * *') && 'weather' || 'news' }}
+          RUN_MODE: ${{ github.event.inputs.mode || ((github.event.schedule == '30 4 * * *' || github.event.schedule == '30 5 * * *') && 'weather' || 'all') }}
           WEATHER_NONCOMMERCIAL: ${{ vars.WEATHER_NONCOMMERCIAL }}
         run: python main.py
 

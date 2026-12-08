@@ -8,6 +8,7 @@ from bayreuth_alerts import dashboard_ids, parse_detail, scan_alerts, render_ale
 
 from bayreuth_news import article_path, fresh, local_issues, parse_date, render_local, render_paragraph, prepare_local, street_links, priority_rank, confirmed_importance, choose, police_feed_rows
 from main import migrate_pending
+from science_sources import article_fingerprint, known_fingerprints, remember
 from bayreuth_weather import forecast_due, render_forecast, forecast_params, send_forecast
 from science_telegram import Telegram, MediaUnavailable
 from bayreuth_covers import COVERS, cover_for, cover_path
@@ -30,6 +31,24 @@ POST = {
 
 
 class LocalTests(unittest.TestCase):
+    def test_article_fingerprint_duplicate(self):
+        text = "In Bayreuth finden ab Montag umfangreiche Bauarbeiten statt. Die Straße ist während der Arbeiten für Fahrzeuge gesperrt."
+        fp = article_fingerprint(text)
+        self.assertTrue(fp)
+        self.assertEqual(fp, article_fingerprint(text.upper().replace(".", "!")))
+        self.assertNotEqual(fp, article_fingerprint(text + " Die Arbeiten wurden verlängert."))
+        self.assertEqual(article_fingerprint("kurz"), "")
+
+    def test_fingerprints_saved_for_review_and_publication(self):
+        state = {"urls": [], "titles": [], "events": [], "topics": [], "sources": [], "pending": {}}
+        fp = "test-fingerprint"
+        draft = {"link": "https://www.bayreuth.de/testmeldung/", "article_fingerprint": fp}
+        remember(state, draft)
+        self.assertIn(fp, known_fingerprints(state))
+        remember(state, draft, published=True)
+        self.assertEqual(state["article_fingerprints"], [fp])
+        self.assertIn("pending-fp", known_fingerprints({"pending": {"id": {"article_fingerprint": "pending-fp"}}}))
+
     def weather_fixture(self):
         day = dt.date(2026, 12, 8)
         now = dt.datetime(2026, 12, 8, 5, 30, tzinfo=dt.timezone.utc)

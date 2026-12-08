@@ -117,7 +117,7 @@ def load_state(preview=False):
     if not isinstance(state, dict):
         raise ValueError("Invalid history file; refusing to publish")
     defaults = {"urls": [], "titles": [], "topics": [], "sources": [],
-                "pending": {}, "tg_offset": 0, "events": []}
+                "pending": {}, "tg_offset": 0, "events": [], "article_fingerprints": []}
     for key, default in defaults.items():
         state.setdefault(key, default)
         if not isinstance(state[key], type(default)):
@@ -127,8 +127,8 @@ def load_state(preview=False):
 
 def save_state(state):
     for key, limit in (("urls", 3000), ("titles", 500), ("topics", 50),
-                       ("sources", 50), ("events", 300)):
-        state[key] = state[key][-limit:]
+                       ("sources", 50), ("events", 300), ("article_fingerprints", 1000)):
+        state[key] = state.get(key, [])[-limit:]
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp = STATE_PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -149,7 +149,23 @@ def known_urls(state):
     }
 
 
+def article_fingerprint(text):
+    """Match syndicated copies even when source URLs or punctuation differ."""
+    value = normalized(text)
+    return hashlib.sha256(value.encode("utf-8")).hexdigest() if len(value) >= 100 else ""
+
+
+def known_fingerprints(state):
+    return set(state.get("article_fingerprints", [])) | {
+        p.get("article_fingerprint", "") for p in state.get("pending", {}).values()
+        if p.get("article_fingerprint")
+    }
+
+
 def remember(state, draft, published=False):
+    fingerprint = draft.get("article_fingerprint")
+    if fingerprint and fingerprint not in state.setdefault("article_fingerprints", []):
+        state["article_fingerprints"].append(fingerprint)
     url = canonical_url(draft["link"])
     if url and url not in known_urls(state):
         state["urls"].append(url)
