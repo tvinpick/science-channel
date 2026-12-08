@@ -2,6 +2,8 @@
 import datetime as dt
 import unittest
 from unittest.mock import Mock, patch
+from bs4 import BeautifulSoup
+from bayreuth_services import collect_services, selected_services, public_phone, render_services
 
 from bayreuth_news import article_path, fresh, local_issues, parse_date, render_local, render_paragraph, prepare_local, street_links, priority_rank, confirmed_importance, choose
 from main import migrate_pending
@@ -73,6 +75,35 @@ class LocalTests(unittest.TestCase):
         for value in ("4 Dezember, 2026", "04. Dezember 2026", "04 Dez 2026", "04.\u200b12.\u200b2026"):
             self.assertEqual(parse_date(value), dt.date(2026, 12, 4))
         self.assertIsNone(parse_date("31. Februar 2026"))
+
+    def test_county_service_links(self):
+        title = "Müllabfuhrkalender 2027"
+        body = "Der Abfuhrkalender ist online. Die kostenlose Abfall-App steht bereit."
+        rows = collect_services(BeautifulSoup("", "html.parser"),
+                                "https://www.landkreis-bayreuth.de/news/test",
+                                title, body, "district")
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(rows[0]["url"].endswith("/abfuhrkalender"))
+        self.assertTrue(rows[1]["url"].endswith("/abfall-app"))
+        post = {"service_ids": [{"id": 0, "label": "Календарь"}, {"id": 99, "label": "Ложная ссылка"}]}
+        self.assertEqual(len(selected_services(post, {"services": rows})), 1)
+        self.assertIn("Календарь вывоза отходов", render_services(post, {"services": rows}))
+
+    def test_article_links_not_navigation_or_unknown_domains(self):
+        soup = BeautifulSoup('<nav><p>Navigation <a href="/menu">Menu</a></p></nav>'
+                             '<p>Anmeldung zum Kurs <a href="/kurs">hier buchen</a>.</p>'
+                             '<p>Andere <a href="https://example.org">Website</a>.</p>', "html.parser")
+        text = soup.get_text(" ", strip=True)
+        rows = collect_services(soup, "https://www.bayreuth.de/test", "Kurs", text, "city")
+        self.assertEqual([x["url"] for x in rows], ["https://www.bayreuth.de/kurs"])
+
+    def test_public_phone_evidence(self):
+        quote = "Das Amt erreichen Sie unter Telefon 0921 123456."
+        article = {**ARTICLE, "text": quote}
+        post = {**POST, "public_phone": {"number": "0921 123456", "quote": quote}}
+        self.assertEqual(public_phone(post, article), "+49 921123456")
+        self.assertEqual(public_phone({**post, "topic": "police"}, article), "")
+        self.assertEqual(public_phone(post, ARTICLE), "")
 
     def test_date(self):
         self.assertEqual(parse_date("Vom 07.12.2026"), dt.date(2026, 12, 7))

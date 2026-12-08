@@ -11,6 +11,7 @@ from bs4 import BeautifulSoup
 
 from science_sources import UA, clean, canonical_url, history, known_urls, log, normalized, similar_title
 from science_editor import supported_quotes, number_tokens
+from bayreuth_services import collect_services, render_services
 
 TZ = ZoneInfo("Europe/Berlin")
 # Explicit municipality allowlist, not a measured radius. Expand after validation.
@@ -115,12 +116,21 @@ WRITE = """Ты журналист «Байройт 24». Напиши коро�
 и название этого населённого пункта. Если место неоднозначно, не добавляй ссылку.
 Не придумывай адреса или координаты. Не включай частные адреса, номера домов и имена людей.
 Если улиц нет, верни пустой streets. Ссылки сформирует программа.
+Из article.services выбери до трёх практически полезных ссылок, прямо относящихся
+к новости: календарь, официальное приложение, запись, регистрация, расписание.
+Верни service_ids: [{"id":0,"label":"Краткое название по-русски"}]. Не придумывай URL.
+Если подходящих ссылок нет, верни пустой список. Если оригинал содержит публичный
+служебный телефон ведомства, необходимый читателю, верни public_phone с number
+(номер дословно) и quote (дословная цитата с номером и названием ведомства или отдела).
+Иначе public_phone: null. Не включай личные номера. Если упоминаешь телефон,
+указывай сам номер только в public_phone, а не в основном тексте.
 До 4 коротких абзацев, ориентир 300–900 знаков; при нескольких объектах допустимо до 1500.
 Каждому факту дай дословную немецкую цитату из текста. Событие event опиши уникально
 с местом и обстоятельствами, чтобы обнаружить повтор на другом языке.
 Формат: {"ok":true,"title":"...","paragraphs":["..."],"place":"Bayreuth",
 "place_quote":"...","topic":"roads","event":"...","claims":[{"claim":"...","quote":"..."}],
-"streets":[{"name":"...","place":"Bayreuth","quote":"..."}]}
+"streets":[{"name":"...","place":"Bayreuth","quote":"..."}],
+"service_ids":[{"id":0,"label":"..."}],"public_phone":null}
 или {"ok":false,"reason":"..."}. topic только из списка."""
 AUDIT = """Ты строгий независимый редактор «Байройт 24». Проверь каждое утверждение по исходному
 немецкому сообщению, включая даты, часы, номера маршрутов, названия улиц, место события.
@@ -139,6 +149,10 @@ AUDIT = """Ты строгий независимый редактор «Бай�
 Проверь streets: каждая однозначно локализованная улица из текста должна быть представлена,
 немецкое написание и муниципалитет должны соответствовать источнику, без частных адресов.
 Не требуй ссылок на улицы с неоднозначным местоположением.
+Проверь service_ids и public_phone: ссылки должны относиться к событию, их подписи
+соответствовать назначению, телефон быть именно опубликованным служебным контактом.
+Если источник содержит полезную ссылку или публичный номер, но автор его пропустил,
+верни fix. Не требуй отсутствующие ссылки или контакты. Личные номера запрещены.
 Не допускай, если информация недостаточна или устарела. Формат:
 {"verdict":"pass|fix|reject","local":true,"duplicate":false,"current":true,"issues":["..."],
 "importance":"urgent|major|normal","importance_quote":"..."}.
@@ -318,7 +332,8 @@ def get_article(item):
     if not fresh(published, now_local().date()) or len(text) < 220:
         log("Отклонено: нет свежей даты или достаточно текста")
         return None
-    return {**item, "url": url, "title": title, "text": text[:20000], "date": published.isoformat()}
+    return {**item, "url": url, "title": title, "text": text[:20000], "date": published.isoformat(),
+            "services": collect_services(soup, url, title, text[:20000], item["kind"])}
 
 
 def priority_rank(place, importance="normal"):
@@ -515,6 +530,9 @@ def render_local(post, article):
     links = street_links(post, article)
     parts = [f"{emoji} <b>{link_text(post['title'], links)}</b>", f"📍 {esc(post['place'])}"]
     parts += [render_paragraph(p, post["topic"], links) for p in post["paragraphs"]]
+    services = render_services(post, article)
+    if services:
+        parts.append(services)
     date = dt.date.fromisoformat(article["date"]).strftime("%d.%m.%Y")
     parts.append(f'Источник ({date}): <a href="{esc(article["url"], quote=True)}">{esc(article["source"])}</a>')
     parts.append("#Байройт24 " + tag)
