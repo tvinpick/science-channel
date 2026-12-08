@@ -111,9 +111,12 @@ def save_state(state):
 def history(state):
     titles = state["titles"] + [p.get("title", "") for p in state["pending"].values()]
     events = state["events"] + [p.get("event", "") for p in state["pending"].values()]
-    return {"titles": list(dict.fromkeys(t for t in titles if t))[-200:],
-            "events": list(dict.fromkeys(e for e in events if e))[-150:],
-            "topics": state["topics"][-10:], "sources": state["sources"][-8:]}
+    result = {"titles": list(dict.fromkeys(t for t in titles if t))[-200:],
+              "events": list(dict.fromkeys(e for e in events if e))[-150:],
+              "topics": state["topics"][-10:], "sources": state["sources"][-8:]}
+    if "shared_records" in state:
+        result["records"] = state["shared_records"][-30:]
+    return result
 
 
 def known_urls(state):

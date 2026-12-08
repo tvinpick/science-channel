@@ -10,6 +10,7 @@ from bayreuth_cards import news_card, card_spec, render_card
 from bayreuth_alerts import check_alerts
 from bayreuth_weather import send_forecast
 from science_editor import Gemini, GeminiUnavailable
+from bayreuth_shared import SharedHistory, SharedUnavailable, scan_state, decorate_update, previous_buttons
 from science_sources import (ROOT, draft_id, env, known_urls, load_state, log,
                              remember, save_state, summarize_run, article_fingerprint, known_fingerprints)
 from science_telegram import Telegram, approval_buttons, process_approvals, public_buttons
@@ -49,6 +50,9 @@ def design_preview():
 def main():
     if env("GITHUB_EVENT_NAME") == "push":
         marker = (ROOT / "requests" / "preview.txt").read_text(encoding="utf-8").strip()
+        if marker.startswith("shared-check:"):
+            SharedHistory().check("editor")
+            return 0
         if marker == "openrouter-check:2026-12-08":
             from bayreuth_reserve import check_reserve
             return check_reserve()
@@ -75,9 +79,20 @@ def main():
                        cwd=ROOT, timeout=60, check=True)
     state = load_state(preview=preview)
     migrate_pending(state)
+    shared = None
+    if env("GITHUB_REF_NAME") == "main":
+        try:
+            shared = SharedHistory()
+            shared.read()
+        except SharedUnavailable as exc:
+            shared = None
+            log(str(exc))
     if not preview:
         save_state(state)
-        process_approvals(tg, state, admin, channel)
+        if shared is not None:
+            process_approvals(tg, state, admin, channel, shared=shared)
+        else:
+            log("Общая история недоступна: одобрения отложены")
     if approvals_only:
         return 0
     mode = env("RUN_MODE", "all")
@@ -108,7 +123,16 @@ def main():
         # the ordinary news search or starve a manual news-only test.
     if not env("GEMINI_API_KEY") and not env("OPENROUTER_API_KEY"):
         raise ValueError("Missing Gemini key")
-    candidates = list_candidates(state)
+    if shared is None:
+        log("Общая история недоступна: новости отложены")
+        return 0
+    try:
+        scan = scan_state(state, shared.read())
+    except SharedUnavailable as exc:
+        log(str(exc))
+        return 0
+    snapshot = shared.sha
+    candidates = list_candidates(scan)
     log(f"Байройт 24: {len(candidates)} кандидатов, режим {target}")
     if not candidates:
         if preview:
@@ -116,7 +140,7 @@ def main():
         return 0
     ai = Gemini(allow_reserve=env("GITHUB_REF_NAME") == "main")
     try:
-        choices = choose(ai, candidates, state)
+        choices = choose(ai, candidates, scan)
     except GeminiUnavailable as exc:
         log("Поиск отложен: " + str(exc))
         if preview or env("GITHUB_EVENT_NAME") == "push":
@@ -126,13 +150,13 @@ def main():
     for candidate in choices:
         try:
             article = get_article(candidate)
-            if not article or article["url"] in known_urls(state):
+            if not article or article["url"] in known_urls(scan):
                 continue
             fingerprint = article_fingerprint(article["text"])
-            if fingerprint and fingerprint in known_fingerprints(state):
+            if fingerprint and fingerprint in known_fingerprints(scan):
                 log("Повтор содержимого статьи — пропущено")
                 continue
-            post = prepare_local(ai, article, state)
+            post = prepare_local(ai, article, scan)
             if not post:
                 continue
             rank = priority_rank(post["place"], post.get("importance", "normal"))
@@ -153,12 +177,12 @@ def main():
         rank, article, post = best
         log(f"Выбран приоритет {rank}: {post['place']}")
         try:
-            text = render_local(post, article)
+            text = decorate_update(render_local(post, article), post)
             importance = post.get("importance", "normal")
             if importance in ("urgent", "major"):
                 text = ("🔴 <b>СРОЧНО</b>" if importance == "urgent" else "🟡 <b>ВАЖНО</b>") + "\n\n" + text
             image = news_card(post, cover_for(post))
-            links = public_buttons(text, article["url"])
+            links = previous_buttons(public_buttons(text, article["url"]), text)
             if preview:
                 tg.send(admin, "🧪 ТЕСТ БАЙРОЙТ 24\n\n" + text, image=image, buttons=links)
                 return 0
@@ -167,11 +191,16 @@ def main():
                      "source": article["source"], "topic": post["topic"],
                      "importance": post.get("importance", "normal"), "created": time.time(),
                      "article_fingerprint": article_fingerprint(article["text"])}
-            pid = draft_id(article["url"])
+            record = shared.reserve(article, post, "editor", snapshot)
+            if record is None:
+                return 0
+            pid = record["id"]
+            draft["shared_id"] = pid
             tg.send(admin, text, image=image, buttons=approval_buttons(pid) + links)
             remember(state, draft)
             state["pending"][pid] = draft
             save_state(state)
+            shared.mark(pid, "pending")
             log("Байройт 24: отправлено")
             return 0
         except Exception as exc:

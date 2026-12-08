@@ -147,7 +147,27 @@ def draft_expired(draft, now=None):
     return now - created >= 48 * 3600
 
 
-def process_approvals(tg, state, admin, channel):
+def process_approvals(tg, state, admin, channel, shared=None):
+    from bayreuth_shared import telegram_link, previous_buttons, SharedUnavailable
+    def sync(rid, status, link=""):
+        if shared is None or not rid:
+            return
+        queue = state.setdefault("shared_updates", {})
+        queue[rid] = {"status": status, "link": link}
+        save_state(state)
+        try:
+            shared.mark(rid, status, link)
+            queue.pop(rid, None)
+            save_state(state)
+        except SharedUnavailable as exc:
+            log("Синхронизация публикации отложена: " + str(exc))
+    if shared is not None:
+        for rid, item in list(state.get("shared_updates", {}).items()):
+            sync(rid, item["status"], item.get("link", ""))
+    def shared_id(pid, draft):
+        if draft.get("topic") == "weather":
+            return ""
+        return draft.get("shared_id", pid) if draft.get("edition") == "bayreuth24" else ""
     if not admin:
         return
     updates = tg.call("getUpdates", offset=state["tg_offset"], timeout=0,
@@ -164,6 +184,7 @@ def process_approvals(tg, state, admin, channel):
             state["pending"].pop(pid, None)
             remember(state, draft)
             save_state(state)
+            sync(shared_id(pid, draft), "expired")
             label, note = "⌛ Устарело", "Черновик устарел — не опубликован"
         elif draft and action == "pub" and draft.get("delivery_uncertain"):
             note = "Отправка уже была начата; проверьте канал, повтор заблокирован"
@@ -173,11 +194,13 @@ def process_approvals(tg, state, admin, channel):
                 # Never blindly retry an ambiguous delivery.
                 draft["delivery_uncertain"] = True
                 save_state(state)
-                links = public_buttons(draft["text"], draft.get("link", ""))
-                tg.send(channel, draft["text"], image=draft.get("image", ""), buttons=links or None)
+                links = previous_buttons(public_buttons(draft["text"], draft.get("link", "")), draft["text"])
+                result = tg.send(channel, draft["text"], image=draft.get("image", ""), buttons=links or None)
+                link = telegram_link(result)
                 state["pending"].pop(pid, None)
                 remember(state, draft, published=True)
                 save_state(state)
+                sync(shared_id(pid, draft), "published", link)
                 label, note = "✅ Опубликовано", "Опубликовано"
             except Exception as exc:
                 log("Ошибка одобрения: " + type(exc).__name__)
@@ -186,6 +209,7 @@ def process_approvals(tg, state, admin, channel):
             state["pending"].pop(pid, None)
             remember(state, draft)
             save_state(state)
+            sync(shared_id(pid, draft), "rejected")
             label, note = "❌ Отклонено", "Отклонено"
         try:
             tg.call("answerCallbackQuery", callback_query_id=q["id"], text=note)
@@ -200,4 +224,5 @@ def process_approvals(tg, state, admin, channel):
         if draft_expired(draft):
             state["pending"].pop(pid, None)
             remember(state, draft)
+            sync(shared_id(pid, draft), "expired")
     save_state(state)

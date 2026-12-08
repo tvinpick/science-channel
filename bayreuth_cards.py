@@ -36,7 +36,10 @@ def news_card(post, fallback):
     topic = post.get("topic", "city")
     if importance not in ("urgent", "major") and topic not in TOPICS:
         return fallback
-    return card_spec(topic, importance, post["title"], post["place"], fallback)
+    spec = card_spec(topic, importance, post["title"], post["place"], fallback)
+    if post.get("previous_link"):
+        spec["update"] = True
+    return spec
 
 
 def weather_card(text):
@@ -129,7 +132,7 @@ def render_card(spec):
     draw.rectangle((0, 0, width, 105), fill=accent)
     ink = "#202020" if accent == "#eab52d" else "#ffffff"
     draw.text((42, 30), "БАЙРОЙТ 24", fill=ink, font=font(34, True))
-    tag = level or TOPICS.get(topic, "НОВОСТИ")
+    tag = ("СРОЧНО · ОБНОВЛЕНИЕ" if importance == "urgent" else "ОБНОВЛЕНИЕ") if spec.get("update") else level or TOPICS.get(topic, "НОВОСТИ")
     tag_font = font(27, True)
     draw.text((958 - draw.textlength(tag, font=tag_font), 37), tag, fill=ink, font=tag_font)
     draw.rectangle((42, 145, 49, 340), fill=accent)

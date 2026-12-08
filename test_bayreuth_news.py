@@ -670,5 +670,42 @@ class PictogramTests(unittest.TestCase):
             self.assertEqual(count.call_count, 1)
             self.assertEqual(req.call_count, 1)
 
+
+    def test_shared_duplicate_and_conflict(self):
+        from bayreuth_shared import SharedHistory
+        import copy
+        article={"url":"https://www.bayreuth.de/test","title":"Test","text":"Offizieller Bericht über die Straßenarbeiten in Bayreuth. " * 5}
+        post={"event":"Straßenarbeiten in Bayreuth am Montag","title":"Работы","place":"Bayreuth","topic":"roads","paragraphs":["Ремонт дороги."]}
+        empty={"version":1,"records":[],"legacy":{"urls":[],"events":[],"fps":[]}}
+        sh=SharedHistory.__new__(SharedHistory)
+        sh.sha="old"
+        sh.read=lambda: copy.deepcopy(empty)
+        sh.write=Mock(return_value=True)
+        record=sh.reserve(article,post,"editor","old")
+        self.assertTrue(record)
+        self.assertEqual(sh.write.call_args.args[1],"old")
+        empty["records"].append(record)
+        self.assertIsNone(sh.reserve(article,post,"scout","old"))
+        sh.sha="new"
+        self.assertIsNone(sh.reserve({**article,"url":"https://www.bayreuth.de/other"},post,"scout","old"))
+
+    def test_shared_update_and_telegram_permalink(self):
+        from bayreuth_shared import telegram_link, update_context, decorate_update, previous_buttons
+        link=telegram_link({"message_id":12,"chat":{"username":"bayreuth24_test","id":-10012345}})
+        self.assertEqual(link,"https://t.me/bayreuth24_test/12")
+        self.assertEqual(telegram_link({"message_id":12,"chat":{"id":-10012345}}),"https://t.me/c/12345/12")
+        self.assertEqual(telegram_link({"message_id":12,"chat":{"id":12345}}),"")
+        state={"shared_records":[{"id":"old","url":"https://www.bayreuth.de/a","event":"Straßenarbeiten","summary":"До 18 декабря","status":"published","link":link}]}
+        article={"url":"https://www.bayreuth.de/b","title":"Neue Meldung","text":"Die Sperrung wird bis zum 21 Dezember verlängert."}
+        post={"event":"Straßenarbeiten verlängert"}
+        audit={"relation":"update","previous_id":"old","change_quote":"Die Sperrung wird bis zum 21 Dezember verlängert","material_change":"Продление до 21 декабря"}
+        self.assertTrue(update_context(state,article,post,audit))
+        text=decorate_update("Новость",post)
+        self.assertIn(link,text)
+        self.assertEqual(previous_buttons([],text)[0][0]["url"],link)
+        self.assertFalse(update_context(state,article,{}, {**audit,"change_quote":"Diese erfundene Aussage steht nirgendwo"}))
+        self.assertFalse(update_context(state,article,{}, {**audit,"previous_id":"unknown"}))
+
+
 if __name__ == "__main__":
     unittest.main()

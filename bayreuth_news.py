@@ -70,7 +70,7 @@ DATE_RE = re.compile(r"(?<!\d)(\d{1,2})\.(\d{1,2})\.(20\d{2})(?!\d)")
 RESEARCH = """Ты редактор местных новостей «Байройт 24» для русскоязычных жителей Германии.
 Из немецких официальных сообщений выбери до 4 полезных новостей, приоритет: ограничения
 движения, общественный транспорт, безопасность, коммунальные услуги, важные изменения,
-школы, мероприятия, городская и сельская жизнь. Не выбирай повтор события из истории,
+школы, мероприятия, городская и сельская жизнь. Не выбирай повтор события из истории, кроме явно существенного обновления опубликованного события,
 истекшие объявления и общие новости вне района. Место события, а не адрес пресс-службы,
 должно находиться в одном из переданных населённых пунктов или касаться всего Landkreis
 Bayreuth. Не угадывай географию по одному слову Bayreuth в названии ведомства.
@@ -486,6 +486,7 @@ def local_issues(post, article):
 
 
 def prepare_local(ai, article, state):
+    from bayreuth_shared import update_context
     data = {"article": article, "today": now_local().date().isoformat(), "places": PLACES,
             "topics": list(STYLES), "history": history(state)}
     feedback = []
@@ -497,12 +498,18 @@ def prepare_local(ai, article, state):
         if feedback:
             log("Правка: " + "; ".join(feedback))
             continue
-        if any(similar_title(post["event"], e) for e in data["history"]["events"]):
+        if "shared_records" not in state and any(similar_title(post["event"], e) for e in data["history"]["events"]):
             return None
-        audit = ai.ask(AUDIT, {**data, "post": post}, temperature=0)
+        instruction = AUDIT
+        if "shared_records" in state:
+            instruction += "\nВ общей истории records проверь идентичность события даже при разных языках и источниках. Верни relation: new, duplicate или update. update только для действительно существенного изменения ранее опубликованной новости, имеющей link; previous_id — ID последней подходящей опубликованной записи, material_change — что реально изменилось, change_quote — дословное подтверждение изменения из нового оригинала. Если событие уже было в предложке или у помощника, повтор без нового факта отклоняй. Не придумывай ID, URL или факты. Для нового события relation=new. В случае сомнений reject."
+        audit = ai.ask(instruction, {**data, "post": post}, temperature=0)
         if audit.get("verdict") == "reject" or audit.get("duplicate") is True or audit.get("local") is False or audit.get("current") is False:
             return None
         if audit.get("verdict") == "pass" and audit.get("local") is True and audit.get("current") is True and audit.get("duplicate") is False and audit.get("issues") == []:
+            if not update_context(state, article, post, audit):
+                log("Общая история: повтор или неподтверждённое обновление")
+                return None
             post["importance"] = confirmed_importance(audit, article)
             return post
         feedback = audit.get("issues") or ["Не получено однозначное одобрение"]
