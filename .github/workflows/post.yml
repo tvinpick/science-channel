@@ -6,6 +6,9 @@ on:
     # Минуты не ровные специально: в :00 у GitHub очередь и задержки.
     - cron: "17 7 * * *"
     - cron: "17 17 * * *"
+    # 06:30 Berlin (summer/winter); Python checks local time and date.
+    - cron: "30 4 * * *"
+    - cron: "30 5 * * *"
   workflow_dispatch:
     inputs:
       target:
@@ -44,6 +47,8 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           SIGNATURE: ${{ vars.SIGNATURE }}
           TARGET: ${{ github.event.inputs.target || 'review' }}
+          RUN_MODE: ${{ (github.event.schedule == '30 4 * * *' || github.event.schedule == '30 5 * * *') && 'weather' || 'news' }}
+          WEATHER_NONCOMMERCIAL: ${{ vars.WEATHER_NONCOMMERCIAL }}
         run: python main.py
 
       - name: Сохранить историю публикаций

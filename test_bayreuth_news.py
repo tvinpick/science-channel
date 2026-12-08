@@ -8,6 +8,7 @@ from bayreuth_alerts import dashboard_ids, parse_detail, scan_alerts, render_ale
 
 from bayreuth_news import article_path, fresh, local_issues, parse_date, render_local, render_paragraph, prepare_local, street_links, priority_rank, confirmed_importance, choose
 from main import migrate_pending
+from bayreuth_weather import forecast_due, render_forecast, forecast_params, send_forecast
 from science_telegram import Telegram, MediaUnavailable
 from bayreuth_covers import COVERS, cover_for, cover_path
 
@@ -29,6 +30,64 @@ POST = {
 
 
 class LocalTests(unittest.TestCase):
+    def weather_fixture(self):
+        day = dt.date(2026, 12, 8)
+        now = dt.datetime(2026, 12, 8, 5, 30, tzinfo=dt.timezone.utc)
+        dates = [(day + dt.timedelta(days=i)).isoformat() for i in range(4)]
+        data = {"latitude": 49.95, "longitude": 11.60, "timezone": "Europe/Berlin",
+                "hourly": {"time": [dates[0] + "T08:00", dates[0] + "T14:00", dates[0] + "T20:00"],
+                           "temperature_2m": [-2, 1, 0], "apparent_temperature": [-5, -2, -3],
+                           "precipitation_probability": [30, 60, 10],
+                           "wind_speed_10m": [10, 15, 8], "wind_gusts_10m": [20, 25, 16]},
+                "daily": {"time": dates, "weather_code": [66, 3, 71, 2],
+                          "temperature_2m_min": [-3, -1, -2, 0],
+                          "temperature_2m_max": [2, 3, 1, 4],
+                          "precipitation_probability_max": [60, 20, 50, 10],
+                          "sunrise": [d + "T07:56" for d in dates],
+                          "sunset": [d + "T16:13" for d in dates]}}
+        return now, data
+
+    def test_forecast_render_and_missing_values(self):
+        now, data = self.weather_fixture()
+        text = render_forecast(data, now, ([], False))
+        self.assertIn("08.12.2026", text)
+        self.assertIn("Утро, 08:00", text)
+        self.assertIn("-5°C", text)
+        self.assertIn("11.12", text)
+        self.assertIn("07:56", text)
+        self.assertIn("Проверка предупреждений неполная", text)
+        self.assertIn("Open-Meteo.com", text)
+        data["hourly"]["apparent_temperature"][0] = None
+        self.assertIn("ощущается н/д", render_forecast(data, now))
+        data["latitude"] = 0
+        with self.assertRaises(ValueError):
+            render_forecast(data, now)
+
+    def test_weather_schedule_dst_and_dedup(self):
+        winter = dt.datetime(2026, 12, 8, 5, 30, tzinfo=dt.timezone.utc)
+        summer = dt.datetime(2026, 7, 8, 4, 30, tzinfo=dt.timezone.utc)
+        for now in (winter, summer):
+            self.assertTrue(forecast_due(now, {}))
+            self.assertFalse(forecast_due(now - dt.timedelta(hours=1), {}))
+        self.assertFalse(forecast_due(winter, {"weather_last_date": "2026-12-08"}))
+
+    def test_weather_preview_does_not_modify_state(self):
+        now, data = self.weather_fixture()
+        tg, state = Mock(), {}
+        with patch("bayreuth_weather.load_forecast", return_value=data), patch("bayreuth_weather.scan_alerts", return_value=([], True)):
+            self.assertTrue(send_forecast(tg, state, "admin", "channel", "admin", True, now))
+        self.assertEqual(state, {})
+        self.assertEqual(tg.send.call_args.args[0], "admin")
+        self.assertEqual(tg.send.call_args.kwargs["image"], "cover:weather")
+
+    def test_weather_production_requires_opt_in(self):
+        now, _ = self.weather_fixture()
+        tg = Mock()
+        with patch("bayreuth_weather.env", return_value=""), patch("bayreuth_weather.load_forecast") as fetch:
+            self.assertFalse(send_forecast(tg, {}, "admin", "channel", "review", False, now))
+        fetch.assert_not_called()
+        tg.send.assert_not_called()
+
     def alert_fixture(self):
         now = dt.datetime(2026, 12, 8, 4, tzinfo=dt.timezone.utc)
         row = {"id": "mow.test-123", "sent": "2026-12-08T03:00:00+00:00",

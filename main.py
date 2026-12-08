@@ -7,6 +7,7 @@ import time
 from bayreuth_news import list_candidates, choose, get_article, prepare_local, render_local, priority_rank
 from bayreuth_covers import cover_for
 from bayreuth_alerts import check_alerts
+from bayreuth_weather import send_forecast
 from science_editor import Gemini
 from science_sources import (ROOT, draft_id, env, known_urls, load_state, log,
                              remember, save_state, summarize_run)
@@ -45,12 +46,28 @@ def main():
         process_approvals(tg, state, admin, channel)
     if approvals_only:
         return 0
+    weather_only = env("RUN_MODE") == "weather"
+    if weather_only:
+        try:
+            send_forecast(tg, state, admin, channel, target, preview)
+        except Exception as exc:
+            log("Погода: ошибка (" + type(exc).__name__ + ")")
+            if preview:
+                tg.notify("Байройт 24: тест прогноза не удался, проверьте Actions.")
+            return 1
+        return 0
     # Independent from Gemini; warnings are delivered to the editor first.
     try:
         sent_alerts = check_alerts(tg, state, admin, preview)
     except Exception as exc:
         log("NINA: ошибка мониторинга (" + type(exc).__name__ + ")")
         sent_alerts = 0
+    if preview:
+        try:
+            send_forecast(tg, state, admin, channel, target, preview)
+        except Exception as exc:
+            log("Погода: ошибка теста (" + type(exc).__name__ + ")")
+            tg.notify("Байройт 24: тест прогноза не удался, проверьте Actions.")
     if sent_alerts:
         return 0
     if not env("GEMINI_API_KEY"):
