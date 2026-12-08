@@ -608,5 +608,20 @@ class PictogramTests(unittest.TestCase):
         self.assertNotIn("Stra%C3%9Fe+1%2C", street_links(post, range_article)["Wilhelm-Pitz-Straße"])
 
 
+
+    def test_external_ai_outage_has_bounded_attempts(self):
+        from science_editor import Gemini, GeminiUnavailable
+        ai = Gemini()
+        ai.models = ["test-model"]
+        with patch("science_editor.requests.post") as req, patch("science_editor.time.sleep"):
+            req.return_value.status_code = 503
+            with self.assertRaisesRegex(GeminiUnavailable, "HTTP 503"):
+                ai.ask("test", {})
+            self.assertEqual(req.call_count, 2)
+            with self.assertRaises(GeminiUnavailable):
+                ai.ask("test", {})
+            self.assertEqual(req.call_count, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

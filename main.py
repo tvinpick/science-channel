@@ -9,7 +9,7 @@ from bayreuth_covers import cover_for
 from bayreuth_cards import news_card, card_spec, render_card
 from bayreuth_alerts import check_alerts
 from bayreuth_weather import send_forecast
-from science_editor import Gemini
+from science_editor import Gemini, GeminiUnavailable
 from science_sources import (ROOT, draft_id, env, known_urls, load_state, log,
                              remember, save_state, summarize_run, article_fingerprint, known_fingerprints)
 from science_telegram import Telegram, approval_buttons, process_approvals, public_buttons
@@ -112,7 +112,13 @@ def main():
             tg.notify("Байройт 24: новых местных материалов нет.")
         return 0
     ai = Gemini()
-    choices = choose(ai, candidates, state)
+    try:
+        choices = choose(ai, candidates, state)
+    except GeminiUnavailable as exc:
+        log("Поиск отложен: " + str(exc))
+        if preview or env("GITHUB_EVENT_NAME") == "push":
+            tg.notify("Байройт 24: Gemini временно недоступен или достигнут лимит. Новости не отправлены; следующая проверка по расписанию.")
+        return 0
     best = None
     for candidate in choices:
         try:
@@ -132,6 +138,11 @@ def main():
                 best = (rank, article, post)
             if rank == 0:
                 break
+        except GeminiUnavailable as exc:
+            log("Проверка материалов отложена: " + str(exc))
+            if best is None and (preview or env("GITHUB_EVENT_NAME") == "push"):
+                tg.notify("Байройт 24: проверка новости прервана Gemini. Непроверенные материалы не отправлены.")
+            break
         except Exception as exc:
             log("Материал пропущен: " + type(exc).__name__)
             continue

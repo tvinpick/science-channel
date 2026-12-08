@@ -8,6 +8,10 @@ import requests
 
 from science_sources import env, history, log, normalized, similar_title
 
+class GeminiUnavailable(RuntimeError):
+    """The external AI service cannot complete this editorial run."""
+
+
 class Gemini:
     def __init__(self):
         self.key = env("GEMINI_API_KEY")
@@ -25,13 +29,14 @@ class Gemini:
             "contents": [{"role": "user", "parts": [{"text": json.dumps(data, ensure_ascii=False)}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": temperature},
         }
+        last_failure = "нет корректного ответа"
         for model in self.models:
             for attempt in range(2):
                 if self.remaining_requests <= 0:
-                    raise RuntimeError("Лимит запросов Gemini на запуск")
+                    raise GeminiUnavailable("Лимит запросов Gemini на запуск")
                 remaining = self.deadline - time.monotonic()
                 if remaining < 8:
-                    raise RuntimeError("Вышел лимит времени редакции")
+                    raise GeminiUnavailable("Вышел лимит времени редакции")
                 try:
                     self.remaining_requests -= 1
                     r = requests.post(
@@ -40,10 +45,11 @@ class Gemini:
                         headers={"x-goog-api-key": self.key},
                         timeout=(6, min(55, remaining)))
                     if r.status_code != 200:
+                        last_failure = "HTTP " + str(r.status_code)
                         log(f"Gemini {model}: HTTP {r.status_code}")
                         if r.status_code == 429:
                             self.remaining_requests = 0
-                            raise RuntimeError("Gemini quota exhausted; no fallback or retry")
+                            raise GeminiUnavailable("Gemini quota exhausted; no fallback or retry")
                         if r.status_code in (500, 502, 503) and attempt == 0:
                             time.sleep(3)
                             continue
@@ -55,7 +61,8 @@ class Gemini:
                         return result
                 except (requests.RequestException, ValueError, KeyError, TypeError, IndexError) as exc:
                     log(f"Gemini {model}: {type(exc).__name__}")
-        raise RuntimeError("Gemini не вернул корректный JSON")
+        self.remaining_requests = 0
+        raise GeminiUnavailable("Gemini: " + last_failure)
 
 
 def supported_quotes(entries, source, minimum=1):
