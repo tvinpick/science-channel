@@ -73,6 +73,27 @@ def main():
                 log("Live OpenRouter audit failed: " + str(exc))
                 return 1
             return 0
+        if marker == "audit-originals":
+            import json
+            import requests
+            from bayreuth_alerts import scan_alerts
+            stats.begin("проверка оригиналов без рассылки")
+            scan = scan_state(load_state(preview=True), SharedHistory().read(), owner="editor")
+            for candidate in list_candidates(scan):
+                stats.count("attempted")
+                try:
+                    article = get_article(candidate)
+                    log("Оригинал " + json.dumps({
+                        "url": candidate["url"], "title": candidate["title"][:180],
+                        "listing_date": candidate["date"], "accepted": bool(article),
+                        "article_date": article["date"] if article else None,
+                    }, ensure_ascii=False))
+                except requests.RequestException as exc:
+                    stats.count("article_error")
+                    log("Ошибка оригинала: " + type(exc).__name__)
+            alerts, complete = scan_alerts()
+            log(f"NINA: проверено {len(alerts)}, полные данные: {complete}")
+            return 0
         if marker == "editorial-stats-check":
             stats.begin("диагностика источников без ИИ")
             scan = scan_state(load_state(preview=True), SharedHistory().read(), owner="editor")

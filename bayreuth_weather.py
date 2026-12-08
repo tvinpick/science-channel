@@ -158,7 +158,7 @@ def render_forecast(data, now, warnings=None):
     nina = '<a href="https://warnung.bund.de/">NINA — зоны и сроки</a>'
     if warnings is not None:
         alerts, complete = warnings
-        active = [a for a in alerts if is_dwd(a) and a["expires"] > now]
+        active = [a for a in alerts if is_dwd(a) and a.get("kind") not in ("allclear", "cancel") and a["expires"] > now]
         if active:
             names = []
             for alert in active:

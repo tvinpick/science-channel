@@ -39,7 +39,7 @@ def valid_id(value):
     return isinstance(value, str) and bool(re.fullmatch(r"[A-Za-z0-9._-]{1,250}", value))
 
 
-def dashboard_ids(rows, now):
+def dashboard_ids(rows, now, closure_only=None):
     if not isinstance(rows, list):
         raise ValueError("Unexpected NINA dashboard schema")
     result = []
@@ -48,13 +48,22 @@ def dashboard_ids(rows, now):
             continue
         payload = row.get("payload")
         data = payload.get("data") if isinstance(payload, dict) else None
-        if not isinstance(data, dict) or data.get("valid") is False:
+        if not isinstance(data, dict):
             continue
-        if str(data.get("msgType", "")).lower() not in ("alert", "update"):
+        kind = str(data.get("msgType", "")).lower()
+        if kind not in ("alert", "update", "cancel"):
             continue
         expiry, sent = as_time(row.get("expires")), as_time(row.get("sent"))
-        if expiry is None or expiry <= now or sent is None or sent > now + dt.timedelta(minutes=5):
+        if sent is None or sent > now + dt.timedelta(minutes=5):
             continue
+        current = expiry and expiry > now and data.get("valid") is not False
+        # A CAP AllClear or withdrawal may expire immediately. Fetch the
+        # detail, where an explicit reference and the message type are checked.
+        recent_change = kind in ("cancel", "update") and now - dt.timedelta(hours=4) <= sent
+        if not current and not recent_change:
+            continue
+        if not current and closure_only is not None:
+            closure_only.add(row["id"])
         result.append((row["id"], plain(data.get("provider"))))
     return result
 
@@ -65,17 +74,44 @@ def parse_detail(identifier, detail, regions, provider, now):
     if str(detail.get("status", "")).lower() != "actual" or str(detail.get("scope", "")).lower() != "public":
         return None
     kind = str(detail.get("msgType", "")).lower()
-    if kind not in ("alert", "update"):
+    if kind not in ("alert", "update", "cancel"):
         return None
     sent = as_time(detail.get("sent"))
     if sent is None or sent > now + dt.timedelta(minutes=5):
         return None
+    refs = detail.get("references") or ""
+    refs = refs.split() if isinstance(refs, str) else []
+    previous = []
+    for ref in refs:
+        fields = ref.split(",")
+        if len(fields) == 3 and fields[0] == detail.get("sender") and valid_id(fields[1]):
+            issued = as_time(fields[2])
+            if issued and issued <= sent:
+                previous.append(fields[1])
     infos = detail.get("info")
     if not isinstance(infos, list):
         return None
     for info in infos:
         if not isinstance(info, dict) or not str(info.get("language", "de")).lower().startswith("de"):
             continue
+        responses = info.get("responseType", [])
+        if isinstance(responses, str):
+            responses = [responses]
+        clear = kind == "update" and "AllClear" in (responses or [])
+        if kind == "cancel" or clear:
+            headline = plain(info.get("headline"))
+            areas = [plain(a.get("areaDesc")) for a in info.get("area", []) if isinstance(a, dict)]
+            if not previous or not headline or TEST_TITLE.search(headline) or not any(areas):
+                continue
+            review_until = sent + dt.timedelta(hours=4)
+            if not sent <= now < review_until:
+                continue
+            return {"id": identifier, "key": hashlib.sha256((identifier + "|" + sent.isoformat()).encode()).hexdigest(),
+                    "kind": "allclear" if clear else "cancel", "references": previous,
+                    "headline": headline, "severity": "minor", "regions": regions, "areas": areas,
+                    "source": plain(detail.get("sender")), "provider": provider,
+                    "onset": sent, "sent": sent, "expires": review_until,
+                    "url": BASE + "/meldungen/" + quote(identifier, safe="")}
         expiry = as_time(info.get("expires"))
         explicit_onset = as_time(info.get("onset"))
         effective = as_time(info.get("effective"))
@@ -125,11 +161,14 @@ def scan_alerts(now=None, fetch=fetch_json):
     for ars, label in REGIONS.items():
         try:
             rows = fetch("/api31/dashboard/" + ars + ".json")
-            candidates = dashboard_ids(rows, now)
+            closure_only = set()
+            candidates = dashboard_ids(rows, now, closure_only)
             ok_regions += 1
             log(f"NINA {label}: {len(candidates)} активных кандидатов")
             for identifier, provider in candidates:
-                item = found.setdefault(identifier, {"regions": [], "provider": provider})
+                item = found.setdefault(identifier, {"regions": [], "active_regions": [], "provider": provider})
+                if identifier not in closure_only and label not in item["active_regions"]:
+                    item["active_regions"].append(label)
                 if label not in item["regions"]:
                     item["regions"].append(label)
         except Exception as exc:
@@ -139,7 +178,9 @@ def scan_alerts(now=None, fetch=fetch_json):
         try:
             detail = fetch("/api31/warnings/" + quote(identifier, safe="") + ".json")
             alert = parse_detail(identifier, detail, item["regions"], item["provider"], now)
-            if alert:
+            if alert and alert.get("kind") not in ("allclear", "cancel"):
+                alert["regions"] = item["active_regions"]
+            if alert and alert["regions"]:
                 output.append(alert)
         except Exception as exc:
             errors += 1
@@ -182,7 +223,7 @@ def is_dwd(alert):
 
 
 def hazard(alert):
-    if not is_dwd(alert):
+    if alert.get("kind") in ("cancel", "allclear") or not is_dwd(alert):
         return None
     headline = " ".join(alert["headline"].upper().split())
     match = re.fullmatch(r"AMTLICHE (?:UNWETTERWARNUNG|WARNUNG|WARNUNG VOR EXTREMEM UNWETTER) VOR (.+)", headline)
@@ -232,6 +273,8 @@ def semantic_key(alert):
         sorted(set(alert.get("area_codes", []))),
         norm(alert.get("instruction")), norm(alert.get("description")),
     ]
+    if alert.get("kind") in ("cancel", "allclear"):
+        payload.extend([alert["kind"], sorted(alert["references"])])
     return hashlib.sha256(json.dumps(payload, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -254,6 +297,13 @@ def alert_block(alert, number=None, show_name=True):
 def render_group(alerts):
     if not alerts:
         raise ValueError("Empty warning group")
+    first = alerts[0]
+    if first.get("kind") in ("cancel", "allclear"):
+        label = "Отзыв предупреждения" if first["kind"] == "cancel" else "Официальный отбой предупреждения"
+        area = "; ".join(first["areas"])[:350]
+        return (f"<b>{label}</b>\n{html.escape(first['headline'])}\n"
+                f"{html.escape(area)} · сообщение от <b>{format_time(first['sent'])}</b>\n"
+                f'<a href="{html.escape(first["url"], quote=True)}">Официальное сообщение</a>', "cover:weather")
     rank = min(SEVERITY[a["severity"]][1] for a in alerts)
     all_dwd = all(is_dwd(a) for a in alerts)
     title = "⚠️ Предупреждение DWD" if all_dwd else "⚠️ Официальное предупреждение"
@@ -336,6 +386,7 @@ def check_alerts(tg, state, admin, preview, approval_mode=False):
                          "link": source, "title": group[0]["headline"],
                          "event": "alert:" + pid, "source": group[0]["source"],
                          "topic": "alert", "created": now.timestamp(),
+                         "alert_keys": [a["key"] for a in group],
                          "alert_expires": min(a["expires"].timestamp() for a in group),
                          "review_delivery": "uncertain"}
                 state["pending"][pid] = draft

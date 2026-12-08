@@ -208,6 +208,13 @@ def process_approvals(tg, state, admin, channel, shared=None):
             note = "Отправка уже была начата; проверьте канал, повтор заблокирован"
         elif draft and action == "pub":
             try:
+                if draft.get("topic") == "alert":
+                    from bayreuth_alerts import scan_alerts
+                    alerts, complete = scan_alerts()
+                    closed = {ref for a in alerts for ref in a.get("references", [])}
+                    live = {a["key"] for a in alerts if a["id"] not in closed}
+                    if not complete or not draft.get("alert_keys") or not set(draft["alert_keys"]) <= live:
+                        raise ValueError("Current warning version unconfirmed")
                 # A timeout may happen after Telegram accepted the message.
                 # Never blindly retry an ambiguous delivery.
                 draft["delivery_uncertain"] = True
@@ -237,6 +244,9 @@ def process_approvals(tg, state, admin, channel, shared=None):
             label, note = "❌ Отклонено", "Отклонено"
         try:
             tg.call("answerCallbackQuery", callback_query_id=q["id"], text=note)
+        except Exception:
+            pass
+        try:
             msg = q.get("message", {})
             if label and msg:
                 tg.call("editMessageReplyMarkup", chat_id=msg["chat"]["id"],

@@ -59,13 +59,26 @@ class FreeRouter:
             "max_tokens": 4096,
             "stream": False,
         }
+        # On actual editorial inputs, bound reasoning on the first attempt.
+        # The independent audit uses a different, zero-priced model first.
+        editorial = "candidates" in data or "article" in data
+        audit = "post" in data
+        if editorial:
+            if audit:
+                payload["model"] = "nvidia/nemotron-3.5-super-vl:free"
+            else:
+                payload["model"] = "meta/muse-ember-1.1:free"
+                payload["reasoning"] = {"effort": "minimal"}
         deadline = time.monotonic() + min(110, timeout)
         last = "некорректный ответ"
         for attempt in range(2):
             left = deadline - time.monotonic()
             if self.remaining <= 0 or left < 8:
                 break
-            if attempt == 1:
+            if attempt == 1 and editorial and not audit:
+                payload["model"] = "openrouter/free"
+                payload.pop("reasoning", None)
+            elif attempt == 1:
                 payload["model"] = "meta/muse-ember-1.1:free"
                 payload["reasoning"] = {"effort": "minimal"}
             reserve_attempt()
@@ -76,7 +89,7 @@ class FreeRouter:
                     json=payload, timeout=(6, max(2, min(55, left - 6))), allow_redirects=False)
                 if response.status_code != 200:
                     last = "HTTP " + str(response.status_code)
-                    if response.status_code not in (408, 500, 502, 503, 504):
+                    if response.status_code not in (404, 408, 500, 502, 503, 504):
                         self.remaining = 0
                         raise ReserveUnavailable("OpenRouter: " + last)
                 else:
@@ -94,6 +107,12 @@ class FreeRouter:
                     result = json.loads(choice["message"]["content"])
                     if not isinstance(result, dict):
                         raise ValueError("Expected object")
+                    if "candidates" in data and not isinstance(result.get("picks"), list):
+                        raise ValueError("Invalid shortlist")
+                    if "article" in data and not audit and type(result.get("ok")) is not bool:
+                        raise ValueError("Invalid draft")
+                    if audit and result.get("verdict") not in ("pass", "reject", "fix"):
+                        raise ValueError("Invalid audit")
                     log("OpenRouter: бесплатный JSON-ответ получен")
                     return result
             except ReserveUnavailable:

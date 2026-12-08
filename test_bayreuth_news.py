@@ -206,6 +206,17 @@ class LocalTests(unittest.TestCase):
         self.assertIsNone(parse_detail(row["id"], {**detail, "info": [{**info, "expires": row["sent"]}]},
                                        ["Bayreuth"], "DWD", now))
 
+    def test_referenced_withdrawal_and_all_clear(self):
+        now, row, detail = self.alert_fixture()
+        ref = "DWD,old-id,2026-12-08T02:00:00+00:00"
+        for kind, response, expected in (("Cancel", [], "Отзыв"), ("Update", ["AllClear"], "отбой")):
+            item = {**detail, "msgType": kind, "references": ref,
+                    "info": [{**detail["info"][0], "responseType": response, "expires": row["sent"]}]}
+            alert = parse_detail(row["id"], item, ["Bayreuth"], "DWD", now)
+            self.assertIn(expected, render_alert(alert)[0])
+            self.assertNotIn("08:00", render_alert(alert)[0])
+            self.assertIsNone(parse_detail(row["id"], {**item, "references": ""}, ["Bayreuth"], "DWD", now))
+
     def test_alert_partial_failure(self):
         now, row, detail = self.alert_fixture()
         def fetch(path):
@@ -481,6 +492,19 @@ class AuditSafetyTests(unittest.TestCase):
                 ai.ask.return_value = response
                 with self.assertRaises(GeminiUnavailable):
                     choose(ai, [{"title": "Bayreuth"}], {})
+
+    def test_editorial_routes_and_retry(self):
+        from bayreuth_reserve import FreeRouter
+        router = FreeRouter()
+        router.key = "test"
+        reply = Mock(status_code=200)
+        reply.json.return_value = {"choices": [{"finish_reason": "stop", "message": {"content": '{"picks":[]}'}}]}
+        with patch("bayreuth_reserve.requests.post", return_value=reply) as send, patch("bayreuth_reserve.reserve_attempt"):
+            self.assertEqual(router.ask("select", {"candidates": []}), {"picks": []})
+            self.assertEqual(send.call_args.kwargs["json"]["reasoning"], {"effort": "minimal"})
+            reply.json.return_value["choices"][0]["message"]["content"] = '{"verdict":"fix"}'
+            self.assertEqual(router.ask("audit", {"article": {}, "post": {}})["verdict"], "fix")
+            self.assertEqual(send.call_args.kwargs["json"]["model"], "nvidia/nemotron-3.5-super-vl:free")
 
     def test_quota_no_retry(self):
         from science_editor import Gemini
