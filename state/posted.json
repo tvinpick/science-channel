@@ -2,12 +2,14 @@
  "urls": [
   "https://www.bayreuth.de/sperrungen-und-umleitungen-im-stadtgebiet-4",
   "https://www.bayreuth.de/dienststellen-nur-eingeschraenkt-erreichbar",
-  "https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/muellabfuhrkalender-2027"
+  "https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/muellabfuhrkalender-2027",
+  "https://www.bayreuth.de/mehr-orientierung-beim-behoerdengang"
  ],
  "titles": [
   "Sperrungen und Umleitungen im Stadtgebiet",
   "Dienststellen nur eingeschränkt erreichbar",
-  "Müllabfuhrkalender 2027"
+  "Müllabfuhrkalender 2027",
+  "Mehr Orientierung beim Behördengang"
  ],
  "topics": [],
  "sources": [],
@@ -66,18 +68,43 @@
    "importance": "normal",
    "created": 1796740631.1494155,
    "article_fingerprint": "1e07c625b0e97beeebaea4b914f95a598473cb414b254523575e0b17bdaa2e9f"
+  },
+  "fcd0bf571af5459cbef91f9a": {
+   "edition": "bayreuth24",
+   "text": "🏙 <b>В Einwohner- und Wahlamt введут новую систему вызова</b>\n\n📍 Bayreuth\n\nВ среду, <b>9 декабря 2026 года</b>, в Einwohner- und Wahlamt будет введена в эксплуатацию новая система вызова посетителей.\n\nПосле прибытия посетителям с назначенным приёмом нужно будет зарегистрироваться через терминал Check-In в зоне входа Pass- und Meldestelle. Это касается как услуг Pass- und Meldestelle, так и получения ранее заказанных документов. Вызов будет производиться через табло, все назначенные приёмы будут вызываться в Zimmer 310. Без регистрации на терминале обслуживание будет невозможно, а свободный приём можно будет забронировать прямо на месте.\n\nИсточник (08.12.2026): <a href=\"https://www.bayreuth.de/mehr-orientierung-beim-behoerdengang\">Stadt Bayreuth</a>\n\n#Байройт24 #Город",
+   "link": "https://www.bayreuth.de/mehr-orientierung-beim-behoerdengang",
+   "title": "Mehr Orientierung beim Behördengang",
+   "event": "Введение новой системы вызова с терминалом Check-In в Einwohner- und Wahlamt в Байройте 9 декабря 2026 года",
+   "image": {
+    "card": 1,
+    "topic": "city",
+    "importance": "normal",
+    "title": "В Einwohner- und Wahlamt введут новую систему вызова",
+    "place": "Bayreuth",
+    "fallback": "cover:city",
+    "detail": ""
+   },
+   "source": "Stadt Bayreuth",
+   "topic": "city",
+   "importance": "normal",
+   "created": 1796748708.4529152,
+   "article_fingerprint": "1da52536c68608015ef476d74d55468a6cf21d0c8e75ac639bf2914dcd80805a",
+   "shared_id": "fcd0bf571af5459cbef91f9a",
+   "review_delivery": "uncertain"
   }
  },
  "tg_offset": 462189226,
  "events": [
   "Straßensperrungen und Umleitungen auf der Grünewaldstraße und in St. Georgen in Bayreuth im Dezember 2026",
   "Ограничения телефонной связи в ведомствах на Wilhelm-Pitz-Straße в Байройте 11 декабря 2026 года из-за работ на трансформаторе",
-  "Публикация календаря вывоза мусора на 2027 год на сайте и в приложении Landkreis Bayreuth с 4 декабря 2026 года"
+  "Публикация календаря вывоза мусора на 2027 год на сайте и в приложении Landkreis Bayreuth с 4 декабря 2026 года",
+  "Введение новой системы вызова с терминалом Check-In в Einwohner- und Wahlamt в Байройте 9 декабря 2026 года"
  ],
  "article_fingerprints": [
   "d09e4558d48880ee37ed63f25e42334b6e8ac667e4d6df1f1d9cb1d2240d2187",
   "43120f21a2182cd2e0b2c5afd82aa4ce1189cbb7eafc580432f70393f0b2f3bd",
-  "1e07c625b0e97beeebaea4b914f95a598473cb414b254523575e0b17bdaa2e9f"
+  "1e07c625b0e97beeebaea4b914f95a598473cb414b254523575e0b17bdaa2e9f",
+  "1da52536c68608015ef476d74d55468a6cf21d0c8e75ac639bf2914dcd80805a"
  ],
  "legacy_science_pending": {}
 }
