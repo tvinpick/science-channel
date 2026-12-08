@@ -587,5 +587,26 @@ class PictogramTests(unittest.TestCase):
             self.assertEqual(im.getpixel((1,1)), (234,181,45))
 
 
+
+    def test_exact_public_address_map(self):
+        from bayreuth_news import street_links, render_local
+        article = {"title": "Arbeiten in Bayreuth", "text": "Das Verwaltungsgebäude in der Wilhelm-Pitz-Straße 1 ist betroffen.",
+                   "date": "2026-12-07", "url": "https://www.bayreuth.de/testmeldung/", "source": "Stadt Bayreuth"}
+        post = {"title": "Перебои связи в администрации", "paragraphs": ["Телефонная связь ограничена.", "Адрес: Wilhelm-Pitz-Straße 1"],
+                "place": "Bayreuth", "topic": "city", "streets": [{"name": "Wilhelm-Pitz-Straße", "place": "Bayreuth",
+                    "quote": "Wilhelm-Pitz-Straße 1"}]}
+        links = street_links(post, article)
+        self.assertIn("Wilhelm-Pitz-Stra%C3%9Fe+1%2C+Bayreuth", links["Wilhelm-Pitz-Straße"])
+        self.assertEqual(links["Wilhelm-Pitz-Straße"], links["Wilhelm-Pitz-Straße 1"])
+        from bs4 import BeautifulSoup
+        text = render_local(post, article)
+        self.assertEqual(BeautifulSoup(text, "html.parser").get_text().count("Wilhelm-Pitz-Straße"), 1)
+        self.assertEqual(BeautifulSoup(text, "html.parser").get_text().count("Bayreuth"), 2)
+        for changed in ({**post, "topic": "police"}, {**post, "paragraphs": ["Адрес: Wilhelm-Pitz-Straße 9"]}):
+            self.assertNotIn("Stra%C3%9Fe+1%2C", street_links(changed, article)["Wilhelm-Pitz-Straße"])
+        range_article = {**article, "text": "Wilhelm-Pitz-Straße 1–9"}
+        self.assertNotIn("Stra%C3%9Fe+1%2C", street_links(post, range_article)["Wilhelm-Pitz-Straße"])
+
+
 if __name__ == "__main__":
     unittest.main()
