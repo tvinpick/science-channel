@@ -156,7 +156,10 @@ class LocalTests(unittest.TestCase):
         self.assertNotIn("Nürnberg", text)
         self.assertIn(first["url"], text)
         self.assertIn(second["url"], text)
-        self.assertIn("не означает, что вся территория района затронута", text)
+        self.assertIn("Точные границы — по ссылкам.", text)
+        self.assertNotIn("Заголовок (DE)", text)
+        self.assertNotIn("Опубликовано:", text)
+        self.assertLess(len(text), 1000)
         self.assertEqual(len(group_alerts([first, {**second, "headline": "Amtliche WARNUNG vor NEBEL"}])), 2)
 
     def test_unknown_alert_not_translated_or_grouped(self):
@@ -165,6 +168,30 @@ class LocalTests(unittest.TestCase):
         self.assertIsNone(hazard(alert))
         self.assertEqual(len(group_alerts([alert, alert])), 2)
         self.assertIn(alert["headline"], render_alert(alert)[0])
+
+
+    def test_warning_update_without_content_change_is_silent(self):
+        from bayreuth_alerts import semantic_key
+        now, row, detail = self.alert_fixture()
+        alert = parse_detail(row["id"], detail, ["Bayreuth"], "DWD", now)
+        current = dt.datetime.now(dt.timezone.utc)
+        alert["expires"] = current + dt.timedelta(hours=2)
+        update = {**alert, "id": "updated", "key": "updated", "kind": "update",
+                  "sent": current, "onset": current}
+        self.assertEqual(semantic_key(alert), semantic_key(update))
+        for change in ({"severity": "moderate"}, {"expires": alert["expires"] + dt.timedelta(hours=1)},
+                       {"regions": ["Landkreis Bayreuth"]}, {"areas": ["Andere Zone"]},
+                       {"instruction": "Neue Empfehlung"}, {"headline": "Andere Gefahr"}):
+            self.assertNotEqual(semantic_key(update), semantic_key({**update, **change}))
+        state = {"alert_seen": {alert["key"]: current.isoformat()}}
+        tg = Mock()
+        with patch("bayreuth_alerts.scan_alerts", return_value=([alert, update], True)), patch("bayreuth_alerts.save_state"):
+            self.assertEqual(check_alerts(tg, state, "admin", False), 0)
+        tg.send.assert_not_called()
+        self.assertIn(semantic_key(alert), state["alert_signatures"])
+        with patch("bayreuth_alerts.scan_alerts", return_value=([{**update, "severity": "moderate"}], True)), patch("bayreuth_alerts.save_state"):
+            self.assertEqual(check_alerts(tg, state, "admin", False), 1)
+        tg.send.assert_called_once()
 
     def test_alert_filters(self):
         now, row, detail = self.alert_fixture()

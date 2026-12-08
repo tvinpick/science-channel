@@ -1,6 +1,7 @@
 """Conservative NINA/CAP alert monitor; no Gemini or inferred emergency instructions."""
 import datetime as dt
 import hashlib
+import json
 import html
 import re
 from urllib.parse import quote
@@ -76,7 +77,9 @@ def parse_detail(identifier, detail, regions, provider, now):
         if not isinstance(info, dict) or not str(info.get("language", "de")).lower().startswith("de"):
             continue
         expiry = as_time(info.get("expires"))
-        onset = as_time(info.get("onset")) or as_time(info.get("effective")) or sent
+        explicit_onset = as_time(info.get("onset"))
+        effective = as_time(info.get("effective"))
+        onset = explicit_onset or effective or sent
         severity = str(info.get("severity", "")).lower()
         headline = plain(info.get("headline"))
         if expiry is None or expiry <= now or onset >= expiry or severity not in SEVERITY:
@@ -97,7 +100,12 @@ def parse_detail(identifier, detail, regions, provider, now):
         return {"id": identifier, "key": key, "sent": sent, "onset": onset,
                 "expires": expiry, "severity": severity, "headline": headline,
                 "regions": regions, "areas": areas, "source": source, "provider": provider,
-                "kind": kind, "url": BASE + "/meldungen/" + quote(identifier, safe="")}
+                "kind": kind, "url": BASE + "/meldungen/" + quote(identifier, safe=""),
+                "stable_onset": explicit_onset or (effective if effective != sent else None),
+                "event": plain(info.get("event")),
+                "instruction": plain(info.get("instruction")),
+                "description": plain(info.get("description")),
+                "area_codes": sorted(json.dumps({k: x.get(k) for k in ("areaDesc", "polygon", "circle", "geocode", "altitude", "ceiling")}, ensure_ascii=False, sort_keys=True) for x in area if isinstance(x, dict)) if isinstance(area, list) else []}
     return None
 
 
@@ -203,23 +211,42 @@ def local_area_text(alert):
     return "; ".join(hits)
 
 
+def short_period(alert):
+    start, end = (alert[k].astimezone(TZ) for k in ("onset", "expires"))
+    if start.date() == end.date():
+        return start.strftime("%d.%m, %H:%M") + "–" + end.strftime("%H:%M")
+    return start.strftime("%d.%m, %H:%M") + " — " + end.strftime("%d.%m, %H:%M")
+
+
+def semantic_key(alert):
+    """Deduplicate actual warning content, independent of CAP id and issue time."""
+    def norm(s):
+        return " ".join(str(s or "").casefold().split())
+    def stamp(v):
+        return v.astimezone(dt.timezone.utc).isoformat() if v else ""
+    payload = [
+        norm(alert.get("source")), norm(alert.get("provider")),
+        norm(alert.get("headline")), norm(alert.get("event")), alert["severity"],
+        stamp(alert.get("stable_onset", alert["onset"])), stamp(alert["expires"]),
+        sorted(set(alert["regions"])), sorted(set(norm(x) for x in alert["areas"])),
+        sorted(set(alert.get("area_codes", []))),
+        norm(alert.get("instruction")), norm(alert.get("description")),
+    ]
+    return hashlib.sha256(json.dumps(payload, ensure_ascii=False).encode()).hexdigest()
+
+
 def alert_block(alert, number=None):
     esc = html.escape
-    level, _ = SEVERITY[alert["severity"]]
+    level, rank = SEVERITY[alert["severity"]]
     known = hazard(alert)
-    name = known[0] if known else "Официальное предупреждение"
-    if alert["kind"] == "update":
-        name = "Обновление: " + name
-    lead = f"{number}. " if number else ""
-    rows = [f"<b>{lead}{esc(name)} — {level.lower()}</b>",
-            "📍 " + esc(region_text(alert)),
-            "<b>Срок:</b> " + format_time(alert["onset"]) + " — " + format_time(alert["expires"]),
-            "<b>Опубликовано:</b> " + format_time(alert["sent"])]
+    name = known[0] if known else alert["headline"]
+    marker = {0: "🔴", 1: "🔴", 2: "🟡", 3: "⚠️"}[rank]
+    rows = [f"{marker} <b>{esc(name)} — {level.lower()}</b>",
+            esc(region_text(alert)) + " · <b>" + short_period(alert) + "</b>"]
     explicit = local_area_text(alert)
     if explicit:
-        rows.append("В списке ведомства: " + esc(explicit))
-    rows.append("Заголовок (DE): " + esc(alert["headline"]))
-    rows.append('<a href="' + esc(alert["url"], quote=True) + '">Оригинал и рекомендации</a>')
+        rows.append("Указано: " + esc(explicit))
+    rows.append('<a href="' + esc(alert["url"], quote=True) + '">Зона и рекомендации</a>')
     return "\n".join(rows)
 
 
@@ -228,11 +255,10 @@ def render_group(alerts):
         raise ValueError("Empty warning group")
     rank = min(SEVERITY[a["severity"]][1] for a in alerts)
     all_dwd = all(is_dwd(a) for a in alerts)
-    title = "Метеопредупреждения DWD" if all_dwd else "Официальное предупреждение"
+    title = "⚠️ Предупреждение DWD" if all_dwd else "⚠️ Официальное предупреждение"
     blocks = [f"<b>{title}</b>"]
-    blocks.extend(alert_block(a, i if len(alerts) > 1 else None) for i, a in enumerate(alerts, 1))
-    blocks.append("Зоны указаны по региональному списку NINA. Это не означает, что вся территория района затронута. Точную зону, актуальный статус и официальные рекомендации проверяйте в оригинале.")
-    blocks.append("Источник: " + html.escape("Deutscher Wetterdienst / NINA" if all_dwd else alerts[0]["source"] + " / NINA"))
+    blocks.extend(alert_block(a) for a in alerts)
+    blocks.append("Источник: " + html.escape("DWD / NINA" if all_dwd else alerts[0]["source"] + " / NINA") + ". Точные границы — по ссылкам.")
     blocks.append("#Байройт24 #Предупреждение")
     image = "cover:urgent" if rank <= 1 else ("cover:weather" if all_dwd else "cover:important")
     return "\n\n".join(blocks), image
@@ -268,14 +294,29 @@ def check_alerts(tg, state, admin, preview):
     # Retain version history for 30 days. Never infer all-clear from absence.
     seen = {key: value for key, value in seen.items()
             if as_time(value) and as_time(value) > now - dt.timedelta(days=30)}
+    raw_signatures = state.get("alert_signatures", {})
+    if not isinstance(raw_signatures, dict):
+        raise ValueError("Invalid alert content history")
+    signatures = {k: v for k, v in raw_signatures.items()
+                  if as_time(v) and as_time(v) > now - dt.timedelta(days=30)}
+    # Seed content history from already delivered versions still present in NINA.
+    for alert in alerts:
+        if alert["key"] in seen:
+            signatures.setdefault(semantic_key(alert), seen[alert["key"]])
     sent = 0
-    pending = [a for a in alerts if a["key"] not in seen and a["expires"] > now]
+    pending, queued = [], set()
+    for alert in alerts:
+        signature = semantic_key(alert)
+        if alert["key"] in seen or signature in signatures or signature in queued or alert["expires"] <= now:
+            continue
+        pending.append(alert)
+        queued.add(signature)
     for group in group_alerts(pending):
         group = [a for a in group if a["expires"] > dt.datetime.now(dt.timezone.utc)]
         if not group:
             continue
         text, image = render_group(group)
-        prefix = "🧪 ТЕСТ БАЙРОЙТ 24\n\n" if preview else "МОНИТОРИНГ NINA/DWD (для редактора)\n\n"
+        prefix = "🧪 ТЕСТ\n\n" if preview else ""
         try:
             tg.send(admin, prefix + text, image=image)
         except Exception as exc:
@@ -285,8 +326,14 @@ def check_alerts(tg, state, admin, preview):
         if not preview:
             for alert in group:
                 seen[alert["key"]] = now.isoformat()
+                signatures[semantic_key(alert)] = now.isoformat()
             state["alert_seen"] = seen
+            state["alert_signatures"] = signatures
             save_state(state)
+    if not preview and signatures != raw_signatures:
+        state["alert_seen"] = seen
+        state["alert_signatures"] = signatures
+        save_state(state)
     if not complete:
         log("NINA: проверка неполная; отсутствие сообщений не означает отсутствие опасности")
     return sent
