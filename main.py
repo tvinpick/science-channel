@@ -114,6 +114,24 @@ def main():
             scan = scan_state(load_state(preview=True), SharedHistory().read(), owner="editor")
             list_candidates(scan)
             return 0
+        if marker == "gemini-free-check:2026-12-08":
+            # Exactly one direct Gemini request; no fallback, Telegram or approvals.
+            ai = Gemini.for_news()
+            if ai.use_reserve or not ai.key:
+                log("Gemini diagnostic: skipped; free-tier confirmation, model or key missing")
+                return 1
+            ai.remaining_requests = 1
+            log("Gemini diagnostic: free-tier confirmation present; model=" + ai.models[0])
+            try:
+                result = ai.ask_gemini('Return exactly the JSON object {"ok": true}.', {}, temperature=0)
+            except GeminiUnavailable as exc:
+                log("Gemini diagnostic: " + str(exc))
+                return 1
+            if result.get("ok") is not True:
+                log("Gemini diagnostic: unexpected JSON")
+                return 1
+            log("Gemini diagnostic: live JSON OK")
+            return 0
         if marker == "audit-only":
             log("Audit only: no Telegram or Gemini calls")
             return 0
