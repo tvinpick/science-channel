@@ -1,6 +1,9 @@
 name: Post
 
 on:
+  push:
+    branches: [main]
+    paths: ['requests/preview.txt']
   schedule:
     - cron: "17,47 * * * *"
     - cron: "30 4 * * *"
@@ -50,13 +53,13 @@ jobs:
           ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           SIGNATURE: ${{ vars.SIGNATURE }}
-          TARGET: ${{ github.event_name == 'schedule' && 'review' || github.event.inputs.target || 'admin' }}
+          TARGET: ${{ (github.event_name == 'schedule' || github.event_name == 'push') && 'review' || github.event.inputs.target || 'admin' }}
           RUN_MODE: ${{ github.event_name == 'schedule' && ((github.event.schedule == '30 4 * * *' || github.event.schedule == '30 5 * * *') && 'weather' || 'all') || github.event.inputs.mode || 'news' }}
           WEATHER_NONCOMMERCIAL: ${{ vars.WEATHER_NONCOMMERCIAL }}
         run: python main.py
 
       - name: Сохранить историю публикаций
-        if: always() && github.ref_name == 'main' && (github.event_name == 'schedule' || inputs.target == 'review')
+        if: always() && github.ref_name == 'main' && (github.event_name == 'schedule' || github.event_name == 'push' || inputs.target == 'review')
         run: |
           git config user.name "channel-bot"
           git config user.email "channel-bot@users.noreply.github.com"
