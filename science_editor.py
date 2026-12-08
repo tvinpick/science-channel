@@ -26,6 +26,15 @@ class Gemini:
             from bayreuth_reserve import FreeRouter
             self.reserve = FreeRouter()
 
+    @classmethod
+    def for_news(cls):
+        client = cls(allow_reserve=True)
+        client.models = [model for model in client.models if model == "gemini-3.5-flash-lite"]
+        if env("GEMINI_FREE_TIER_CONFIRMED").lower() != "true" or not client.models:
+            client.use_reserve = True
+            log("Редакция использует маршрут с нулевой ценой OpenRouter")
+        return client
+
     def ask(self, instruction, data, temperature=.2):
         if not self.use_reserve:
             try:

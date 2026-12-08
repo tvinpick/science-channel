@@ -56,6 +56,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          GEMINI_FREE_TIER_CONFIRMED: ${{ vars.GEMINI_FREE_TIER_CONFIRMED }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           SIGNATURE: ${{ vars.SIGNATURE }}
           TARGET: ${{ (github.event_name == 'schedule' || github.event_name == 'push') && 'review' || github.event.inputs.target || 'admin' }}

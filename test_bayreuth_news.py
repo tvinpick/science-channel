@@ -525,6 +525,13 @@ class AuditSafetyTests(unittest.TestCase):
         self.assertEqual([r["status"] for r in sh.write.call_args.args[0]["records"]],
                          ["retryable", "reserved", "reserved"])
 
+    def test_unknown_gemini_billing_uses_zero_price_route(self):
+        from science_editor import Gemini
+        with patch.dict("os.environ", {"GEMINI_FREE_TIER_CONFIRMED": "", "GEMINI_MODEL": "gemini-3.5-flash-lite"}):
+            self.assertTrue(Gemini.for_news().use_reserve)
+        with patch.dict("os.environ", {"GEMINI_FREE_TIER_CONFIRMED": "true", "GEMINI_MODEL": "unverified-model"}):
+            self.assertTrue(Gemini.for_news().use_reserve)
+
     def test_quota_no_retry(self):
         from science_editor import Gemini
         ai=Gemini()

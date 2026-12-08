@@ -73,6 +73,21 @@ def main():
                 log("Live OpenRouter audit failed: " + str(exc))
                 return 1
             return 0
+        if marker == "audit-live-selection":
+            stats.begin("проверка отбора без рассылки")
+            scan = scan_state(load_state(preview=True), SharedHistory().read(), owner="editor")
+            candidates = list_candidates(scan)
+            ai = Gemini.for_news()
+            ai.use_reserve = True
+            try:
+                selected = choose(ai, candidates, scan) if candidates else []
+            except GeminiUnavailable as exc:
+                stats.shortlist("ошибка")
+                stats.count("ai_error")
+                log(str(exc))
+                return 1
+            log(f"Реальный отбор: {len(selected)} из {len(candidates)}")
+            return 0
         if marker.partition(":")[0] == "audit-originals":
             import json
             import requests
@@ -197,7 +212,7 @@ def main():
         if preview:
             tg.notify(stats.report())
         return 0
-    ai = Gemini(allow_reserve=env("GITHUB_REF_NAME") == "main")
+    ai = Gemini.for_news()
     if review_smoke:
         ai.use_reserve = True  # zero-price route only, never Gemini billing
     try:
