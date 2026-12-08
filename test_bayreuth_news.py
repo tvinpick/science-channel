@@ -1,0 +1,424 @@
+"""Offline tests for local news filtering, editorial rules and safe migration."""
+import datetime as dt
+import unittest
+from unittest.mock import Mock, patch
+from bs4 import BeautifulSoup
+from bayreuth_services import collect_services, selected_services, public_phone, render_services
+from bayreuth_alerts import dashboard_ids, parse_detail, scan_alerts, render_alert, check_alerts, group_alerts, render_group, hazard
+
+from bayreuth_news import article_path, fresh, local_issues, parse_date, render_local, render_paragraph, prepare_local, street_links, priority_rank, confirmed_importance, choose, police_feed_rows
+from main import migrate_pending
+from science_sources import article_fingerprint, known_fingerprints, remember
+from bayreuth_weather import forecast_due, render_forecast, forecast_params, send_forecast
+from science_telegram import Telegram, MediaUnavailable
+from bayreuth_covers import COVERS, cover_for, cover_path
+
+ARTICLE = {
+    "title": "Arbeiten in Bayreuth",
+    "text": "In Bayreuth wird die Teststraße wegen geplanter Bauarbeiten gesperrt. Die Stadt informiert über die Straßensperrung.",
+    "date": "2026-12-07", "url": "https://www.bayreuth.de/testmeldung/",
+    "source": "Stadt Bayreuth",
+}
+POST = {
+    "ok": True, "title": "В Байройте перекроют улицу Teststraße",
+    "paragraphs": ["В Bayreuth на улице Teststraße планируется перекрытие из-за дорожных работ. "
+                   "О предстоящем ограничении движения сообщает городская администрация."],
+    "place": "Bayreuth", "place_quote": "In Bayreuth",
+    "topic": "roads", "event": "Перекрытие Teststraße из-за работ в Bayreuth",
+    "claims": [{"claim": "Улица будет перекрыта",
+                "quote": "In Bayreuth wird die Teststraße wegen geplanter Bauarbeiten gesperrt"}],
+}
+
+
+class LocalTests(unittest.TestCase):
+    def test_article_fingerprint_duplicate(self):
+        text = "In Bayreuth finden ab Montag umfangreiche Bauarbeiten statt. Die Straße ist während der Arbeiten für Fahrzeuge gesperrt."
+        fp = article_fingerprint(text)
+        self.assertTrue(fp)
+        self.assertEqual(fp, article_fingerprint(text.upper().replace(".", "!")))
+        self.assertNotEqual(fp, article_fingerprint(text + " Die Arbeiten wurden verlängert."))
+        self.assertEqual(article_fingerprint("kurz"), "")
+
+    def test_fingerprints_saved_for_review_and_publication(self):
+        state = {"urls": [], "titles": [], "events": [], "topics": [], "sources": [], "pending": {}}
+        fp = "test-fingerprint"
+        draft = {"link": "https://www.bayreuth.de/testmeldung/", "article_fingerprint": fp}
+        remember(state, draft)
+        self.assertIn(fp, known_fingerprints(state))
+        remember(state, draft, published=True)
+        self.assertEqual(state["article_fingerprints"], [fp])
+        self.assertIn("pending-fp", known_fingerprints({"pending": {"id": {"article_fingerprint": "pending-fp"}}}))
+
+    def weather_fixture(self):
+        day = dt.date(2026, 12, 8)
+        now = dt.datetime(2026, 12, 8, 5, 30, tzinfo=dt.timezone.utc)
+        dates = [(day + dt.timedelta(days=i)).isoformat() for i in range(4)]
+        data = {"latitude": 49.95, "longitude": 11.60, "timezone": "Europe/Berlin",
+                "hourly": {"time": [dates[0] + "T08:00", dates[0] + "T14:00", dates[0] + "T20:00"],
+                           "temperature_2m": [-2, 1, 0], "apparent_temperature": [-5, -2, -3],
+                           "precipitation_probability": [30, 60, 10],
+                           "wind_speed_10m": [10, 15, 8], "wind_gusts_10m": [20, 25, 16]},
+                "daily": {"time": dates, "weather_code": [66, 3, 71, 2],
+                          "temperature_2m_min": [-3, -1, -2, 0],
+                          "temperature_2m_max": [2, 3, 1, 4],
+                          "precipitation_probability_max": [60, 20, 50, 10],
+                          "sunrise": [d + "T07:56" for d in dates],
+                          "sunset": [d + "T16:13" for d in dates]}}
+        return now, data
+
+    def test_forecast_render_and_missing_values(self):
+        now, data = self.weather_fixture()
+        text = render_forecast(data, now, ([], False))
+        self.assertIn("08.12.2026", text)
+        self.assertIn("Утро:</b> -2°C", text)
+        self.assertIn("30% осадки", text)
+        self.assertIn("11.12", text)
+        self.assertNotIn("Восход", text)
+        self.assertNotIn("Порывы ветра", text)
+        self.assertLess(len(BeautifulSoup(text, "html.parser").get_text()), 700)
+        self.assertIn("Проверка предупреждений неполная", text)
+        self.assertIn("Open-Meteo.com", text)
+        data["hourly"]["apparent_temperature"][0] = None
+        self.assertNotIn("н/д", render_forecast(data, now))
+        data["latitude"] = 0
+        with self.assertRaises(ValueError):
+            render_forecast(data, now)
+
+    def test_weather_schedule_dst_and_dedup(self):
+        winter = dt.datetime(2026, 12, 8, 5, 30, tzinfo=dt.timezone.utc)
+        summer = dt.datetime(2026, 7, 8, 4, 30, tzinfo=dt.timezone.utc)
+        for now in (winter, summer):
+            self.assertTrue(forecast_due(now, {}))
+            self.assertFalse(forecast_due(now - dt.timedelta(hours=1), {}))
+        self.assertFalse(forecast_due(winter, {"weather_last_date": "2026-12-08"}))
+
+    def test_weather_preview_does_not_modify_state(self):
+        now, data = self.weather_fixture()
+        tg, state = Mock(), {}
+        with patch("bayreuth_weather.load_forecast", return_value=data), patch("bayreuth_weather.scan_alerts", return_value=([], True)):
+            self.assertTrue(send_forecast(tg, state, "admin", "channel", "admin", True, now))
+        self.assertEqual(state, {})
+        self.assertEqual(tg.send.call_args.args[0], "admin")
+        self.assertEqual(tg.send.call_args.kwargs["image"], "cover:weather")
+
+    def test_weather_production_requires_opt_in(self):
+        now, _ = self.weather_fixture()
+        tg = Mock()
+        with patch("bayreuth_weather.env", return_value=""), patch("bayreuth_weather.load_forecast") as fetch:
+            self.assertFalse(send_forecast(tg, {}, "admin", "channel", "review", False, now))
+        fetch.assert_not_called()
+        tg.send.assert_not_called()
+
+    def alert_fixture(self):
+        now = dt.datetime(2026, 12, 8, 4, tzinfo=dt.timezone.utc)
+        row = {"id": "mow.test-123", "sent": "2026-12-08T03:00:00+00:00",
+               "expires": "2026-12-08T08:00:00+00:00",
+               "payload": {"data": {"msgType": "Alert", "provider": "DWD", "valid": True}}}
+        detail = {"status": "Actual", "scope": "Public", "msgType": "Alert",
+                  "sender": "DWD", "sent": row["sent"],
+                  "info": [{"language": "DE", "severity": "Severe", "urgency": "Immediate",
+                            "expires": row["expires"], "headline": "Amtliche Unwetterwarnung",
+                            "area": [{"areaDesc": "Stadt Bayreuth"}]}]}
+        return now, row, detail
+
+    def test_alert_dedup_and_priority(self):
+        now, row, detail = self.alert_fixture()
+        def fetch(path):
+            return [row] if "/dashboard/" in path else detail
+        result, complete = scan_alerts(now, fetch)
+        self.assertTrue(complete)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(len(result[0]["regions"]), 2)
+        text, image = render_alert(result[0])
+        self.assertEqual(image, "cover:urgent")
+        self.assertIn("Amtliche Unwetterwarnung", text)
+        self.assertIn("Stadt Bayreuth", text)
+
+    def test_ice_warnings_grouped_without_merging_scope_or_time(self):
+        now, row, detail = self.alert_fixture()
+        first = parse_detail(row["id"], detail, ["Bayreuth (город)"], "DWD", now)
+        first.update(headline="Amtliche UNWETTERWARNUNG vor GLATTEIS",
+                     areas=["Gemeinde Nordhalben, Stadt Nürnberg und 204 weitere"])
+        second = {**first, "id": "second", "key": "second", "severity": "moderate",
+                  "headline": "Amtliche WARNUNG vor MARKANTER GLÄTTE",
+                  "regions": ["Landkreis Bayreuth (район)"],
+                  "onset": first["onset"] + dt.timedelta(hours=1),
+                  "url": "https://warnung.bund.de/meldungen/second"}
+        groups = group_alerts([first, second])
+        self.assertEqual(len(groups), 1)
+        text, image = render_group(groups[0])
+        self.assertEqual(image, "cover:urgent")
+        self.assertIn("Гололёд", text)
+        self.assertIn("Сильная скользкость", text)
+        self.assertIn("Байройт (город)", text)
+        self.assertIn("район Байройт", text)
+        self.assertNotIn("Nordhalben", text)
+        self.assertNotIn("Nürnberg", text)
+        self.assertIn(first["url"], text)
+        self.assertIn(second["url"], text)
+        self.assertIn("не означает, что вся территория района затронута", text)
+        self.assertEqual(len(group_alerts([first, {**second, "headline": "Amtliche WARNUNG vor NEBEL"}])), 2)
+
+    def test_unknown_alert_not_translated_or_grouped(self):
+        now, row, detail = self.alert_fixture()
+        alert = parse_detail(row["id"], detail, ["Bayreuth (город)"], "DWD", now)
+        self.assertIsNone(hazard(alert))
+        self.assertEqual(len(group_alerts([alert, alert])), 2)
+        self.assertIn(alert["headline"], render_alert(alert)[0])
+
+    def test_alert_filters(self):
+        now, row, detail = self.alert_fixture()
+        self.assertEqual(dashboard_ids([{**row, "expires": row["sent"]}], now), [])
+        for bad in [{**detail, "status": "Test"}, {**detail, "msgType": "Cancel"},
+                    {**detail, "scope": "Private"}, {**detail, "info": []}]:
+            self.assertIsNone(parse_detail(row["id"], bad, ["Bayreuth"], "DWD", now))
+        info = detail["info"][0]
+        self.assertIsNone(parse_detail(row["id"], {**detail, "info": [{**info, "headline": "Probewarnung"}]},
+                                       ["Bayreuth"], "DWD", now))
+        self.assertIsNone(parse_detail(row["id"], {**detail, "info": [{**info, "expires": row["sent"]}]},
+                                       ["Bayreuth"], "DWD", now))
+
+    def test_alert_partial_failure(self):
+        now, row, detail = self.alert_fixture()
+        def fetch(path):
+            if "094720000000" in path:
+                raise TimeoutError()
+            return [row] if "/dashboard/" in path else detail
+        result, complete = scan_alerts(now, fetch)
+        self.assertFalse(complete)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(len(result[0]["regions"]), 1)
+
+    def test_alert_monitor_respects_history(self):
+        now, row, detail = self.alert_fixture()
+        alert = parse_detail(row["id"], detail, ["Bayreuth"], "DWD", now)
+        alert["expires"] = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1)
+        state = {"alert_seen": {alert["key"]: dt.datetime.now(dt.timezone.utc).isoformat()}}
+        tg = Mock()
+        with patch("bayreuth_alerts.scan_alerts", return_value=([alert], True)):
+            self.assertEqual(check_alerts(tg, state, "admin", True), 0)
+        tg.send.assert_not_called()
+
+    def test_city_priority(self):
+        self.assertLess(priority_rank("Bayreuth"), priority_rank("Bindlach"))
+        self.assertEqual(priority_rank("Laineck"), priority_rank("Bayreuth"))
+        self.assertEqual(priority_rank("Wolfsbach"), priority_rank("Bayreuth"))
+        self.assertLess(priority_rank("Bindlach", "major"), priority_rank("Bayreuth"))
+        self.assertLess(priority_rank("Eckersdorf", "urgent"), priority_rank("Bayreuth", "major"))
+        self.assertLess(priority_rank("Bayreuth", "major"), priority_rank("Bindlach", "major"))
+
+    def test_importance_requires_source_evidence(self):
+        self.assertEqual(confirmed_importance({"importance": "major", "importance_quote": "erfunden"}, ARTICLE), "normal")
+        self.assertEqual(confirmed_importance({"importance": "urgent"}, ARTICLE), "normal")
+        quote = "Die Stadt warnt vor akuter Gefahr und fordert zur sofortigen Evakuierung auf."
+        article = {**ARTICLE, "text": quote}
+        self.assertEqual(confirmed_importance({"importance": "urgent", "importance_quote": quote}, article), "urgent")
+
+    def test_shortlist_priority_order(self):
+        ai = Mock()
+        ai.ask.return_value = {"picks": [
+            {"id": 0, "place": "Bindlach", "importance": "normal"},
+            {"id": 1, "place": "Bayreuth", "importance": "normal"},
+            {"id": 2, "place": "Eckersdorf", "importance": "major"},
+            {"id": 3, "place": "Laineck", "importance": "normal"},
+        ]}
+        with patch("bayreuth_news.history", return_value={}):
+            result = choose(ai, [{"title": str(i)} for i in range(4)], {})
+        self.assertEqual([x["title"] for x in result], ["2", "1", "3", "0"])
+
+    def test_police_rss_local_filter(self):
+        content = b"""<rss version="2.0"><channel><title>Polizei</title>
+        <item><title>Meldung in Bayreuth</title><link>https://www.polizei.bayern.de/aktuelles/pressemitteilungen/12345/index.html</link>
+        <description>Bayreuth.</description><pubDate>Mon, 07 Dec 2026 23:30:00 GMT</pubDate></item>
+        <item><title>Meldung in Muenchen</title><link>https://www.polizei.bayern.de/aktuelles/pressemitteilungen/12346/index.html</link>
+        <description>Muenchen.</description><pubDate>Mon, 07 Dec 2026 23:30:00 GMT</pubDate></item>
+        <item><title>Alte Meldung Bayreuth</title><link>https://www.polizei.bayern.de/aktuelles/pressemitteilungen/12347/index.html</link>
+        <pubDate>Mon, 30 Nov 2026 10:00:00 GMT</pubDate></item>
+        <item><title>Fremde Meldung Bayreuth</title><link>https://example.org/aktuelles/pressemitteilungen/12348/index.html</link></item>
+        </channel></rss>"""
+        feed_url = "https://www.polizei.bayern.de/rss_aktuelle_mitteilungen.xml"
+        today = dt.date(2026, 12, 8)
+        rows = police_feed_rows(content, "Polizei", feed_url, today, set())
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["date"], "2026-12-08")
+        self.assertEqual(rows[0]["kind"], "police")
+        self.assertEqual(police_feed_rows(content, "Polizei", feed_url, today, {rows[0]["url"]}), [])
+
+    def test_additional_municipal_paths(self):
+        for kind, url in [
+            ("creussen", "https://www.stadt-creussen.de/nachrichten/artikel/vollsperrung-der-gv-strasse-kleinweiglareuth-grossweiglareuth-bei-creussen"),
+            ("badberneck", "https://www.badberneck.de/nachrichten/artikel/eichenprozessionsspinner"),
+            ("goldkronach", "https://www.goldkronach.de/news/13/1313811/aktuelles/kirchgasse-vollsperrung.html"),
+        ]:
+            self.assertTrue(article_path(kind, url))
+            self.assertFalse(article_path(kind, url.replace(url.split("/")[2], "example.org")))
+
+    def test_expanded_source_paths(self):
+        for kind, url in [
+            ("road_authority", "https://www.stbabt.bayern.de/service/medien/pressemitteilungen/2026/70/index.html"),
+            ("fire_district", "https://www.kfv-bayreuth.de/2026/09/folgenschwerer-unfall-mit-einem-lkw-auf-der-st-2184/"),
+            ("hospital", "https://klinikum-bayreuth.de/aktuell/news/artikel/daisy-award-fuer-anja-oezdemir"),
+            ("bindlach", "https://www.bindlacher-nachrichten.de/dg/de/aktuelles_a/vollsperrung-griesbrueckenweg-2118/"),
+            ("eckersdorf", "https://www.eckersdorf.de/news/1/1320004/nachrichten/digitales-rathaus-eckersdorf.html"),
+            ("heinersreuth", "https://www.heinersreuth.de/news/1/1268687/nachrichten/abfallwirtschaft-viele-services-bequem-online-erledigen.html"),
+            ("mistelgau", "https://www.mistelgau.de/nachrichten/artikel/22-regionaler-kuenstlermarkt-in-mistelgau"),
+            ("weidenberg", "https://weidenberg.de/strassensperrung-obere-marktstrasse-neue-strasse"),
+        ]:
+            with self.subTest(kind=kind):
+                self.assertTrue(article_path(kind, url))
+                self.assertFalse(article_path(kind, url.replace(url.split("/")[2], "example.org")))
+        self.assertFalse(article_path("weidenberg", "https://www.weidenberg.de/impressum"))
+
+    def test_german_dates(self):
+        for value in ("4 Dezember, 2026", "04. Dezember 2026", "04 Dez 2026", "04.\u200b12.\u200b2026"):
+            self.assertEqual(parse_date(value), dt.date(2026, 12, 4))
+        self.assertIsNone(parse_date("31. Februar 2026"))
+
+    def test_county_service_links(self):
+        title = "Müllabfuhrkalender 2027"
+        body = "Der Abfuhrkalender ist online. Die kostenlose Abfall-App steht bereit."
+        rows = collect_services(BeautifulSoup("", "html.parser"),
+                                "https://www.landkreis-bayreuth.de/news/test",
+                                title, body, "district")
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(rows[0]["url"].endswith("/abfuhrkalender"))
+        self.assertTrue(rows[1]["url"].endswith("/abfall-app"))
+        post = {"service_ids": [{"id": 0, "label": "Календарь"}, {"id": 99, "label": "Ложная ссылка"}]}
+        self.assertEqual(len(selected_services(post, {"services": rows})), 1)
+        self.assertIn("Календарь вывоза отходов", render_services(post, {"services": rows}))
+
+    def test_article_links_not_navigation_or_unknown_domains(self):
+        soup = BeautifulSoup('<nav><p>Navigation <a href="/menu">Menu</a></p></nav>'
+                             '<p>Anmeldung zum Kurs <a href="/kurs">hier buchen</a>.</p>'
+                             '<p>Andere <a href="https://example.org">Website</a>.</p>', "html.parser")
+        text = soup.get_text(" ", strip=True)
+        rows = collect_services(soup, "https://www.bayreuth.de/test", "Kurs", text, "city")
+        self.assertEqual([x["url"] for x in rows], ["https://www.bayreuth.de/kurs"])
+
+    def test_public_phone_evidence(self):
+        quote = "Das Amt erreichen Sie unter Telefon 0921 123456."
+        article = {**ARTICLE, "text": quote}
+        post = {**POST, "public_phone": {"number": "0921 123456", "quote": quote}}
+        self.assertEqual(public_phone(post, article), "+49 921123456")
+        self.assertEqual(public_phone({**post, "topic": "police"}, article), "")
+        self.assertEqual(public_phone(post, ARTICLE), "")
+
+    def test_date(self):
+        self.assertEqual(parse_date("Vom 07.12.2026"), dt.date(2026, 12, 7))
+        self.assertIsNone(parse_date("31.02.2026"))
+
+    def test_freshness(self):
+        today = dt.date(2026, 12, 7)
+        self.assertTrue(fresh(dt.date(2026, 12, 4), today))
+        self.assertFalse(fresh(dt.date(2026, 11, 20), today))
+        self.assertFalse(fresh(dt.date(2026, 12, 8), today))
+
+    def test_domain_and_article_path(self):
+        self.assertTrue(article_path("district", "https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/test"))
+        self.assertTrue(article_path("police", "https://www.polizei.bayern.de/aktuelles/pressemitteilungen/112588/index.html"))
+        self.assertFalse(article_path("police", "https://example.org/aktuelles/pressemitteilungen/112588/index.html"))
+
+    def test_valid_local_post(self):
+        self.assertEqual(local_issues(POST, ARTICLE), [])
+
+    def test_outside_region(self):
+        self.assertIn("Вне территории", local_issues({**POST, "place": "München"}, ARTICLE))
+
+    def test_no_location_evidence(self):
+        self.assertIn("Нет доказательства места", local_issues({**POST, "place_quote": "Erfunden"}, ARTICLE))
+
+    def test_invented_numbers(self):
+        post = {**POST, "paragraphs": [POST["paragraphs"][0] + " Работы продлятся 99 дней."]}
+        self.assertIn("Числа требуют проверки", local_issues(post, ARTICLE))
+
+    def test_old_approvals_archived(self):
+        s = {"pending": {"old": {"title": "Science"}, "new": {"edition": "bayreuth24"}}}
+        migrate_pending(s)
+        self.assertEqual(list(s["pending"]), ["new"])
+        self.assertIn("old", s["legacy_science_pending"])
+
+    def test_render(self):
+        result = render_local(POST, ARTICLE)
+        self.assertTrue(result.startswith("🚧 <b>"))
+        self.assertIn("07.12.2026", result)
+        self.assertIn("#Байройт24", result)
+
+    def test_road_paragraph_format(self):
+        result = render_paragraph("Grünewaldstraße: с 8 декабря по 18 декабря <ремонт>.", "roads")
+        self.assertIn("<b>Grünewaldstraße:</b>", result)
+        self.assertIn("<b>с 8 декабря по 18 декабря</b>", result)
+        self.assertIn("&lt;ремонт&gt;", result)
+
+    def test_street_map_link(self):
+        post = {**POST, "streets": [{"name": "Teststraße", "place": "Bayreuth",
+                                     "quote": "In Bayreuth wird die Teststraße"}]}
+        links = street_links(post, ARTICLE)
+        self.assertIn("api=1&query=Teststra%C3%9Fe%2C+Bayreuth%2C+Bayern%2C+Deutschland", links["Teststraße"])
+        result = render_local(post, ARTICLE)
+        self.assertIn('href="https://www.google.com/maps/search/?api=1&amp;query=', result)
+        self.assertIn(">Teststraße</a>", result)
+
+    def test_unverified_street_and_wrong_town_are_not_linked(self):
+        for entry in [
+            {"name": "Teststraße", "place": "Bindlach", "quote": "In Bayreuth wird die Teststraße"},
+            {"name": "Teststraße", "place": "Bayreuth", "quote": "invented quote"},
+            {"name": "Teststraße 21", "place": "Bayreuth", "quote": "In Bayreuth wird die Teststraße"},
+        ]:
+            self.assertEqual(street_links({**POST, "streets": [entry]}, ARTICLE), {})
+
+    def test_title_repetition(self):
+        post = {**POST, "paragraphs": [POST["title"], POST["paragraphs"][0]]}
+        self.assertIn("Первый абзац повторяет заголовок", local_issues(post, ARTICLE))
+
+    def test_cover_files_and_topics(self):
+        for category in COVERS:
+            path = cover_path("cover:" + category)
+            self.assertTrue(path.is_file(), category)
+            with path.open("rb") as stream:
+                self.assertEqual(stream.read(8), b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(cover_for(POST), "cover:roads")
+        self.assertEqual(cover_for({**POST, "importance": "urgent"}), "cover:urgent")
+        self.assertEqual(cover_for({**POST, "importance": "major"}), "cover:roads")
+        self.assertEqual(cover_for({"topic": "city", "place": "Bindlach"}), "cover:district")
+        self.assertEqual(cover_for({"topic": "health", "place": "Bayreuth"}), "cover:important")
+        self.assertIsNone(cover_path("cover:../../secret"))
+
+    def test_short_post_with_cover(self):
+        tg = Telegram()
+        with patch.object(tg, "photo") as photo, patch.object(tg, "call") as call:
+            tg.send("admin", "Текст", image="cover:roads")
+        photo.assert_called_once_with("admin", "Текст", "cover:roads", None)
+        call.assert_not_called()
+
+    def test_long_post_keeps_full_text(self):
+        tg = Telegram()
+        text = "Новость " * 180
+        buttons = [[{"text": "OK", "callback_data": "ok"}]]
+        with patch.object(tg, "photo") as photo, patch.object(tg, "call") as call:
+            tg.send("admin", text, image="cover:roads", buttons=buttons)
+        photo.assert_called_once_with("admin", "", "cover:roads")
+        self.assertEqual(call.call_args.kwargs["text"], text)
+        self.assertEqual(call.call_args.kwargs["reply_markup"], {"inline_keyboard": buttons})
+
+    def test_cover_failure_preserves_news(self):
+        tg = Telegram()
+        with patch.object(tg, "photo", side_effect=MediaUnavailable()), patch.object(tg, "call") as call:
+            tg.send("admin", "Текст", image="cover:roads")
+        self.assertEqual(call.call_args.kwargs["text"], "Текст")
+
+    def test_local_photo_upload(self):
+        tg = Telegram()
+        with patch("science_telegram.requests.post") as request:
+            request.return_value.json.return_value = {"ok": True, "result": {"message_id": 1}}
+            tg.photo("admin", "Текст", "cover:roads")
+        self.assertEqual(request.call_args.kwargs["files"]["photo"][2], "image/png")
+        self.assertTrue(request.call_args.kwargs["files"]["photo"][1].startswith(b"\x89PNG\r\n\x1a\n"))
+
+    def test_link_preview_disabled(self):
+        with patch.object(Telegram, "call") as call:
+            Telegram().send("admin", "Текст")
+        self.assertEqual(call.call_args.kwargs["link_preview_options"], {"is_disabled": True})
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,172 @@
+"""Science Channel 2.0: Telegram presentation and existing approval protocol."""
+import html
+import json
+import re
+import time
+
+import requests
+from bs4 import BeautifulSoup
+
+from bayreuth_covers import cover_path
+from science_editor import topic_style
+from science_sources import UA, env, log, public_url, remember, save_state
+
+
+class TelegramRejected(RuntimeError):
+    """Telegram explicitly rejected a request."""
+
+
+class MediaUnavailable(RuntimeError):
+    """Photo could not be obtained before attempting to send it."""
+
+
+def render(post, article):
+    emoji, hashtag = topic_style(post["topic"], post["title"])
+    esc = html.escape
+    parts = [f"{emoji} <b>{esc(post['title'].strip())}</b>"]
+    parts += [esc(p.strip()) for p in post["paragraphs"] if p.strip()]
+    if post.get("ending", "").strip():
+        parts.append(esc(post["ending"].strip()))
+    parts.append(f'Источник: <a href="{esc(article.url, quote=True)}">{esc(article.candidate.source)}</a>')
+    parts.append(hashtag)
+    signature = env("SIGNATURE")
+    if signature:
+        parts.append(esc(signature))
+    return "\n\n".join(parts)
+
+
+def visible_length(text):
+    return len(BeautifulSoup(text, "html.parser").get_text().encode("utf-16-le")) // 2
+
+
+class Telegram:
+    def __init__(self):
+        self.token = env("TELEGRAM_BOT_TOKEN")
+
+    def call(self, method, **payload):
+        response = requests.post(
+            f"https://api.telegram.org/bot{self.token}/{method}", json=payload, timeout=(6, 25))
+        result = response.json()
+        if result.get("ok") is not True:
+            # Do not log request URLs: they contain the bot token.
+            raise TelegramRejected(method + ": " + str(result.get("description", "rejected"))[:150])
+        return result["result"]
+
+    def photo(self, chat, text, image, buttons=None):
+        path = cover_path(image)
+        if path is not None:
+            try:
+                if not 3000 <= path.stat().st_size <= 9_000_000:
+                    raise MediaUnavailable("Некорректный размер обложки")
+                payload = path.read_bytes()
+                if not payload.startswith(b"\x89PNG\r\n\x1a\n"):
+                    raise MediaUnavailable("Обложка не PNG")
+            except OSError:
+                raise MediaUnavailable("Файл обложки недоступен") from None
+            chunks, content_type = [payload], "image/png"
+        else:
+            try:
+                response = requests.get(image, headers={"User-Agent": UA}, timeout=(5, 15), stream=True)
+                with response:
+                    response.raise_for_status()
+                    content_type = response.headers.get("Content-Type", "").split(";")[0].lower()
+                    if content_type not in ("image/jpeg", "image/png", "image/webp"):
+                        raise MediaUnavailable("Неподдерживаемый тип изображения")
+                    chunks, size = [], 0
+                    for chunk in response.iter_content(65536):
+                        size += len(chunk)
+                        if size > 9_000_000:
+                            raise MediaUnavailable("Изображение слишком большое")
+                        chunks.append(chunk)
+                    if size < 3000:
+                        raise MediaUnavailable("Изображение слишком маленькое")
+            except requests.RequestException:
+                raise MediaUnavailable("Не удалось загрузить изображение") from None
+        data = {"chat_id": chat, "caption": text, "parse_mode": "HTML"}
+        if buttons:
+            data["reply_markup"] = json.dumps({"inline_keyboard": buttons})
+        ext = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}[content_type]
+        response = requests.post(f"https://api.telegram.org/bot{self.token}/sendPhoto",
+                                 data=data, files={"photo": ("image." + ext, b"".join(chunks), content_type)},
+                                 timeout=(7, 45))
+        result = response.json()
+        if result.get("ok") is not True:
+            raise TelegramRejected("sendPhoto rejected")
+        return result["result"]
+
+    def send(self, chat, text, image="", buttons=None):
+        length = visible_length(text)
+        if length > 4096:
+            raise ValueError("Пост превышает допустимую длину")
+        branded = cover_path(image) is not None
+        if branded or public_url(image):
+            try:
+                if length <= 1024:
+                    return self.photo(chat, text, image, buttons)
+                if branded:
+                    # Preserve the full audited text and map links below the cover.
+                    self.photo(chat, "", image)
+            except (MediaUnavailable, TelegramRejected):
+                log("Иллюстрация недоступна — отправляю чистый текст")
+        extra = {"reply_markup": {"inline_keyboard": buttons}} if buttons else {}
+        return self.call("sendMessage", chat_id=chat, text=text, parse_mode="HTML",
+                         link_preview_options={"is_disabled": True}, **extra)
+
+    def notify(self, message):
+        admin = env("ADMIN_CHAT_ID")
+        if admin:
+            try:
+                self.call("sendMessage", chat_id=admin, text=str(message)[:3500],
+                          link_preview_options={"is_disabled": True})
+            except Exception:
+                log("Не удалось отправить служебное сообщение")
+
+
+def approval_buttons(pid):
+    return [[{"text": "✅ В канал", "callback_data": "pub:" + pid},
+             {"text": "❌ Отклонить", "callback_data": "rej:" + pid}]]
+
+
+def process_approvals(tg, state, admin, channel):
+    if not admin:
+        return
+    updates = tg.call("getUpdates", offset=state["tg_offset"], timeout=0,
+                      allowed_updates=["callback_query"])
+    for update in updates:
+        state["tg_offset"] = update["update_id"] + 1
+        q = update.get("callback_query", {})
+        if str(q.get("from", {}).get("id")) != str(admin):
+            continue
+        action, _, pid = str(q.get("data", "")).partition(":")
+        draft = state["pending"].get(pid)
+        label, note = "", "Этот черновик уже обработан"
+        if draft and action == "pub":
+            try:
+                tg.send(channel, draft["text"], image=draft.get("image", ""))
+                state["pending"].pop(pid, None)
+                remember(state, draft, published=True)
+                save_state(state)
+                label, note = "✅ Опубликовано", "Опубликовано"
+            except Exception as exc:
+                log("Ошибка одобрения: " + type(exc).__name__)
+                note = "Публикация не подтверждена; проверьте канал перед повтором"
+        elif draft and action == "rej":
+            state["pending"].pop(pid, None)
+            remember(state, draft)
+            save_state(state)
+            label, note = "❌ Отклонено", "Отклонено"
+        try:
+            tg.call("answerCallbackQuery", callback_query_id=q["id"], text=note)
+            msg = q.get("message", {})
+            if label and msg:
+                tg.call("editMessageReplyMarkup", chat_id=msg["chat"]["id"],
+                        message_id=msg["message_id"],
+                        reply_markup={"inline_keyboard": [[{"text": label, "callback_data": "done"}]]})
+        except Exception:
+            pass
+    cutoff = time.time() - 7 * 86400
+    for pid, draft in list(state["pending"].items()):
+        if draft.get("created", 0) < cutoff:
+            state["pending"].pop(pid, None)
+            remember(state, draft)
+    save_state(state)

@@ -1,18 +1,18 @@
 name: Post
 
 on:
-  schedule:
-    # Время в UTC. 07:17 и 17:17 UTC = 08:17 и 18:17 по Берлину зимой (летом на час позже).
-    # Минуты не ровные специально: в :00 у GitHub очередь и задержки.
-    - cron: "17 7 * * *"
-    - cron: "17 17 * * *"
   workflow_dispatch:
     inputs:
       target:
-        description: "review = в личку с кнопками, channel = сразу в канал, admin = тест без кнопок"
+        description: "review = в личку с кнопками, admin = тест без кнопок"
         type: choice
-        options: [review, channel, admin]
-        default: review
+        options: [review, admin]
+        default: admin
+      mode:
+        description: "news = новости, alerts = предупреждения, weather = прогноз, all = новости и предупреждения"
+        type: choice
+        options: [news, alerts, weather, all]
+        default: news
 
 permissions:
   contents: write
@@ -27,6 +27,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v5
         with:
@@ -34,6 +36,7 @@ jobs:
           cache: pip
 
       - run: pip install -r requirements.txt
+      - run: python -m unittest -q test_bayreuth_news
 
       - name: Найти, проверить и опубликовать
         env:
@@ -43,11 +46,13 @@ jobs:
           ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           SIGNATURE: ${{ vars.SIGNATURE }}
-          TARGET: ${{ github.event.inputs.target || 'review' }}
+          TARGET: ${{ github.event.inputs.target || 'admin' }}
+          RUN_MODE: ${{ github.event.inputs.mode || 'news' }}
+          WEATHER_NONCOMMERCIAL: ${{ vars.WEATHER_NONCOMMERCIAL }}
         run: python main.py
 
       - name: Сохранить историю публикаций
-        if: always()
+        if: always() && github.ref_name == 'main' && inputs.target == 'review'
         run: |
           git config user.name "channel-bot"
           git config user.email "channel-bot@users.noreply.github.com"
