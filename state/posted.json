@@ -1,9 +1,11 @@
 {
  "urls": [
-  "https://www.bayreuth.de/sperrungen-und-umleitungen-im-stadtgebiet-4"
+  "https://www.bayreuth.de/sperrungen-und-umleitungen-im-stadtgebiet-4",
+  "https://www.bayreuth.de/dienststellen-nur-eingeschraenkt-erreichbar"
  ],
  "titles": [
-  "Sperrungen und Umleitungen im Stadtgebiet"
+  "Sperrungen und Umleitungen im Stadtgebiet",
+  "Dienststellen nur eingeschränkt erreichbar"
  ],
  "topics": [],
  "sources": [],
@@ -20,14 +22,37 @@
    "importance": "normal",
    "created": 1796711776.9455786,
    "article_fingerprint": "d09e4558d48880ee37ed63f25e42334b6e8ac667e4d6df1f1d9cb1d2240d2187"
+  },
+  "03155f12b9e5a19da377": {
+   "edition": "bayreuth24",
+   "text": "🏙 <b>Ограничения связи в ведомствах на <a href=\"https://www.google.com/maps/search/?api=1&amp;query=Wilhelm-Pitz-Stra%C3%9Fe%2C+Bayreuth%2C+Bayern%2C+Deutschland\">Wilhelm-Pitz-Straße</a></b>\n\n📍 Bayreuth\n\nВ пятницу, <b>11 декабря 2026 года</b>, в административном здании на <a href=\"https://www.google.com/maps/search/?api=1&amp;query=Wilhelm-Pitz-Stra%C3%9Fe%2C+Bayreuth%2C+Bayern%2C+Deutschland\">Wilhelm-Pitz-Straße</a> 1 пройдут технические работы на трансформаторной установке. В связи с этим в период с 13 до 18 часов возникнут сильные ограничения при телефонной связи с находящимися там ведомствами.\n\nИсточник (07.12.2026): <a href=\"https://www.bayreuth.de/dienststellen-nur-eingeschraenkt-erreichbar\">Stadt Bayreuth</a>\n\n#Байройт24 #Город",
+   "link": "https://www.bayreuth.de/dienststellen-nur-eingeschraenkt-erreichbar",
+   "title": "Dienststellen nur eingeschränkt erreichbar",
+   "event": "Ограничения телефонной связи в ведомствах на Wilhelm-Pitz-Straße в Байройте 11 декабря 2026 года из-за работ на трансформаторе",
+   "image": {
+    "card": 1,
+    "topic": "city",
+    "importance": "normal",
+    "title": "Ограничения связи в ведомствах на Wilhelm-Pitz-Straße",
+    "place": "Bayreuth",
+    "fallback": "cover:city",
+    "detail": ""
+   },
+   "source": "Stadt Bayreuth",
+   "topic": "city",
+   "importance": "normal",
+   "created": 1796732421.690226,
+   "article_fingerprint": "43120f21a2182cd2e0b2c5afd82aa4ce1189cbb7eafc580432f70393f0b2f3bd"
   }
  },
  "tg_offset": 462189226,
  "events": [
-  "Straßensperrungen und Umleitungen auf der Grünewaldstraße und in St. Georgen in Bayreuth im Dezember 2026"
+  "Straßensperrungen und Umleitungen auf der Grünewaldstraße und in St. Georgen in Bayreuth im Dezember 2026",
+  "Ограничения телефонной связи в ведомствах на Wilhelm-Pitz-Straße в Байройте 11 декабря 2026 года из-за работ на трансформаторе"
  ],
  "article_fingerprints": [
-  "d09e4558d48880ee37ed63f25e42334b6e8ac667e4d6df1f1d9cb1d2240d2187"
+  "d09e4558d48880ee37ed63f25e42334b6e8ac667e4d6df1f1d9cb1d2240d2187",
+  "43120f21a2182cd2e0b2c5afd82aa4ce1189cbb7eafc580432f70393f0b2f3bd"
  ],
  "legacy_science_pending": {}
 }
