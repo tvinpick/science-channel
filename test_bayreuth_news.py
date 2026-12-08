@@ -51,14 +51,16 @@ class LocalTests(unittest.TestCase):
         now, data = self.weather_fixture()
         text = render_forecast(data, now, ([], False))
         self.assertIn("08.12.2026", text)
-        self.assertIn("Утро, 08:00", text)
-        self.assertIn("-5°C", text)
+        self.assertIn("Утро:</b> -2°C", text)
+        self.assertIn("30% осадки", text)
         self.assertIn("11.12", text)
-        self.assertIn("07:56", text)
+        self.assertNotIn("Восход", text)
+        self.assertNotIn("Порывы ветра", text)
+        self.assertLess(len(BeautifulSoup(text, "html.parser").get_text()), 700)
         self.assertIn("Проверка предупреждений неполная", text)
         self.assertIn("Open-Meteo.com", text)
         data["hourly"]["apparent_temperature"][0] = None
-        self.assertIn("ощущается н/д", render_forecast(data, now))
+        self.assertNotIn("н/д", render_forecast(data, now))
         data["latitude"] = 0
         with self.assertRaises(ValueError):
             render_forecast(data, now)

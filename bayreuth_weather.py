@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 import requests
-from bayreuth_alerts import scan_alerts, is_dwd
+from bayreuth_alerts import scan_alerts, is_dwd, hazard
 from science_sources import draft_id, env, log, save_state
 from science_telegram import approval_buttons
 
@@ -27,8 +27,8 @@ CODES = {0:"Ясно", 1:"Преимущественно ясно", 2:"Пере�
          61:"Слабый дождь", 63:"Дождь", 65:"Сильный дождь",
          66:"Слабый ледяной дождь", 67:"Сильный ледяной дождь",
          71:"Слабый снег", 73:"Снег", 75:"Сильный снег", 77:"Снежные зёрна",
-         80:"Слабые ливни", 81:"Ливни", 82:"Сильные ливни", 85:"Снежные заряды",
-         86:"Сильные снежные заряды", 95:"Гроза", 96:"Гроза с градом", 99:"Гроза с сильным градом"}
+         80:"Слабые ливни", 81:"Ливни", 82:"Сильные ливни", 85:"Кратковременный снег",
+         86:"Сильный кратковременный снег", 95:"Гроза", 96:"Гроза с градом", 99:"Гроза с сильным градом"}
 WEEKDAYS = ("пн", "вт", "ср", "чт", "пт", "сб", "вс")
 
 
@@ -109,9 +109,9 @@ def render_forecast(data, now, warnings=None):
         raise ValueError("Invalid daily temperature")
     code = series_value(daily, "weather_code", i, 0, 99)
     rows = [f"🌦 <b>Погода в Байройте — {day:%d.%m.%Y}</b>",
-            f"{CODES.get(code, 'Погодные условия не уточнены')}. От {fmt(low, '°C', True)} до {fmt(high, '°C', True)}.",
-            "<b>Сегодня по часам</b>"]
-    available = 0
+            f"{CODES.get(code, 'Погодные условия не уточнены')}. <b>{fmt(low, '°', True)}…{fmt(high, '°C', True)}</b>"]
+    periods = []
+    gusts = []
     for label, hour in (("Утро", 8), ("День", 14), ("Вечер", 20)):
         key = f"{day.isoformat()}T{hour:02d}:00"
         if key not in htimes:
@@ -120,17 +120,25 @@ def render_forecast(data, now, warnings=None):
         temp = series_value(hourly, "temperature_2m", j, -80, 65)
         if temp is None:
             continue
-        available += 1
-        feels = series_value(hourly, "apparent_temperature", j, -100, 80)
         rain = series_value(hourly, "precipitation_probability", j, 0, 100)
-        wind = series_value(hourly, "wind_speed_10m", j, 0, 300)
-        gust = series_value(hourly, "wind_gusts_10m", j, 0, 400)
-        rows.append(f"<b>{label}, {hour:02d}:00:</b> {fmt(temp, '°C', True)} (ощущается {fmt(feels, '°C', True)})\n"
-                    f"Осадки {fmt(rain, '%')}; ветер {fmt(wind, ' км/ч')}, порывы до {fmt(gust, ' км/ч')}")
-    if not available:
+        feels = series_value(hourly, "apparent_temperature", j, -100, 80)
+        line = f"<b>{label}:</b> {fmt(temp, '°C', True)}"
+        if feels is not None and abs(temp-feels) >= 4:
+            line += f" (ощущается {fmt(feels, '°', True)})"
+        if rain is not None:
+            line += f" · {fmt(rain, '%')} осадки"
+        periods.append(line)
+    if not periods:
         raise ValueError("No valid hourly temperatures")
-    rows.append("☀️ Восход: " + sun_time(daily, "sunrise", i, day) +
-                " · Закат: " + sun_time(daily, "sunset", i, day))
+    rows.append("\n".join(periods))
+    # Only highlight unusually strong forecast gusts, not routine wind.
+    for j, stamp in enumerate(htimes):
+        if isinstance(stamp, str) and stamp.startswith(day.isoformat() + "T"):
+            gust = series_value(hourly, "wind_gusts_10m", j, 0, 400)
+            if gust is not None:
+                gusts.append(gust)
+    if gusts and max(gusts) >= 50:
+        rows.append("Порывы ветра до " + fmt(max(gusts), " км/ч"))
     future = []
     for offset in range(1, 4):
         date = day + dt.timedelta(days=offset)
@@ -142,26 +150,29 @@ def render_forecast(data, now, warnings=None):
         if mn is None or mx is None or mn > mx:
             continue
         wc = series_value(daily, "weather_code", k, 0, 99)
-        pp = series_value(daily, "precipitation_probability_max", k, 0, 100)
         future.append(f"{date:%d.%m} ({WEEKDAYS[date.weekday()]}): {fmt(mn, '°', True)}…{fmt(mx, '°', True)}, "
-                      f"{CODES.get(wc, 'условия не уточнены').lower()}, осадки до {fmt(pp, '%')}")
+                      f"{CODES.get(wc, 'условия не уточнены').lower()}")
     if future:
         rows.append("<b>Следующие 3 дня</b>\n" + "\n".join(future))
+    nina = '<a href="https://warnung.bund.de/">NINA — зоны и сроки</a>'
     if warnings is not None:
         alerts, complete = warnings
-        count = sum(1 for a in alerts if is_dwd(a) and a["expires"] > now)
-        if count:
-            rows.append(f"⚠️ В региональном списке NINA: {count} метеопредупреждений DWD. "
-                        '<a href="https://warnung.bund.de/">Точные зоны и сроки</a>.')
-        elif complete:
-            rows.append('По проверенным данным NINA активные метеопредупреждения не обнаружены. '
-                        '<a href="https://warnung.bund.de/">Проверить актуальный статус</a>.')
+        active = [a for a in alerts if is_dwd(a) and a["expires"] > now]
+        if active:
+            names = []
+            for alert in active:
+                known = hazard(alert)
+                label = known[0].lower() if known else "другие погодные опасности"
+                if known and known[1] == "ice":
+                    label = "гололёд / скользкие дороги"
+                if label not in names:
+                    names.append(label)
+            rows.append("⚠️ <b>DWD:</b> " + "; ".join(names) + ". " + nina + ".")
         if not complete:
-            rows.append('⚠️ Проверка предупреждений неполная. <a href="https://warnung.bund.de/">NINA</a>.')
+            rows.append("⚠️ Проверка предупреждений неполная. " + nina + ".")
     else:
-        rows.append('⚠️ Статус предупреждений не проверен. <a href="https://warnung.bund.de/">NINA</a>.')
-    rows.append(f'Прогноз, не наблюдение. Получен в {local:%H:%M} (местное время).\n'
-                'Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>.\n#Байройт24 #Погода')
+        rows.append("⚠️ Статус предупреждений не проверен. " + nina + ".")
+    rows.append(f'Источник прогноза: <a href="https://open-meteo.com/">Open-Meteo.com</a> · {local:%H:%M}\n#Байройт24 #Погода')
     return "\n\n".join(rows)
 
 
