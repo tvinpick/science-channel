@@ -51,6 +51,7 @@ jobs:
       - name: Найти, проверить и опубликовать
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
@@ -62,9 +63,13 @@ jobs:
         run: python main.py
 
       - name: Сохранить историю публикаций
-        if: always() && github.ref_name == 'main' && (github.event_name == 'schedule' || github.event_name == 'push' || inputs.target == 'review')
+        if: always() && github.ref_name == 'main'
         run: |
           git config user.name "channel-bot"
           git config user.email "channel-bot@users.noreply.github.com"
-          git add state/
+          if [ "${{ github.event_name == 'schedule' || github.event_name == 'push' || inputs.target == 'review' }}" = "true" ]; then
+            git add state/
+          elif [ -f state/openrouter_usage.json ]; then
+            git add state/openrouter_usage.json
+          fi
           git diff --cached --quiet || (git commit -m "state: $(date -u +%F_%H%M)" && git push)

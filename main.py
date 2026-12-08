@@ -49,6 +49,9 @@ def design_preview():
 def main():
     if env("GITHUB_EVENT_NAME") == "push":
         marker = (ROOT / "requests" / "preview.txt").read_text(encoding="utf-8").strip()
+        if marker == "openrouter-check:2026-12-08":
+            from bayreuth_reserve import check_reserve
+            return check_reserve()
         if marker == "audit-only":
             log("Audit only: no Telegram or Gemini calls")
             return 0
@@ -103,7 +106,7 @@ def main():
             return 0
         # A warning is sent separately to the editor. It must not block
         # the ordinary news search or starve a manual news-only test.
-    if not env("GEMINI_API_KEY"):
+    if not env("GEMINI_API_KEY") and not env("OPENROUTER_API_KEY"):
         raise ValueError("Missing Gemini key")
     candidates = list_candidates(state)
     log(f"Байройт 24: {len(candidates)} кандидатов, режим {target}")
@@ -111,13 +114,13 @@ def main():
         if preview:
             tg.notify("Байройт 24: новых местных материалов нет.")
         return 0
-    ai = Gemini()
+    ai = Gemini(allow_reserve=env("GITHUB_REF_NAME") == "main")
     try:
         choices = choose(ai, candidates, state)
     except GeminiUnavailable as exc:
         log("Поиск отложен: " + str(exc))
         if preview or env("GITHUB_EVENT_NAME") == "push":
-            tg.notify("Байройт 24: Gemini временно недоступен или достигнут лимит. Новости не отправлены; следующая проверка по расписанию.")
+            tg.notify("Байройт 24: Основная и резервная нейросети недоступны или достигнут лимит. Новости не отправлены; следующая проверка по расписанию.")
         return 0
     best = None
     for candidate in choices:
@@ -141,7 +144,7 @@ def main():
         except GeminiUnavailable as exc:
             log("Проверка материалов отложена: " + str(exc))
             if best is None and (preview or env("GITHUB_EVENT_NAME") == "push"):
-                tg.notify("Байройт 24: проверка новости прервана Gemini. Непроверенные материалы не отправлены.")
+                tg.notify("Байройт 24: проверка новости прервана из-за недоступности нейросетей. Непроверенные материалы не отправлены.")
             break
         except Exception as exc:
             log("Материал пропущен: " + type(exc).__name__)

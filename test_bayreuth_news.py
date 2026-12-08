@@ -623,5 +623,52 @@ class PictogramTests(unittest.TestCase):
             self.assertEqual(req.call_count, 2)
 
 
+    def test_free_reserve_switch_and_price_ceiling(self):
+        from science_editor import Gemini
+        from bayreuth_reserve import FreeRouter
+        ai = Gemini()
+        ai.models = ["test-model"]
+        ai.reserve = FreeRouter()
+        ai.reserve.key = "fake-test-key"
+        ai.key = "fake-gemini-key"
+        with patch("science_editor.requests.post") as req, patch("science_editor.time.sleep"), patch("bayreuth_reserve.reserve_attempt") as count:
+            google = Mock(status_code=503)
+            free = Mock(status_code=200)
+            free.json.return_value = {"choices": [{"finish_reason": "stop", "message": {"content": '{"ok":true}'}}]}
+            req.side_effect = [google, google, free, free]
+            self.assertEqual(ai.ask("test", {}), {"ok": True})
+            self.assertEqual(ai.ask("test", {}), {"ok": True})
+            self.assertEqual(req.call_count, 4)
+            self.assertEqual(count.call_count, 2)
+            payload = req.call_args.kwargs["json"]
+            self.assertEqual(payload["model"], "openrouter/free")
+            self.assertEqual(payload["provider"]["max_price"], {"prompt": 0, "completion": 0})
+            self.assertEqual(payload["response_format"]["type"], "json_object")
+
+    def test_reserve_rolling_quota_counts_failed_attempts(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from bayreuth_reserve import reserve_attempt, DAILY_LIMIT, ReserveUnavailable
+        with TemporaryDirectory() as folder:
+            p = Path(folder) / "quota.json"
+            for _ in range(DAILY_LIMIT):
+                reserve_attempt(p, now=100000)
+            with self.assertRaises(ReserveUnavailable):
+                reserve_attempt(p, now=100001)
+            reserve_attempt(p, now=186401)
+
+    def test_reserve_refuses_non_json_or_rate_limit(self):
+        from bayreuth_reserve import FreeRouter, ReserveUnavailable
+        ai = FreeRouter()
+        ai.key = "fake-key"
+        with patch("bayreuth_reserve.requests.post") as req, patch("bayreuth_reserve.reserve_attempt") as count:
+            req.return_value.status_code = 429
+            with self.assertRaisesRegex(ReserveUnavailable, "429"):
+                ai.ask("test", {})
+            with self.assertRaises(ReserveUnavailable):
+                ai.ask("test", {})
+            self.assertEqual(count.call_count, 1)
+            self.assertEqual(req.call_count, 1)
+
 if __name__ == "__main__":
     unittest.main()
