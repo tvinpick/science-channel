@@ -208,8 +208,6 @@ def decorate_update(text, post):
     return '<b>🔄 ОБНОВЛЕНИЕ</b>\n\n' + text + '\n\n<a href="' + html.escape(link, quote=True) + '">Предыдущая новость</a>\n#Обновление'
 
 def previous_buttons(buttons, text):
-    soup = BeautifulSoup(text, "html.parser")
-    links = [a["href"] for a in soup.select("a[href]") if a.get_text(strip=True) == "Предыдущая новость" and valid_link(a["href"])]
-    if len(set(links)) == 1:
-        return buttons + [[{"text": "Предыдущий пост", "url": links[0]}]]
+    # Keep the single clickable previous-news link in the message body.
+    # Preserve source, map and editorial approval buttons.
     return buttons

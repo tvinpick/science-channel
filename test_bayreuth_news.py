@@ -702,7 +702,10 @@ class PictogramTests(unittest.TestCase):
         self.assertTrue(update_context(state,article,post,audit))
         text=decorate_update("Новость",post)
         self.assertIn(link,text)
-        self.assertEqual(previous_buttons([],text)[0][0]["url"],link)
+        self.assertEqual(text.count(link), 1)
+        self.assertEqual(previous_buttons([],text), [])
+        buttons = [[{"text": "Первоисточник", "url": article["url"]}]]
+        self.assertEqual(previous_buttons(buttons,text), buttons)
         self.assertFalse(update_context(state,article,{}, {**audit,"change_quote":"Diese erfundene Aussage steht nirgendwo"}))
         self.assertFalse(update_context(state,article,{}, {**audit,"previous_id":"unknown"}))
 
