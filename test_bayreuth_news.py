@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup
 from bayreuth_services import collect_services, selected_services, public_phone, render_services
 from bayreuth_alerts import dashboard_ids, parse_detail, scan_alerts, render_alert, check_alerts, group_alerts, render_group, hazard
 
-from bayreuth_news import article_path, fresh, local_issues, parse_date, render_local, render_paragraph, prepare_local, street_links, priority_rank, confirmed_importance, choose
+from bayreuth_news import article_path, fresh, local_issues, parse_date, render_local, render_paragraph, prepare_local, street_links, priority_rank, confirmed_importance, choose, police_feed_rows
 from main import migrate_pending
 from bayreuth_weather import forecast_due, render_forecast, forecast_params, send_forecast
 from science_telegram import Telegram, MediaUnavailable
@@ -204,6 +204,33 @@ class LocalTests(unittest.TestCase):
         with patch("bayreuth_news.history", return_value={}):
             result = choose(ai, [{"title": str(i)} for i in range(4)], {})
         self.assertEqual([x["title"] for x in result], ["2", "1", "3", "0"])
+
+    def test_police_rss_local_filter(self):
+        content = b"""<rss version="2.0"><channel><title>Polizei</title>
+        <item><title>Meldung in Bayreuth</title><link>https://www.polizei.bayern.de/aktuelles/pressemitteilungen/12345/index.html</link>
+        <description>Bayreuth.</description><pubDate>Mon, 07 Dec 2026 23:30:00 GMT</pubDate></item>
+        <item><title>Meldung in Muenchen</title><link>https://www.polizei.bayern.de/aktuelles/pressemitteilungen/12346/index.html</link>
+        <description>Muenchen.</description><pubDate>Mon, 07 Dec 2026 23:30:00 GMT</pubDate></item>
+        <item><title>Alte Meldung Bayreuth</title><link>https://www.polizei.bayern.de/aktuelles/pressemitteilungen/12347/index.html</link>
+        <pubDate>Mon, 30 Nov 2026 10:00:00 GMT</pubDate></item>
+        <item><title>Fremde Meldung Bayreuth</title><link>https://example.org/aktuelles/pressemitteilungen/12348/index.html</link></item>
+        </channel></rss>"""
+        feed_url = "https://www.polizei.bayern.de/rss_aktuelle_mitteilungen.xml"
+        today = dt.date(2026, 12, 8)
+        rows = police_feed_rows(content, "Polizei", feed_url, today, set())
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["date"], "2026-12-08")
+        self.assertEqual(rows[0]["kind"], "police")
+        self.assertEqual(police_feed_rows(content, "Polizei", feed_url, today, {rows[0]["url"]}), [])
+
+    def test_additional_municipal_paths(self):
+        for kind, url in [
+            ("creussen", "https://www.stadt-creussen.de/nachrichten/artikel/vollsperrung-der-gv-strasse-kleinweiglareuth-grossweiglareuth-bei-creussen"),
+            ("badberneck", "https://www.badberneck.de/nachrichten/artikel/eichenprozessionsspinner"),
+            ("goldkronach", "https://www.goldkronach.de/news/13/1313811/aktuelles/kirchgasse-vollsperrung.html"),
+        ]:
+            self.assertTrue(article_path(kind, url))
+            self.assertFalse(article_path(kind, url.replace(url.split("/")[2], "example.org")))
 
     def test_expanded_source_paths(self):
         for kind, url in [

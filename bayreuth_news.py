@@ -6,6 +6,7 @@ from urllib.parse import urlencode, urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
 import requests
+import feedparser
 import trafilatura
 from bs4 import BeautifulSoup
 
@@ -46,7 +47,12 @@ SOURCES = (
     ("Gemeinde Heinersreuth", "https://www.heinersreuth.de/news/1", "heinersreuth"),
     ("Gemeinde Mistelgau", "https://www.mistelgau.de/", "mistelgau"),
     ("VG Weidenberg", "https://www.weidenberg.de/", "weidenberg"),
+    ("Polizei Oberfranken RSS", "https://www.polizei.bayern.de/rss/polizeiprasidium-oberfranken.xml", "police_rss"),
+    ("Polizei Bayern RSS", "https://www.polizei.bayern.de/rss_aktuelle_mitteilungen.xml", "police_rss"),
     ("Polizei Oberfranken", "https://www.polizei.bayern.de/aktuelles/pressemitteilungen/index.html?og2=0900400000000", "police"),
+    ("Stadt Creußen", "https://www.stadt-creussen.de/nachrichten/seite-1", "creussen"),
+    ("Stadt Bad Berneck", "https://www.badberneck.de/nachrichten", "badberneck"),
+    ("Stadt Goldkronach", "https://www.goldkronach.de/news/index.php?rubrik=1&view=1", "goldkronach"),
     ("Stadtwerke Bayreuth", "https://www.stadtwerke-bayreuth.de/bus-parken/fahrplanaenderungen", "utility"),
     ("Stadtwerke Bayreuth", "https://www.stadtwerke-bayreuth.de/unternehmen/presse/pressemeldungen", "utility"),
 )
@@ -213,7 +219,7 @@ def article_path(kind, url):
         return host in ("www.bayreuth.de", "bayreuth.de") and bool(re.fullmatch(r"/[a-z0-9][a-z0-9-]+/?", path)) and path.rstrip("/") not in ("/impressum", "/datenschutz", "/kontakt", "/barrierefreiheit")
     if kind == "district":
         return host in ("www.landkreis-bayreuth.de", "landkreis-bayreuth.de") and "/pressemitteilungen/detail/" in path
-    if kind == "police":
+    if kind in ("police", "police_rss"):
         return host == "www.polizei.bayern.de" and bool(re.fullmatch(r"/aktuelles/pressemitteilungen/\d+/index\.html", path))
     if kind == "utility":
         return host == "www.stadtwerke-bayreuth.de" and path.startswith("/meldung/")
@@ -227,6 +233,9 @@ def article_path(kind, url):
         "heinersreuth": ("heinersreuth.de", r"/news/\d+/\d+/nachrichten/[^/]+\.html"),
         "mistelgau": ("mistelgau.de", r"/nachrichten/artikel/[^/]+/?"),
         "weidenberg": ("weidenberg.de", r"/[a-z0-9][a-z0-9-]+/?"),
+        "creussen": ("stadt-creussen.de", r"/nachrichten/artikel/[^/]+/?"),
+        "badberneck": ("badberneck.de", r"/nachrichten/artikel/[^/]+/?"),
+        "goldkronach": ("goldkronach.de", r"/news/\d+/\d+/aktuelles/[^/]+\.html"),
     }
     if kind in patterns:
         expected, pattern = patterns[kind]
@@ -240,6 +249,43 @@ def article_path(kind, url):
     return False
 
 
+def police_feed_rows(content, name, feed_url, today, seen):
+    """Only take canonical police press-release links; date is Berlin local."""
+    feed = feedparser.parse(content)
+    if not feed.version or (feed.bozo and not feed.entries):
+        raise ValueError("Invalid police RSS")
+    found = {}
+    general = "rss_aktuelle_mitteilungen" in feed_url
+    for entry in feed.entries[:80]:
+        link = canonical_url(urljoin(feed_url, entry.get("link", "")))
+        if not article_path("police", link) or link in seen or link in found:
+            continue
+        title = clean(BeautifulSoup(entry.get("title", ""), "html.parser").get_text(" ", strip=True))
+        summary = clean(BeautifulSoup(entry.get("summary", ""), "html.parser").get_text(" ", strip=True))
+        tags = " ".join(str(tag.get("term", "")) for tag in entry.get("tags", []))
+        # General state-wide feed: do not infer geography from the publisher.
+        # Only pass plausible local items to the existing full-article checks.
+        if general and not any(re.search(r"(?<!\w)" + re.escape(place) + r"(?!\w)",
+                                        title + " " + summary + " " + tags, re.I)
+                               for place in PLACES):
+            continue
+        stamp = entry.get("published_parsed") or entry.get("updated_parsed")
+        day = None
+        if stamp:
+            try:
+                day = dt.datetime(*stamp[:6], tzinfo=dt.timezone.utc).astimezone(TZ).date()
+            except (TypeError, ValueError):
+                continue
+        if day is not None and not fresh(day, today):
+            continue
+        if len(title) < 8:
+            continue
+        found[link] = {"source": name, "url": link, "kind": "police",
+                       "title": title[:350], "summary": summary[:700],
+                       "date": day.isoformat() if day else ""}
+    return sorted(found.values(), key=lambda row: row["date"], reverse=True)[:12]
+
+
 def list_candidates(state):
     seen = known_urls(state)
     items = []
@@ -248,11 +294,21 @@ def list_candidates(state):
         try:
             res = requests.get(url, headers={"User-Agent": UA}, timeout=(5, 15))
             res.raise_for_status()
+            if kind == "police_rss":
+                rows = police_feed_rows(res.content, name, url, today, seen)
+                items.extend(rows)
+                seen.update(x["url"] for x in rows)
+                log(f"{name}: {len(rows)} кандидатов (RSS)")
+                continue
             soup = BeautifulSoup(res.text, "html.parser")
             found = {}
+            matching_links = 0
             for a in soup.select("a[href]"):
                 link = canonical_url(urljoin(url, a["href"]))
-                if not article_path(kind, link) or link in seen:
+                if not article_path(kind, link):
+                    continue
+                matching_links += 1
+                if link in seen:
                     continue
                 title = clean(a.get_text(" ", strip=True))
                 card = title
@@ -280,7 +336,9 @@ def list_candidates(state):
             rows = sorted(found.values(), key=lambda x: x["date"], reverse=True)[:12]
             items.extend(rows)
             seen.update(x["url"] for x in rows)
-            log(f"{name}: {len(rows)} кандидатов")
+            log(f"{name}: {len(rows)} кандидатов; ссылок на статьи: {matching_links}")
+            if not matching_links:
+                log(f"{name}: нет ссылок на статьи; требуется проверка разметки или динамической загрузки")
         except Exception as exc:
             log(f"{name}: {type(exc).__name__}")
     # Keep every source represented; the previous global 60-item cut could
@@ -323,6 +381,14 @@ def get_article(item):
                     published = parse_date(val)
                     if published:
                         break
+    if published is None and item["kind"] == "police":
+        # Police pages have a publication line with date and issuing authority.
+        for tag in soup.find_all(["p", "span", "div", "time"]):
+            val = clean(tag.get_text(" ", strip=True))
+            if len(val) <= 120 and re.fullmatch(r"\d{1,2}\.\d{1,2}\.20\d{2},\s*(?:Polizeipräsidium|Polizei|Bayerisches Landeskriminalamt).+", val, re.I):
+                published = parse_date(val)
+                if published:
+                    break
     if published is None and item["date"]:
         published = dt.date.fromisoformat(item["date"])
     if published is None:
