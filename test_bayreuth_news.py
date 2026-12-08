@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import Mock, patch
 from bs4 import BeautifulSoup
 from bayreuth_services import collect_services, selected_services, public_phone, render_services
+from bayreuth_alerts import dashboard_ids, parse_detail, scan_alerts, render_alert, check_alerts
 
 from bayreuth_news import article_path, fresh, local_issues, parse_date, render_local, render_paragraph, prepare_local, street_links, priority_rank, confirmed_importance, choose
 from main import migrate_pending
@@ -28,6 +29,64 @@ POST = {
 
 
 class LocalTests(unittest.TestCase):
+    def alert_fixture(self):
+        now = dt.datetime(2026, 12, 8, 4, tzinfo=dt.timezone.utc)
+        row = {"id": "mow.test-123", "sent": "2026-12-08T03:00:00+00:00",
+               "expires": "2026-12-08T08:00:00+00:00",
+               "payload": {"data": {"msgType": "Alert", "provider": "DWD", "valid": True}}}
+        detail = {"status": "Actual", "scope": "Public", "msgType": "Alert",
+                  "sender": "DWD", "sent": row["sent"],
+                  "info": [{"language": "DE", "severity": "Severe", "urgency": "Immediate",
+                            "expires": row["expires"], "headline": "Amtliche Unwetterwarnung",
+                            "area": [{"areaDesc": "Stadt Bayreuth"}]}]}
+        return now, row, detail
+
+    def test_alert_dedup_and_priority(self):
+        now, row, detail = self.alert_fixture()
+        def fetch(path):
+            return [row] if "/dashboard/" in path else detail
+        result, complete = scan_alerts(now, fetch)
+        self.assertTrue(complete)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(len(result[0]["regions"]), 2)
+        text, image = render_alert(result[0])
+        self.assertEqual(image, "cover:urgent")
+        self.assertIn("Amtliche Unwetterwarnung", text)
+        self.assertIn("Stadt Bayreuth", text)
+
+    def test_alert_filters(self):
+        now, row, detail = self.alert_fixture()
+        self.assertEqual(dashboard_ids([{**row, "expires": row["sent"]}], now), [])
+        for bad in [{**detail, "status": "Test"}, {**detail, "msgType": "Cancel"},
+                    {**detail, "scope": "Private"}, {**detail, "info": []}]:
+            self.assertIsNone(parse_detail(row["id"], bad, ["Bayreuth"], "DWD", now))
+        info = detail["info"][0]
+        self.assertIsNone(parse_detail(row["id"], {**detail, "info": [{**info, "headline": "Probewarnung"}]},
+                                       ["Bayreuth"], "DWD", now))
+        self.assertIsNone(parse_detail(row["id"], {**detail, "info": [{**info, "expires": row["sent"]}]},
+                                       ["Bayreuth"], "DWD", now))
+
+    def test_alert_partial_failure(self):
+        now, row, detail = self.alert_fixture()
+        def fetch(path):
+            if "094720000000" in path:
+                raise TimeoutError()
+            return [row] if "/dashboard/" in path else detail
+        result, complete = scan_alerts(now, fetch)
+        self.assertFalse(complete)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(len(result[0]["regions"]), 1)
+
+    def test_alert_monitor_respects_history(self):
+        now, row, detail = self.alert_fixture()
+        alert = parse_detail(row["id"], detail, ["Bayreuth"], "DWD", now)
+        alert["expires"] = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1)
+        state = {"alert_seen": {alert["key"]: dt.datetime.now(dt.timezone.utc).isoformat()}}
+        tg = Mock()
+        with patch("bayreuth_alerts.scan_alerts", return_value=([alert], True)):
+            self.assertEqual(check_alerts(tg, state, "admin", True), 0)
+        tg.send.assert_not_called()
+
     def test_city_priority(self):
         self.assertLess(priority_rank("Bayreuth"), priority_rank("Bindlach"))
         self.assertEqual(priority_rank("Laineck"), priority_rank("Bayreuth"))

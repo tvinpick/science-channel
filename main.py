@@ -6,6 +6,7 @@ import time
 
 from bayreuth_news import list_candidates, choose, get_article, prepare_local, render_local, priority_rank
 from bayreuth_covers import cover_for
+from bayreuth_alerts import check_alerts
 from science_editor import Gemini
 from science_sources import (ROOT, draft_id, env, known_urls, load_state, log,
                              remember, save_state, summarize_run)
@@ -43,6 +44,14 @@ def main():
         save_state(state)
         process_approvals(tg, state, admin, channel)
     if approvals_only:
+        return 0
+    # Independent from Gemini; warnings are delivered to the editor first.
+    try:
+        sent_alerts = check_alerts(tg, state, admin, preview)
+    except Exception as exc:
+        log("NINA: ошибка мониторинга (" + type(exc).__name__ + ")")
+        sent_alerts = 0
+    if sent_alerts:
         return 0
     if not env("GEMINI_API_KEY"):
         raise ValueError("Missing Gemini key")
