@@ -12,7 +12,7 @@ import feedparser
 import trafilatura
 from bs4 import BeautifulSoup
 
-from science_sources import UA, clean, canonical_url, history, known_urls, log, normalized, similar_title
+from science_sources import UA, clean, canonical_url, history, known_urls, log, normalized, similar_title, article_fingerprint, known_fingerprints
 from science_editor import supported_quotes, number_tokens
 from bayreuth_services import collect_services, render_services
 
@@ -330,7 +330,7 @@ def list_candidates(state):
                         card = ptext
                         break
                 date = parse_date(card)
-                if date and not fresh(date, today):
+                if date and not fresh(date, today) and link not in state.get("shared_revisit", []):
                     continue
                 if kind == "weidenberg" and date is None:
                     continue
@@ -367,6 +367,24 @@ def list_candidates(state):
                                  "summary": "", "date": "", "scout_handoff": True})
                 seen.add(link)
                 break
+    # Revisit a bounded number of recent published URLs outside the first page.
+    revisit = set(state.get("shared_revisit", []))
+    published = [r for r in state.get("shared_records", []) if r.get("status") == "published" and r.get("url") in revisit]
+    present = {c["url"] for c in items}
+    for record in reversed(published[-5:]):
+        link = record["url"]
+        if link in present or link in seen:
+            continue
+        for name, _, kind in SOURCES:
+            kind = "police" if kind == "police_rss" else kind
+            if article_path(kind, link):
+                items.append({"source": name, "url": link, "kind": kind, "title": record.get("title", "")[:350],
+                              "summary": "", "date": "", "revisit": True})
+                present.add(link)
+                break
+    for item in items:
+        if item["url"] in revisit:
+            item["revisit"] = True
     # Keep every source represented; the previous global 60-item cut could
     # silently discard all newly added sources.
     return items
@@ -421,10 +439,23 @@ def get_article(item):
         m = re.search(r"(?:Vom|Veröffentlicht am|Stand:)\s*(\d{1,2}\.\d{1,2}\.20\d{2})", text[:600], re.I)
         if m:
             published = parse_date(m[1])
-    if not fresh(published, now_local().date()) or len(text) < 220:
+    modified = None
+    if item.get("revisit"):
+        for tag in soup.select('meta[property="article:modified_time"], meta[name="dateModified"], time[itemprop="dateModified"]'):
+            val = tag.get("content") or tag.get("datetime") or ""
+            try:
+                modified = dt.date.fromisoformat(val[:10])
+            except ValueError:
+                modified = parse_date(val)
+            if modified:
+                break
+    recent = fresh(published, now_local().date()) or (published is not None and
+        modified is not None and modified >= published and fresh(modified, now_local().date()))
+    if not recent or len(text) < 220:
         log("Отклонено: нет свежей даты или достаточно текста")
         return None
     return {**item, "url": url, "title": title, "text": text[:20000], "date": published.isoformat(),
+            "modified": modified.isoformat() if modified else "",
             "services": collect_services(soup, url, title, text[:20000], item["kind"])}
 
 
@@ -450,7 +481,7 @@ def confirmed_importance(audit, article):
 
 
 def choose(ai, candidates, state):
-    result = ai.ask(RESEARCH, {"today": now_local().date().isoformat(),
+    result = ai.ask(RESEARCH + "\\nПоля revisit и scout_handoff означают повторную проверку оригинала. Не отклоняй только из-за знакомого URL, если изменились существенные обстоятельства.", {"today": now_local().date().isoformat(),
                               "places": PLACES, "city_places": sorted(CITY_PLACES),
                               "history": history(state),
                               "candidates": [{"id": i, **c} for i, c in enumerate(candidates)]})

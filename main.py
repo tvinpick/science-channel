@@ -49,8 +49,10 @@ def design_preview():
     return 0
 
 def main():
+    review_smoke = False
     if env("GITHUB_EVENT_NAME") == "push":
         marker = (ROOT / "requests" / "preview.txt").read_text(encoding="utf-8").strip()
+        review_smoke = marker == "review-smoke:2026-12-08"
         if marker.startswith("shared-check:"):
             SharedHistory().check("editor")
             return 0
@@ -73,7 +75,7 @@ def main():
             return 0
         if marker.startswith("design-preview:"):
             return design_preview()
-    target = env("TARGET", "review")
+    target = "review" if review_smoke else env("TARGET", "review")
     if target not in ("admin", "review"):
         raise ValueError("Invalid TARGET")
     if env("GITHUB_ACTIONS") == "true" and env("GITHUB_REF_NAME") != "main":
@@ -103,13 +105,24 @@ def main():
             log(str(exc))
     if not preview:
         save_state(state)
-        if shared is not None:
+        if shared is not None and not review_smoke:
             process_approvals(tg, state, admin, channel, shared=shared)
-        else:
+        elif not review_smoke:
             log("Общая история недоступна: одобрения отложены")
     if approvals_only:
         return 0
-    mode = env("RUN_MODE", "all")
+    if review_smoke:
+        result = tg.call("sendMessage", chat_id=admin,
+                         text="Байройт 24 — служебная проверка доставки. Это не новость; в канал не отправляется.")
+        log("Private Telegram smoke: OK message_id=" + str(result["message_id"]))
+        if env("WEATHER_NONCOMMERCIAL").lower() == "true":
+            try:
+                log("Private weather smoke: " + ("OK" if send_forecast(tg, state, admin, channel, "admin", True) else "not sent"))
+            except Exception as exc:
+                log("Private weather smoke failed: " + type(exc).__name__)
+        else:
+            log("Private weather smoke skipped: noncommercial opt-in absent")
+    mode = "news" if review_smoke else env("RUN_MODE", "all")
     if mode not in ("all", "news", "weather", "alerts"):
         raise ValueError("Invalid RUN_MODE")
     if mode == "weather":
@@ -153,6 +166,8 @@ def main():
             tg.notify("Байройт 24: новых местных материалов нет.")
         return 0
     ai = Gemini(allow_reserve=env("GITHUB_REF_NAME") == "main")
+    if review_smoke:
+        ai.use_reserve = True  # zero-price route only, never Gemini billing
     try:
         choices = choose(ai, candidates, scan)
     except GeminiUnavailable as exc:

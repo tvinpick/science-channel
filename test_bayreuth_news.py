@@ -801,5 +801,18 @@ class ScoutRecoveryRegression(unittest.TestCase):
         self.assertFalse(scout_handoff(dict(record, status="published"), now=4000))
 
 
+class TelegramOutcomeRegression(unittest.TestCase):
+    def test_server_error_does_not_allow_photo_fallback(self):
+        from science_telegram import telegram_result, TelegramDeliveryUnknown, TelegramRejected
+        server = Mock(status_code=503)
+        server.json.return_value = {"ok": False, "error_code": 503}
+        with self.assertRaises(TelegramDeliveryUnknown):
+            telegram_result(server, "sendPhoto")
+        client = Mock(status_code=400)
+        client.json.return_value = {"ok": False, "error_code": 400}
+        with self.assertRaises(TelegramRejected):
+            telegram_result(client, "sendPhoto")
+
+
 if __name__ == "__main__":
     unittest.main()

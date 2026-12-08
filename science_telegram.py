@@ -18,6 +18,26 @@ class TelegramRejected(RuntimeError):
     """Telegram explicitly rejected a request."""
 
 
+class TelegramDeliveryUnknown(RuntimeError):
+    """No authoritative rejection or success: never resend automatically."""
+
+
+def telegram_result(response, method):
+    try:
+        body = response.json()
+        if isinstance(body, dict) and body.get("ok") is True and "result" in body:
+            return body["result"]
+        if (isinstance(body, dict) and body.get("ok") is False
+                and type(body.get("error_code")) is int
+                and 400 <= body["error_code"] < 500
+                and type(response.status_code) is int
+                and 400 <= response.status_code < 500):
+            raise TelegramRejected(method + ": HTTP " + str(body["error_code"]))
+    except (ValueError, TypeError, KeyError):
+        pass
+    raise TelegramDeliveryUnknown(method + ": исход доставки неизвестен")
+
+
 class MediaUnavailable(RuntimeError):
     """Photo could not be obtained before attempting to send it."""
 
@@ -33,11 +53,7 @@ class Telegram:
     def call(self, method, **payload):
         response = requests.post(
             f"https://api.telegram.org/bot{self.token}/{method}", json=payload, timeout=(6, 25))
-        result = response.json()
-        if result.get("ok") is not True:
-            # Do not log request URLs: they contain the bot token.
-            raise TelegramRejected(method + ": " + str(result.get("description", "rejected"))[:150])
-        return result["result"]
+        return telegram_result(response, method)
 
     def photo(self, chat, text, image, buttons=None):
         payload = None
@@ -85,10 +101,7 @@ class Telegram:
         response = requests.post(f"https://api.telegram.org/bot{self.token}/sendPhoto",
                                  data=data, files={"photo": ("image." + ext, b"".join(chunks), content_type)},
                                  timeout=(7, 45))
-        result = response.json()
-        if result.get("ok") is not True:
-            raise TelegramRejected("sendPhoto rejected")
-        return result["result"]
+        return telegram_result(response, "sendPhoto")
 
     def send(self, chat, text, image="", buttons=None):
         length = visible_length(text)
