@@ -15,6 +15,38 @@ ROOT = Path(__file__).resolve().parent
 STATE_PATH = ROOT / "state" / "posted.json"
 UA = "Bayreuth24/1.0 (local news reader)"
 LOG = []
+_DURABLE_STATE = False
+
+
+def enable_state_checkpoints():
+    global _DURABLE_STATE
+    _DURABLE_STATE = env('GITHUB_ACTIONS') == 'true' and env('GITHUB_REF_NAME') == 'main'
+
+
+def checkpoint_state(state):
+    """Persist the outbox before an irreversible Telegram side effect.
+
+    Never force-push or overwrite a newer main. A failed checkpoint stops
+    delivery; a subsequent run can inspect the last committed intent.
+    """
+    save_state(state)
+    if not _DURABLE_STATE:
+        return
+    def git(*args, check=True):
+        return subprocess.run(['git', *args], cwd=ROOT, timeout=45,
+                              capture_output=True, check=check)
+    try:
+        git('add', '--', 'state/posted.json')
+        diff = git('diff', '--cached', '--quiet', '--', 'state/posted.json', check=False)
+        if diff.returncode == 1:
+            git('-c', 'user.name=channel-bot', '-c', 'user.email=channel-bot@users.noreply.github.com',
+                'commit', '-m', 'state: Telegram delivery checkpoint', '--', 'state/posted.json')
+        elif diff.returncode != 0:
+            raise RuntimeError('Cannot inspect checkpoint')
+        # Push even when the file is unchanged: a prior push may have failed.
+        git('push', 'origin', 'HEAD:main')
+    except (OSError, subprocess.SubprocessError, RuntimeError):
+        raise RuntimeError('Telegram state checkpoint failed; delivery stopped') from None
 
 
 def env(key, default=""):

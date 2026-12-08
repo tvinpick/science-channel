@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 from bayreuth_alerts import scan_alerts, is_dwd, hazard
-from science_sources import draft_id, env, log, save_state
+from science_sources import draft_id, env, log, save_state, checkpoint_state
 from science_telegram import approval_buttons, public_buttons
 from bayreuth_cards import weather_card
 
@@ -207,8 +207,14 @@ def send_forecast(tg, state, admin, channel, target, preview, now=None):
              "title": "Погода в Байройте " + day.isoformat(), "event": key,
              "source": "Open-Meteo", "topic": "weather", "created": now.timestamp()}
     if target == "review":
-        tg.send(admin, text, image=image, buttons=approval_buttons(pid) + links)
+        draft["review_delivery"] = "uncertain"
         state["pending"][pid] = draft
+        state["weather_last_date"] = day.isoformat()
+        checkpoint_state(state)
+        result = tg.send(admin, text, image=image, buttons=approval_buttons(pid) + links)
+        draft["review_delivery"] = "sent"
+        draft["review_message_id"] = result["message_id"]
+        checkpoint_state(state)
     else:
         raise ValueError("Unexpected weather target")
     state["weather_last_date"] = day.isoformat()

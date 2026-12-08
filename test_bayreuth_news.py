@@ -747,5 +747,49 @@ class EditorialHandoffRegression(unittest.TestCase):
         shared.mark("signal", "scout")
         shared.write.assert_not_called()
 
+
+class DurableDeliveryRegression(unittest.TestCase):
+    def test_checkpoint_failure_never_sends_public_message(self):
+        import time
+        from science_telegram import process_approvals
+        draft = {"created": time.time(), "text": "Test", "link": "https://www.bayreuth.de/test"}
+        state = {"pending": {"p": draft}, "tg_offset": 0, "urls": [], "titles": [],
+                 "events": [], "topics": [], "sources": []}
+        tg = Mock()
+        tg.call.return_value = [{"update_id": 1, "callback_query": {"from": {"id": 123},
+                                "data": "pub:p", "id": "test"}}]
+        with patch("science_telegram.checkpoint_state", side_effect=RuntimeError), patch("science_telegram.save_state"):
+            process_approvals(tg, state, "123", "456")
+        tg.send.assert_not_called()
+        self.assertIn("p", state["pending"])
+        self.assertTrue(draft["delivery_uncertain"])
+
+    def test_published_message_id_and_link_persisted(self):
+        import time
+        from science_telegram import process_approvals
+        draft = {"created": time.time(), "text": "Test", "link": "https://www.bayreuth.de/test",
+                 "edition": "bayreuth24", "shared_id": "p"}
+        state = {"pending": {"p": draft}, "tg_offset": 0, "urls": [], "titles": [],
+                 "events": [], "topics": [], "sources": []}
+        tg, shared = Mock(), Mock()
+        tg.call.return_value = [{"update_id": 1, "callback_query": {"from": {"id": 123},
+                                "data": "pub:p", "id": "test"}}]
+        tg.send.return_value = {"message_id": 7, "chat": {"username": "test_channel"}}
+        with patch("science_telegram.checkpoint_state") as checkpoint, patch("science_telegram.save_state"):
+            process_approvals(tg, state, "123", "456", shared)
+        self.assertEqual(checkpoint.call_count, 2)
+        self.assertNotIn("p", state["pending"])
+        self.assertEqual(state["published_messages"]["p"]["link"], "https://t.me/test_channel/7")
+        shared.mark.assert_called_once_with("p", "published", "https://t.me/test_channel/7")
+
+    def test_alert_draft_cannot_publish_after_expiry(self):
+        import time
+        from science_telegram import draft_expired
+        now = time.time()
+        self.assertTrue(draft_expired({"created": now - 60, "topic": "alert", "alert_expires": now - 1}, now))
+        self.assertFalse(draft_expired({"created": now - 60, "topic": "alert", "alert_expires": now + 60}, now))
+        self.assertFalse(draft_expired({"created": now - 60, "topic": "alert", "alert_expires": now - 1,
+                                        "delivery_uncertain": True}, now))
+
 if __name__ == "__main__":
     unittest.main()

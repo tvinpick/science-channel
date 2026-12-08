@@ -11,7 +11,7 @@ from bs4 import BeautifulSoup
 
 from bayreuth_covers import cover_path
 from bayreuth_cards import is_card, render_card
-from science_sources import UA, env, log, public_url, remember, save_state
+from science_sources import UA, env, log, public_url, remember, save_state, checkpoint_state
 
 
 class TelegramRejected(RuntimeError):
@@ -141,6 +141,11 @@ def draft_expired(draft, now=None):
     created = draft.get("created", 0)
     if not isinstance(created, (int, float)) or not 0 < created <= now:
         return True
+    if draft.get("delivery_uncertain"):
+        return False  # Never discard an unresolved public delivery.
+    if draft.get("topic") == "alert":
+        expires = draft.get("alert_expires")
+        return not isinstance(expires, (int, float)) or expires <= now
     if draft.get("topic") == "weather":
         tz = ZoneInfo("Europe/Berlin")
         return dt.datetime.fromtimestamp(created, tz).date() != dt.datetime.fromtimestamp(now, tz).date()
@@ -165,7 +170,7 @@ def process_approvals(tg, state, admin, channel, shared=None):
         for rid, item in list(state.get("shared_updates", {}).items()):
             sync(rid, item["status"], item.get("link", ""))
     def shared_id(pid, draft):
-        if draft.get("topic") == "weather":
+        if draft.get("topic") in ("weather", "alert"):
             return ""
         return draft.get("shared_id", pid) if draft.get("edition") == "bayreuth24" else ""
     if not admin:
@@ -186,21 +191,27 @@ def process_approvals(tg, state, admin, channel, shared=None):
             save_state(state)
             sync(shared_id(pid, draft), "expired")
             label, note = "⌛ Устарело", "Черновик устарел — не опубликован"
-        elif draft and action == "pub" and draft.get("delivery_uncertain"):
+        elif draft and draft.get("delivery_uncertain"):
             note = "Отправка уже была начата; проверьте канал, повтор заблокирован"
         elif draft and action == "pub":
             try:
                 # A timeout may happen after Telegram accepted the message.
                 # Never blindly retry an ambiguous delivery.
                 draft["delivery_uncertain"] = True
-                save_state(state)
+                checkpoint_state(state)
                 links = previous_buttons(public_buttons(draft["text"], draft.get("link", "")), draft["text"])
                 result = tg.send(channel, draft["text"], image=draft.get("image", ""), buttons=links or None)
                 link = telegram_link(result)
+                if not link:
+                    raise RuntimeError("Telegram publication link missing")
+                rid = shared_id(pid, draft)
+                if rid:
+                    state.setdefault("shared_updates", {})[rid] = {"status": "published", "link": link}
+                state.setdefault("published_messages", {})[pid] = {"link": link, "message_id": result["message_id"]}
                 state["pending"].pop(pid, None)
                 remember(state, draft, published=True)
-                save_state(state)
-                sync(shared_id(pid, draft), "published", link)
+                checkpoint_state(state)
+                sync(rid, "published", link)
                 label, note = "✅ Опубликовано", "Опубликовано"
             except Exception as exc:
                 log("Ошибка одобрения: " + type(exc).__name__)

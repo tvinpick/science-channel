@@ -289,7 +289,7 @@ def group_alerts(alerts):
     return [g[1] for g in groups]
 
 
-def check_alerts(tg, state, admin, preview):
+def check_alerts(tg, state, admin, preview, approval_mode=False):
     """First-stage monitor: alerts go to the administrator, never to the public channel."""
     alerts, complete = scan_alerts()
     seen = state.get("alert_seen", {})
@@ -325,7 +325,32 @@ def check_alerts(tg, state, admin, preview):
         image = alert_card(group, image, hazard, SEVERITY)
         prefix = "🧪 ТЕСТ\n\n" if preview else ""
         try:
-            tg.send(admin, prefix + text, image=image)
+            if approval_mode and not preview:
+                from science_telegram import approval_buttons, public_buttons
+                from science_sources import checkpoint_state
+                pid = hashlib.sha256("|".join(sorted(semantic_key(a) for a in group)).encode()).hexdigest()[:24]
+                if pid in state.setdefault("pending", {}):
+                    continue
+                source = group[0]["url"]
+                draft = {"edition": "bayreuth24", "text": text, "image": image,
+                         "link": source, "title": group[0]["headline"],
+                         "event": "alert:" + pid, "source": group[0]["source"],
+                         "topic": "alert", "created": now.timestamp(),
+                         "alert_expires": min(a["expires"].timestamp() for a in group),
+                         "review_delivery": "uncertain"}
+                state["pending"][pid] = draft
+                for alert in group:
+                    seen[alert["key"]] = now.isoformat()
+                    signatures[semantic_key(alert)] = now.isoformat()
+                state["alert_seen"], state["alert_signatures"] = seen, signatures
+                checkpoint_state(state)
+                result = tg.send(admin, text, image=image,
+                                 buttons=approval_buttons(pid) + public_buttons(text, source))
+                draft["review_delivery"] = "sent"
+                draft["review_message_id"] = result["message_id"]
+                checkpoint_state(state)
+            else:
+                tg.send(admin, prefix + text, image=image)
         except Exception as exc:
             log("NINA: ошибка отправки (" + type(exc).__name__ + ")")
             continue

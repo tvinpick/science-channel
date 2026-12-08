@@ -12,7 +12,8 @@ from bayreuth_weather import send_forecast
 from science_editor import Gemini, GeminiUnavailable
 from bayreuth_shared import SharedHistory, SharedUnavailable, scan_state, decorate_update, previous_buttons
 from science_sources import (ROOT, draft_id, env, known_urls, load_state, log,
-                             remember, save_state, summarize_run, article_fingerprint, known_fingerprints)
+                             remember, save_state, summarize_run, article_fingerprint, known_fingerprints,
+                             enable_state_checkpoints, checkpoint_state)
 from science_telegram import Telegram, approval_buttons, process_approvals, public_buttons
 
 
@@ -78,6 +79,8 @@ def main():
         subprocess.run([sys.executable, "-m", "unittest", "-q", "test_bayreuth_news"],
                        cwd=ROOT, timeout=60, check=True)
     state = load_state(preview=preview)
+    if not preview:
+        enable_state_checkpoints()
     migrate_pending(state)
     shared = None
     if env("GITHUB_REF_NAME") == "main":
@@ -109,7 +112,7 @@ def main():
         return 0
     if mode in ("all", "alerts"):
         try:
-            sent_alerts = check_alerts(tg, state, admin, preview)
+            sent_alerts = check_alerts(tg, state, admin, preview, approval_mode=not preview)
         except Exception as exc:
             log("NINA: ошибка мониторинга (" + type(exc).__name__ + ")")
             if mode == "alerts":
@@ -196,10 +199,15 @@ def main():
                 return 0
             pid = record["id"]
             draft["shared_id"] = pid
-            tg.send(admin, text, image=image, buttons=approval_buttons(pid) + links)
+            # Durable outbox: store the exact draft before the Telegram call.
+            draft["review_delivery"] = "uncertain"
             remember(state, draft)
             state["pending"][pid] = draft
-            save_state(state)
+            checkpoint_state(state)
+            result = tg.send(admin, text, image=image, buttons=approval_buttons(pid) + links)
+            draft["review_delivery"] = "sent"
+            draft["review_message_id"] = result["message_id"]
+            checkpoint_state(state)
             shared.mark(pid, "pending")
             log("Байройт 24: отправлено")
             return 0
