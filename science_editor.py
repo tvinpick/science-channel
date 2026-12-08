@@ -13,9 +13,9 @@ class Gemini:
         self.key = env("GEMINI_API_KEY")
         self.models = list(dict.fromkeys(
             [x.strip().removeprefix("models/") for x in
-             env("GEMINI_MODEL", "gemini-3.5-flash-lite").split(",") if x.strip()]
-            + ["gemini-3.6-flash", "gemini-3.8-flash"]))
-        self.deadline = time.monotonic() + 600
+             env("GEMINI_MODEL", "gemini-3.5-flash-lite").split(",") if x.strip()]))
+        self.deadline = time.monotonic() + 300
+        self.remaining_requests = 14
 
     def ask(self, instruction, data, temperature=.2):
         payload = {
@@ -27,10 +27,13 @@ class Gemini:
         }
         for model in self.models:
             for attempt in range(2):
+                if self.remaining_requests <= 0:
+                    raise RuntimeError("Лимит запросов Gemini на запуск")
                 remaining = self.deadline - time.monotonic()
                 if remaining < 8:
                     raise RuntimeError("Вышел лимит времени редакции")
                 try:
+                    self.remaining_requests -= 1
                     r = requests.post(
                         "https://generativelanguage.googleapis.com/v1beta/models/"
                         + model + ":generateContent", json=payload,
@@ -38,7 +41,10 @@ class Gemini:
                         timeout=(6, min(55, remaining)))
                     if r.status_code != 200:
                         log(f"Gemini {model}: HTTP {r.status_code}")
-                        if r.status_code in (429, 500, 502, 503) and attempt == 0:
+                        if r.status_code == 429:
+                            self.remaining_requests = 0
+                            raise RuntimeError("Gemini quota exhausted; no fallback or retry")
+                        if r.status_code in (500, 502, 503) and attempt == 0:
                             time.sleep(3)
                             continue
                         break

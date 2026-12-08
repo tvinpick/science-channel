@@ -1,8 +1,10 @@
 """Bayreuth 24: Telegram delivery and editorial approval."""
+import datetime as dt
 import html
 import json
 import re
 import time
+from zoneinfo import ZoneInfo
 
 import requests
 from bs4 import BeautifulSoup
@@ -111,6 +113,17 @@ def approval_buttons(pid):
              {"text": "❌ Отклонить", "callback_data": "rej:" + pid}]]
 
 
+def draft_expired(draft, now=None):
+    now = time.time() if now is None else now
+    created = draft.get("created", 0)
+    if not isinstance(created, (int, float)) or not 0 < created <= now:
+        return True
+    if draft.get("topic") == "weather":
+        tz = ZoneInfo("Europe/Berlin")
+        return dt.datetime.fromtimestamp(created, tz).date() != dt.datetime.fromtimestamp(now, tz).date()
+    return now - created >= 48 * 3600
+
+
 def process_approvals(tg, state, admin, channel):
     if not admin:
         return
@@ -124,8 +137,19 @@ def process_approvals(tg, state, admin, channel):
         action, _, pid = str(q.get("data", "")).partition(":")
         draft = state["pending"].get(pid)
         label, note = "", "Этот черновик уже обработан"
-        if draft and action == "pub":
+        if draft and draft_expired(draft):
+            state["pending"].pop(pid, None)
+            remember(state, draft)
+            save_state(state)
+            label, note = "⌛ Устарело", "Черновик устарел — не опубликован"
+        elif draft and action == "pub" and draft.get("delivery_uncertain"):
+            note = "Отправка уже была начата; проверьте канал, повтор заблокирован"
+        elif draft and action == "pub":
             try:
+                # A timeout may happen after Telegram accepted the message.
+                # Never blindly retry an ambiguous delivery.
+                draft["delivery_uncertain"] = True
+                save_state(state)
                 tg.send(channel, draft["text"], image=draft.get("image", ""))
                 state["pending"].pop(pid, None)
                 remember(state, draft, published=True)
@@ -148,9 +172,8 @@ def process_approvals(tg, state, admin, channel):
                         reply_markup={"inline_keyboard": [[{"text": label, "callback_data": "done"}]]})
         except Exception:
             pass
-    cutoff = time.time() - 7 * 86400
     for pid, draft in list(state["pending"].items()):
-        if draft.get("created", 0) < cutoff:
+        if draft_expired(draft):
             state["pending"].pop(pid, None)
             remember(state, draft)
     save_state(state)

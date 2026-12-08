@@ -447,5 +447,42 @@ class LocalTests(unittest.TestCase):
         self.assertEqual(call.call_args.kwargs["link_preview_options"], {"is_disabled": True})
 
 
+
+class AuditSafetyTests(unittest.TestCase):
+    def test_direct_publication_disabled(self):
+        from main import main
+        with patch("main.env", side_effect=lambda key, default="": "channel" if key == "TARGET" else default):
+            with self.assertRaises(ValueError):
+                main()
+
+    def test_expired_draft_and_uncertain_send(self):
+        import time
+        from science_telegram import process_approvals, draft_expired
+        now = time.time()
+        self.assertTrue(draft_expired({"created": now - 49*3600}, now))
+        self.assertFalse(draft_expired({"created": now - 3600}, now))
+        old = {"created": now - 49*3600, "link": "https://www.bayreuth.de/old", "text":"old"}
+        state = {"pending": {"old": old, "uncertain": {"created": now-10, "delivery_uncertain": True, "text":"new"}}, "tg_offset":0, "urls":[], "titles":[], "events":[], "topics":[], "sources":[]}
+        tg = Mock()
+        tg.call.return_value = [{"update_id": i, "callback_query": {"from":{"id":123}, "data":"pub:"+key, "id":str(i)}} for i,key in enumerate(("old","uncertain"),1)]
+        with patch("science_telegram.save_state"):
+            process_approvals(tg,state,"123","456")
+        tg.send.assert_not_called()
+        self.assertNotIn("old",state["pending"])
+        self.assertIn("uncertain",state["pending"])
+
+    def test_quota_no_retry(self):
+        from science_editor import Gemini
+        ai=Gemini()
+        with patch("science_editor.requests.post") as req:
+            req.return_value.status_code=429
+            with self.assertRaises(RuntimeError):
+                ai.ask("test",{})
+            self.assertEqual(req.call_count,1)
+            with self.assertRaises(RuntimeError):
+                ai.ask("test",{})
+            self.assertEqual(req.call_count,1)
+
+
 if __name__ == "__main__":
     unittest.main()

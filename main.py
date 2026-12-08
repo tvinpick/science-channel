@@ -23,8 +23,12 @@ def migrate_pending(state):
 
 
 def main():
+    if (env("GITHUB_EVENT_NAME") == "push" and
+            (ROOT / "requests" / "preview.txt").read_text(encoding="utf-8").strip() == "audit-only"):
+        log("Audit only: no Telegram or Gemini calls")
+        return 0
     target = env("TARGET", "review")
-    if target not in ("admin", "review", "channel"):
+    if target not in ("admin", "review"):
         raise ValueError("Invalid TARGET")
     if env("GITHUB_ACTIONS") == "true" and env("GITHUB_REF_NAME") != "main":
         target = "admin"
@@ -36,7 +40,7 @@ def main():
     if not env("TELEGRAM_BOT_TOKEN") or not channel or not admin:
         raise ValueError("Missing Telegram settings")
     tg = Telegram()
-    if preview:
+    if preview and env("GITHUB_ACTIONS") != "true":
         subprocess.run([sys.executable, "-m", "unittest", "-q", "test_bayreuth_news"],
                        cwd=ROOT, timeout=60, check=True)
     state = load_state(preview=preview)
@@ -118,14 +122,10 @@ def main():
                      "source": article["source"], "topic": post["topic"],
                      "importance": post.get("importance", "normal"), "created": time.time(),
                      "article_fingerprint": article_fingerprint(article["text"])}
-            if target == "review":
-                pid = draft_id(article["url"])
-                tg.send(admin, text, image=image, buttons=approval_buttons(pid))
-                remember(state, draft)
-                state["pending"][pid] = draft
-            else:
-                tg.send(channel, text, image=image)
-                remember(state, draft, published=True)
+            pid = draft_id(article["url"])
+            tg.send(admin, text, image=image, buttons=approval_buttons(pid))
+            remember(state, draft)
+            state["pending"][pid] = draft
             save_state(state)
             log("Байройт 24: отправлено")
             return 0

@@ -207,8 +207,6 @@ def send_forecast(tg, state, admin, channel, target, preview, now=None):
     if target == "review":
         tg.send(admin, text, image=image, buttons=approval_buttons(pid))
         state["pending"][pid] = draft
-    elif target == "channel":
-        tg.send(channel, text, image=image)
     else:
         raise ValueError("Unexpected weather target")
     state["weather_last_date"] = day.isoformat()
