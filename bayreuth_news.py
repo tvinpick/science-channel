@@ -12,7 +12,7 @@ import feedparser
 import trafilatura
 from bs4 import BeautifulSoup
 
-from science_sources import UA, clean, canonical_url, history, known_urls, log, normalized, similar_title, article_fingerprint, known_fingerprints
+from science_sources import UA, clean, canonical_url, history, known_urls, log, normalized, similar_title
 from science_editor import supported_quotes, number_tokens
 from bayreuth_services import collect_services, render_services
 
@@ -222,7 +222,7 @@ def article_path(kind, url):
     if kind == "district":
         return host in ("www.landkreis-bayreuth.de", "landkreis-bayreuth.de") and "/pressemitteilungen/detail/" in path
     if kind in ("police", "police_rss"):
-        return host == "www.polizei.bayern.de" and bool(re.fullmatch(r"/aktuelles/pressemitteilungen/\d+/index\.html", path))
+        return host in ("www.polizei.bayern.de", "polizei.bayern.de") and bool(re.fullmatch(r"/aktuelles/pressemitteilungen/\d+/index\.html", path))
     if kind == "utility":
         return host == "www.stadtwerke-bayreuth.de" and path.startswith("/meldung/")
     domain = host.removeprefix("www.")

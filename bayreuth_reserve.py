@@ -46,8 +46,6 @@ class FreeRouter:
             raise ReserveUnavailable("OpenRouter: ключ не настроен")
         if self.remaining <= 0:
             raise ReserveUnavailable("OpenRouter: лимит на запуск")
-        reserve_attempt()
-        self.remaining -= 1
         payload = {
             "model": "openrouter/free",
             "messages": [
@@ -60,27 +58,46 @@ class FreeRouter:
             "max_tokens": 4096,
             "stream": False,
         }
-        try:
-            response = requests.post("https://openrouter.ai/api/v1/chat/completions",
-                headers={"Authorization": "Bearer " + self.key, "X-Title": "Bayreuth24"},
-                json=payload, timeout=(6, max(8, min(55, timeout))), allow_redirects=False)
-            if response.status_code != 200:
-                self.remaining = 0
-                raise ReserveUnavailable("OpenRouter: HTTP " + str(response.status_code))
-            body = response.json()
-            choice = body["choices"][0]
-            if choice.get("finish_reason") != "stop":
-                raise ValueError("Incomplete response")
-            result = json.loads(choice["message"]["content"])
-            if not isinstance(result, dict):
-                raise ValueError("Expected object")
-            log("OpenRouter: бесплатный JSON-ответ получен")
-            return result
-        except ReserveUnavailable:
-            raise
-        except (requests.RequestException, ValueError, KeyError, TypeError, IndexError):
-            self.remaining = 0
-            raise ReserveUnavailable("OpenRouter: некорректный ответ или сбой сети") from None
+        deadline = time.monotonic() + min(110, timeout)
+        last = "некорректный ответ"
+        for attempt in range(2):
+            left = deadline - time.monotonic()
+            if self.remaining <= 0 or left < 8:
+                break
+            reserve_attempt()
+            self.remaining -= 1
+            try:
+                response = requests.post("https://openrouter.ai/api/v1/chat/completions",
+                    headers={"Authorization": "Bearer " + self.key, "X-Title": "Bayreuth24"},
+                    json=payload, timeout=(6, max(2, min(55, left - 6))), allow_redirects=False)
+                if response.status_code != 200:
+                    last = "HTTP " + str(response.status_code)
+                    if response.status_code not in (408, 500, 502, 503, 504):
+                        self.remaining = 0
+                        raise ReserveUnavailable("OpenRouter: " + last)
+                else:
+                    body = response.json()
+                    choice = body["choices"][0]
+                    if choice.get("finish_reason") != "stop":
+                        raise ValueError("Incomplete response")
+                    result = json.loads(choice["message"]["content"])
+                    if not isinstance(result, dict):
+                        raise ValueError("Expected object")
+                    log("OpenRouter: бесплатный JSON-ответ получен")
+                    return result
+            except ReserveUnavailable:
+                raise
+            except requests.RequestException:
+                last = "сетевой сбой"
+            except (ValueError, KeyError, TypeError, IndexError):
+                last = "некорректный или неполный JSON"
+            log("OpenRouter: " + last)
+            if attempt == 0 and self.remaining > 0 and deadline - time.monotonic() >= 10:
+                time.sleep(2)
+                continue
+            break
+        self.remaining = 0
+        raise ReserveUnavailable("OpenRouter: " + last)
 
 
 def check_reserve():

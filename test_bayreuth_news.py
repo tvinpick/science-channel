@@ -814,5 +814,31 @@ class TelegramOutcomeRegression(unittest.TestCase):
             telegram_result(client, "sendPhoto")
 
 
+class FreeRetryRegression(unittest.TestCase):
+    def test_bad_json_then_success_counts_both_requests(self):
+        from bayreuth_reserve import FreeRouter
+        ai = FreeRouter()
+        ai.key = "fake"
+        bad = Mock(status_code=200)
+        bad.json.return_value = {"choices": [{"finish_reason": "stop", "message": {"content": "not json"}}]}
+        good = Mock(status_code=200)
+        good.json.return_value = {"choices": [{"finish_reason": "stop", "message": {"content": '{"ok":true}'}}]}
+        with patch("bayreuth_reserve.requests.post", side_effect=[bad, good]) as req, patch("bayreuth_reserve.reserve_attempt") as count, patch("bayreuth_reserve.time.sleep"):
+            self.assertEqual(ai.ask("test", {}), {"ok": True})
+            self.assertEqual(req.call_count, 2)
+            self.assertEqual(count.call_count, 2)
+
+
+class PoliceDomainRegression(unittest.TestCase):
+    def test_real_rss_host_alias(self):
+        from science_sources import canonical_url
+        from bayreuth_news import article_path
+        raw = "https://polizei.bayern.de/aktuelles/pressemitteilungen/112588/index.html"
+        canonical = "https://www.polizei.bayern.de/aktuelles/pressemitteilungen/112588/index.html"
+        self.assertEqual(canonical_url(raw), canonical)
+        self.assertTrue(article_path("police", raw))
+        self.assertFalse(article_path("police", raw.replace("polizei.bayern.de", "polizei.bayern.de.example.org")))
+
+
 if __name__ == "__main__":
     unittest.main()

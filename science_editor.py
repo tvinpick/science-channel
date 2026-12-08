@@ -74,7 +74,7 @@ class Gemini:
                         log(f"Gemini {model}: HTTP {r.status_code}")
                         if r.status_code == 429:
                             self.remaining_requests = 0
-                            raise GeminiUnavailable("Gemini quota exhausted; no fallback or retry")
+                            raise GeminiUnavailable("Gemini quota exhausted; no further Gemini requests")
                         if r.status_code in (500, 502, 503) and attempt == 0:
                             time.sleep(3)
                             continue

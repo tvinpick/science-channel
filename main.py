@@ -59,11 +59,13 @@ def main():
         if marker == "openrouter-check:2026-12-08":
             from bayreuth_reserve import check_reserve
             return check_reserve()
-        if marker == "live-audit:2026-12-08":
+        if marker in ("live-audit:2026-12-08", "rss-retest:2026-12-08"):
             # Read-only source scan plus zero-price API smoke check. No approvals.
             from bayreuth_reserve import check_reserve, ReserveUnavailable
             scan = scan_state(load_state(preview=True), SharedHistory().read(), owner="editor")
             log(f"Live source audit: {len(list_candidates(scan))} candidates")
+            if marker.startswith("rss-retest:"):
+                return 0
             try:
                 check_reserve()
             except ReserveUnavailable as exc:
