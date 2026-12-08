@@ -5,19 +5,25 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 from PIL import Image, ImageDraw, ImageFont
+from bayreuth_icons import draw_icon, icon_for
 
 TOPICS = {
     "roads": "ДОРОГИ", "transport": "ТРАНСПОРТ", "events": "АФИША",
     "weather": "ПОГОДА", "police": "ПОЛИЦИЯ", "fire": "ПРОИСШЕСТВИЯ",
     "utilities": "ГОРОДСКИЕ СЛУЖБЫ", "city": "ГОРОД", "alerts": "ПРЕДУПРЕЖДЕНИЕ",
+    "schools": "ОБРАЗОВАНИЕ", "health": "ЗДОРОВЬЕ", "community": "РАЙОН",
+    "district": "РАЙОН", "waste": "ГОРОДСКИЕ СЛУЖБЫ",
 }
 COLORS = {
     "urgent": ("#a51c27", "СРОЧНО"),
     "major": ("#eab52d", "ВАЖНО"),
     "normal": ("#245582", ""),
 }
-NORMAL_COLORS = {"roads": "#a4611b", "events": "#297052", "transport": "#245582",
-                 "weather": "#245582", "alerts": "#245582"}
+NORMAL_COLORS = {"roads": "#a4611b", "events": "#297052", "transport": "#285b96",
+                 "weather": "#426e9a", "alerts": "#245582", "police": "#536579",
+                 "fire": "#92532c", "utilities": "#785439", "waste": "#785439",
+                 "schools": "#60568b", "health": "#327572", "city": "#245582",
+                 "community": "#426655", "district": "#426655"}
 
 
 def card_spec(topic, importance, title, place, fallback, detail=""):
@@ -28,7 +34,7 @@ def card_spec(topic, importance, title, place, fallback, detail=""):
 def news_card(post, fallback):
     importance = post.get("importance", "normal")
     topic = post.get("topic", "city")
-    if importance not in ("urgent", "major") and topic not in ("roads", "transport", "events"):
+    if importance not in ("urgent", "major") and topic not in TOPICS:
         return fallback
     return card_spec(topic, importance, post["title"], post["place"], fallback)
 
@@ -127,15 +133,17 @@ def render_card(spec):
     tag_font = font(27, True)
     draw.text((958 - draw.textlength(tag, font=tag_font), 37), tag, fill=ink, font=tag_font)
     draw.rectangle((42, 145, 49, 340), fill=accent)
+    draw_icon(draw, icon_for(topic, importance), 812, 177, 142, accent)
+    title_width = 710
     title = str(spec.get("title", ""))[:400]
     for size in (58, 54, 50, 46, 42, 38, 34):
         face = font(size, True)
-        lines = fit_lines(draw, title, face, 870)
-        if len(lines) <= 3:
+        lines = fit_lines(draw, title, face, title_width)
+        if len(lines) <= 3 and (size + 12) * len(lines) <= 202:
             break
     if len(lines) > 3:
         lines = lines[:3]
-        lines[-1] = ellipsis(draw, lines[-1] + "…", face, 870)
+        lines[-1] = ellipsis(draw, lines[-1] + "…", face, title_width)
     spacing = size + 12
     start = 147 + max(0, (190 - spacing * len(lines)) // 2)
     for i, line in enumerate(lines):

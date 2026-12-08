@@ -486,12 +486,13 @@ class AuditSafetyTests(unittest.TestCase):
 
 
 class VisualTests(unittest.TestCase):
-    def test_dynamic_cards_render_and_keep_ordinary_covers(self):
+    def test_dynamic_cards_render_and_keep_unknown_fallback(self):
         import io
         from PIL import Image
         from bayreuth_cards import news_card, render_card, is_card
         ordinary = {**POST, "topic": "city", "importance": "normal"}
-        self.assertEqual(news_card(ordinary, "cover:city"), "cover:city")
+        self.assertTrue(is_card(news_card(ordinary, "cover:city")))
+        self.assertEqual(news_card({**ordinary, "topic": "unknown"}, "cover:city"), "cover:city")
         for importance in ("normal", "major", "urgent"):
             spec = news_card({**POST, "importance": importance}, "cover:roads")
             self.assertTrue(is_card(spec))
@@ -540,12 +541,50 @@ class DesignPreviewTests(unittest.TestCase):
         with patch("main.env", side_effect=lambda key, default="": {"ADMIN_CHAT_ID": "admin", "TELEGRAM_BOT_TOKEN": "test"}.get(key, default)), patch("main.Telegram") as tg, patch("main.render_card") as render:
             tg.return_value.photo.return_value = {"message_id": 42}
             self.assertEqual(design_preview(), 0)
-            render.assert_called_once()
+            self.assertEqual(render.call_count, 3)
+            self.assertEqual(tg.return_value.photo.call_count, 3)
             args = tg.return_value.photo.call_args.args
             self.assertEqual(args[0], "admin")
             self.assertIn("ТЕСТ ОФОРМЛЕНИЯ", args[1])
             self.assertTrue(all("callback_data" not in b for row in args[3] for b in row))
             tg.return_value.send.assert_not_called()
+
+
+class PictogramTests(unittest.TestCase):
+    def test_all_twelve_icons_visible_and_distinct(self):
+        from PIL import Image, ImageDraw
+        from bayreuth_icons import ICON_NAMES, draw_icon
+        results = set()
+        for name in ICON_NAMES:
+            im = Image.new("RGB", (200, 200), "#172637")
+            draw_icon(ImageDraw.Draw(im), name, 25, 25, 150, "#eab52d")
+            self.assertGreater(sum(pixel != (23, 38, 55) for pixel in im.getdata()), 200, name)
+            self.assertEqual(im.getpixel((0, 0)), (23, 38, 55))
+            results.add(im.tobytes())
+        self.assertEqual(len(results), 12)
+
+    def test_topic_and_priority_mapping(self):
+        from bayreuth_icons import icon_for
+        self.assertEqual(icon_for("alerts", "urgent"), "siren")
+        self.assertEqual(icon_for("alerts", "major"), "warning")
+        self.assertEqual(icon_for("roads", "major"), "roads")
+        self.assertEqual(icon_for("waste", "normal"), "utilities")
+        self.assertEqual(icon_for("community", "normal"), "city")
+
+    def test_card_reserved_icon_column(self):
+        import io
+        from PIL import Image
+        from bayreuth_cards import card_spec, render_card, COLORS
+        for topic in ("roads", "transport", "events", "weather", "police", "fire",
+                      "utilities", "schools", "health", "city", "alerts", "community"):
+            spec = card_spec(topic, "major", "Очень длинный заголовок " * 12,
+                             "Байройт", "cover:city")
+            im = Image.open(io.BytesIO(render_card(spec)))
+            self.assertEqual(im.size, (1000, 500))
+            colors = im.crop((812, 177, 955, 320)).getcolors(100000)
+            self.assertTrue(any(rgb == (234,181,45) for _, rgb in colors), topic)
+            self.assertFalse(any(rgb == (255,255,255) for _, rgb in colors), topic)
+            self.assertEqual(im.getpixel((1,1)), (234,181,45))
 
 
 if __name__ == "__main__":

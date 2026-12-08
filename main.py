@@ -28,18 +28,23 @@ def design_preview():
     admin = env("ADMIN_CHAT_ID")
     if not admin or not env("TELEGRAM_BOT_TOKEN"):
         raise ValueError("Missing Telegram settings")
-    spec = card_spec("roads", "major", "Пример оформления дорожной новости",
-                     "Байройт · тест дизайна", "cover:roads", "НЕ РЕАЛЬНОЕ СОБЫТИЕ")
-    render_card(spec)
+    samples = [
+        ("roads", "major", "Пример оформления дорожной новости", "cover:roads"),
+        ("transport", "normal", "Пример изменения автобусных маршрутов", "cover:transport"),
+        ("events", "normal", "Пример городской афиши", "cover:events"),
+    ]
     text = ("🧪 <b>ТЕСТ ОФОРМЛЕНИЯ · БАЙРОЙТ 24</b>\n\n"
-            "Так будет выглядеть важная городская новость: цветная карточка, "
-            "короткий текст и кнопка источника. Это только демонстрация, "
-            "не сообщение о реальном событии.")
-    result = Telegram().photo(admin, text, spec,
-                              public_buttons(text, "https://www.bayreuth.de/"))
-    log("Design preview delivered: message_id=" + str(result["message_id"]))
+            "Демонстрация новой тематической пиктограммы. "
+            "Это не сообщение о реальном событии.")
+    tg = Telegram()
+    for topic, importance, title, fallback in samples:
+        spec = card_spec(topic, importance, title, "Байройт · тест дизайна",
+                         fallback, "НЕ РЕАЛЬНОЕ СОБЫТИЕ")
+        render_card(spec)
+        result = tg.photo(admin, text, spec,
+                          public_buttons(text, "https://www.bayreuth.de/"))
+        log("Design preview delivered: message_id=" + str(result["message_id"]))
     return 0
-
 
 def main():
     if env("GITHUB_EVENT_NAME") == "push":
