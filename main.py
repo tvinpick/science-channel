@@ -6,7 +6,7 @@ import time
 
 from bayreuth_news import list_candidates, choose, get_article, prepare_local, render_local, priority_rank
 from bayreuth_covers import cover_for
-from bayreuth_cards import news_card
+from bayreuth_cards import news_card, card_spec, render_card
 from bayreuth_alerts import check_alerts
 from bayreuth_weather import send_forecast
 from science_editor import Gemini
@@ -23,11 +23,32 @@ def migrate_pending(state):
             archived[pid] = state["pending"].pop(pid)
 
 
+def design_preview():
+    """Private, explicitly synthetic preview; no approvals, state changes or AI."""
+    admin = env("ADMIN_CHAT_ID")
+    if not admin or not env("TELEGRAM_BOT_TOKEN"):
+        raise ValueError("Missing Telegram settings")
+    spec = card_spec("roads", "major", "Пример оформления дорожной новости",
+                     "Байройт · тест дизайна", "cover:roads", "НЕ РЕАЛЬНОЕ СОБЫТИЕ")
+    render_card(spec)
+    text = ("🧪 <b>ТЕСТ ОФОРМЛЕНИЯ · БАЙРОЙТ 24</b>\n\n"
+            "Так будет выглядеть важная городская новость: цветная карточка, "
+            "короткий текст и кнопка источника. Это только демонстрация, "
+            "не сообщение о реальном событии.")
+    result = Telegram().photo(admin, text, spec,
+                              public_buttons(text, "https://www.bayreuth.de/"))
+    log("Design preview delivered: message_id=" + str(result["message_id"]))
+    return 0
+
+
 def main():
-    if (env("GITHUB_EVENT_NAME") == "push" and
-            (ROOT / "requests" / "preview.txt").read_text(encoding="utf-8").strip() == "audit-only"):
-        log("Audit only: no Telegram or Gemini calls")
-        return 0
+    if env("GITHUB_EVENT_NAME") == "push":
+        marker = (ROOT / "requests" / "preview.txt").read_text(encoding="utf-8").strip()
+        if marker == "audit-only":
+            log("Audit only: no Telegram or Gemini calls")
+            return 0
+        if marker.startswith("design-preview:"):
+            return design_preview()
     target = env("TARGET", "review")
     if target not in ("admin", "review"):
         raise ValueError("Invalid TARGET")
@@ -137,6 +158,7 @@ def main():
         except Exception as exc:
             log("Ошибка отправки: " + type(exc).__name__)
             return 1
+    log("Байройт 24: ни один материал не прошёл контроль; новость не отправлена")
     if preview:
         tg.notify("Байройт 24: ни один материал не прошёл контроль. Подробности в Actions.")
     return 0

@@ -534,5 +534,19 @@ class VisualTests(unittest.TestCase):
         self.assertEqual(call.call_args.kwargs["text"], text)
 
 
+class DesignPreviewTests(unittest.TestCase):
+    def test_preview_private_no_approval(self):
+        from main import design_preview
+        with patch("main.env", side_effect=lambda key, default="": {"ADMIN_CHAT_ID": "admin", "TELEGRAM_BOT_TOKEN": "test"}.get(key, default)), patch("main.Telegram") as tg, patch("main.render_card") as render:
+            tg.return_value.photo.return_value = {"message_id": 42}
+            self.assertEqual(design_preview(), 0)
+            render.assert_called_once()
+            args = tg.return_value.photo.call_args.args
+            self.assertEqual(args[0], "admin")
+            self.assertIn("ТЕСТ ОФОРМЛЕНИЯ", args[1])
+            self.assertTrue(all("callback_data" not in b for row in args[3] for b in row))
+            tg.return_value.send.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
