@@ -257,10 +257,15 @@ def police_feed_rows(content, name, feed_url, today, seen):
     if not feed.version or (feed.bozo and not feed.entries):
         raise ValueError("Invalid police RSS")
     found = {}
+    rejected = dict(path=0, duplicate=0, geography=0, date=0, title=0)
     general = "rss_aktuelle_mitteilungen" in feed_url
     for entry in feed.entries[:80]:
         link = canonical_url(urljoin(feed_url, entry.get("link", "")))
-        if not article_path("police", link) or link in seen or link in found:
+        if not article_path("police", link):
+            rejected["path"] += 1
+            continue
+        if link in seen or link in found:
+            rejected["duplicate"] += 1
             continue
         title = clean(BeautifulSoup(entry.get("title", ""), "html.parser").get_text(" ", strip=True))
         summary = clean(BeautifulSoup(entry.get("summary", ""), "html.parser").get_text(" ", strip=True))
@@ -270,6 +275,7 @@ def police_feed_rows(content, name, feed_url, today, seen):
         if general and not any(re.search(r"(?<!\w)" + re.escape(place) + r"(?!\w)",
                                         title + " " + summary + " " + tags, re.I)
                                for place in PLACES):
+            rejected["geography"] += 1
             continue
         stamp = entry.get("published_parsed") or entry.get("updated_parsed")
         day = None
@@ -277,14 +283,18 @@ def police_feed_rows(content, name, feed_url, today, seen):
             try:
                 day = dt.datetime(*stamp[:6], tzinfo=dt.timezone.utc).astimezone(TZ).date()
             except (TypeError, ValueError):
+                rejected["date"] += 1
                 continue
         if day is not None and not fresh(day, today):
+            rejected["date"] += 1
             continue
         if len(title) < 8:
+            rejected["title"] += 1
             continue
         found[link] = {"source": name, "url": link, "kind": "police",
                        "title": title[:350], "summary": summary[:700],
                        "date": day.isoformat() if day else ""}
+    log(f"{name}: RSS entries={len(feed.entries)}, rejected={rejected}, accepted={len(found)}")
     return sorted(found.values(), key=lambda row: row["date"], reverse=True)[:12]
 
 
@@ -343,6 +353,20 @@ def list_candidates(state):
                 log(f"{name}: нет ссылок на статьи; требуется проверка разметки или динамической загрузки")
         except Exception as exc:
             log(f"{name}: {type(exc).__name__}")
+    # A scout signal may already have disappeared from the listing. Re-read
+    # its original official article, never the scout's generated summary.
+    for record in reversed(state.get("scout_handoffs", [])):
+        link = canonical_url(record.get("url", ""))
+        if not link or link in seen:
+            continue
+        for name, _, kind in SOURCES:
+            kind = "police" if kind == "police_rss" else kind
+            if article_path(kind, link):
+                items.insert(0, {"source": name, "url": link, "kind": kind,
+                                 "title": record.get("title", "")[:350],
+                                 "summary": "", "date": "", "scout_handoff": True})
+                seen.add(link)
+                break
     # Keep every source represented; the previous global 60-item cut could
     # silently discard all newly added sources.
     return items

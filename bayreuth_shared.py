@@ -136,8 +136,7 @@ class SharedHistory:
         legacy = doc["legacy"]
         # A scout signal is a handoff, not a publication. The editor must
         # re-audit it, then atomically claim the existing record.
-        claimable = [r for r in records if owner == "editor" and r.get("owner") == "scout"
-                     and r.get("status") == "scout" and (r.get("fp") == fp or r.get("url") == url
+        claimable = [r for r in records if owner == "editor" and scout_handoff(r) and (r.get("fp") == fp or r.get("url") == url
                      or similar_title(r.get("event", ""), post["event"]))]
         if len(claimable) > 1:
             return None
@@ -175,10 +174,20 @@ class SharedHistory:
             return None
         return record
 
+def scout_handoff(record, now=None):
+    """Recover a scout reservation after its workflow's 20 minute timeout."""
+    now = time.time() if now is None else now
+    created = record.get("created")
+    return record.get("owner") == "scout" and (
+        record.get("status") == "scout" or
+        (record.get("status") == "reserved" and isinstance(created, (int, float))
+         and 0 < created <= now - 1800))
+
+
 def scan_state(state, doc, owner="editor"):
     s = copy.deepcopy(state)
     records = [r for r in doc["records"] if not (owner == "editor" and
-               r.get("owner") == "scout" and r.get("status") == "scout")]
+               scout_handoff(r))]
     published = {r.get("url") for r in records if r.get("status") == "published" and valid_link(r.get("link"))}
     blocked = {r.get("url") for r in records if r.get("status") != "published"}
     revisit = published - blocked
@@ -189,6 +198,7 @@ def scan_state(state, doc, owner="editor"):
         s[field] = list(dict.fromkeys(v for v in values if isinstance(v,str) and v))
     s["urls"] = [u for u in s["urls"] if u not in revisit]
     s["shared_revisit"] = sorted(revisit)
+    s["scout_handoffs"] = [r for r in doc["records"] if owner == "editor" and scout_handoff(r)][-10:]
     s["shared_records"] = [{k:r.get(k,"") for k in ("id","url","title","event","place","topic","summary","status","link","created")}
                            for r in records[-80:]]
     return s

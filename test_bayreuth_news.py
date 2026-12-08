@@ -791,5 +791,15 @@ class DurableDeliveryRegression(unittest.TestCase):
         self.assertFalse(draft_expired({"created": now - 60, "topic": "alert", "alert_expires": now - 1,
                                         "delivery_uncertain": True}, now))
 
+class ScoutRecoveryRegression(unittest.TestCase):
+    def test_only_stale_scout_reservation_is_recoverable(self):
+        from bayreuth_shared import scout_handoff
+        record = {"owner": "scout", "status": "reserved", "created": 1000}
+        self.assertFalse(scout_handoff(record, now=2000))
+        self.assertTrue(scout_handoff(record, now=2800))
+        self.assertFalse(scout_handoff(dict(record, owner="editor"), now=4000))
+        self.assertFalse(scout_handoff(dict(record, status="published"), now=4000))
+
+
 if __name__ == "__main__":
     unittest.main()
