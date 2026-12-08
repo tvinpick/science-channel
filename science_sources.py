@@ -1,27 +1,19 @@
-"""Science Channel 2.0: configuration, state and article collection."""
-import calendar
+"""Bayreuth 24: shared configuration and event history."""
 import hashlib
 import html
 import json
 import os
 import re
 import subprocess
-import time
-from collections import defaultdict, deque
-from dataclasses import dataclass
 from difflib import SequenceMatcher
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-import feedparser
-import requests
-import trafilatura
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent
 STATE_PATH = ROOT / "state" / "posted.json"
-SOURCES_PATH = ROOT / "sources.txt"
-UA = "ScienceChannel/2.0 (RSS news reader)"
+UA = "Bayreuth24/1.0 (local news reader)"
 LOG = []
 
 
@@ -80,25 +72,6 @@ def similar_title(a, b):
     sa, sb = set(a.split()), set(b.split())
     return (len(sa & sb) >= 4 and len(sa & sb) / len(sa | sb) >= .7
             or min(len(a), len(b)) >= 35 and SequenceMatcher(None, a, b).ratio() >= .88)
-
-
-@dataclass
-class Candidate:
-    source: str
-    url: str
-    title: str
-    summary: str
-    feed_body: str = ""
-    image: str = ""
-
-
-@dataclass
-class Article:
-    candidate: Candidate
-    text: str
-    url: str
-    image: str = ""
-    extraction: str = "article"
 
 
 def load_state(preview=False):
@@ -182,102 +155,3 @@ def draft_id(url):
     return hashlib.sha256(url.encode("utf-8")).hexdigest()[:20]
 
 
-def collect(state, max_age_hours=72):
-    sources = []
-    for line in SOURCES_PATH.read_text(encoding="utf-8").splitlines():
-        if line.strip() and not line.lstrip().startswith("#") and "|" in line:
-            name, url = (x.strip() for x in line.split("|", 1))
-            if public_url(url):
-                sources.append((name, url))
-    seen = known_urls(state)
-    titles = history(state)["titles"]
-    by_source = defaultdict(deque)
-    now = time.time()
-    for name, url in sources:
-        try:
-            res = requests.get(url, headers={"User-Agent": UA}, timeout=(5, 15))
-            res.raise_for_status()
-            entries = feedparser.parse(res.content).entries
-        except Exception as exc:
-            log(f"RSS {name}: {type(exc).__name__}")
-            continue
-        for e in entries[:40]:
-            link = canonical_url(e.get("link", ""))
-            title = html_text(e.get("title", ""))
-            ts = e.get("published_parsed") or e.get("updated_parsed")
-            if not link or link in seen or not title or not ts:
-                continue
-            age = now - calendar.timegm(ts)
-            if age > max_age_hours * 3600 or age < -3600:
-                continue
-            if any(similar_title(title, t) for t in titles):
-                continue
-            summary = html_text(e.get("summary", ""))
-            body = max((html_text(x.get("value", "")) for x in e.get("content", [])),
-                       key=len, default="")
-            image = ""
-            for m in e.get("media_content", []) + e.get("media_thumbnail", []):
-                if public_url(m.get("url", "")) and m.get("medium", "image") == "image":
-                    image = m["url"]
-                    break
-            by_source[name].append(Candidate(name, link, title, summary[:600], body[:24000], image))
-            seen.add(link)
-            titles.append(title)
-            if len(by_source[name]) >= 5:
-                break
-        log(f"RSS {name}: {len(by_source[name])} новых кандидатов")
-    result = []
-    while any(by_source.values()) and len(result) < 60:
-        for q in by_source.values():
-            if q and len(result) < 60:
-                result.append(q.popleft())
-    return result
-
-
-def enough_text(text):
-    return len(text) >= 1200 and len(text.split()) >= 150
-
-
-def fetch_article(candidate):
-    text, image, url = "", candidate.image, candidate.url
-    try:
-        response = requests.get(candidate.url, headers={"User-Agent": UA}, timeout=(7, 22))
-        response.raise_for_status()
-        if not public_url(response.url):
-            raise ValueError("Invalid redirect")
-        url = canonical_url(response.url)
-        page = response.text
-        soup = BeautifulSoup(page, "html.parser")
-        text = clean(trafilatura.extract(page, include_comments=False, include_tables=False) or "")
-        if not enough_text(text):
-            alternatives = [text]
-            for script in soup.find_all("script", type="application/ld+json"):
-                try:
-                    data = json.loads(script.string or script.get_text())
-                    stack = [data]
-                    while stack:
-                        obj = stack.pop()
-                        if isinstance(obj, dict):
-                            if isinstance(obj.get("articleBody"), str):
-                                alternatives.append(html_text(obj["articleBody"]))
-                            stack.extend(v for v in obj.values() if isinstance(v, (dict, list)))
-                        elif isinstance(obj, list):
-                            stack.extend(obj)
-                except (ValueError, TypeError):
-                    continue
-            text = max(alternatives, key=len)
-        for key in ("og:image", "twitter:image"):
-            tag = soup.find("meta", attrs={"property": key}) or soup.find("meta", attrs={"name": key})
-            if tag and public_url(tag.get("content", "")):
-                image = tag["content"]
-                break
-    except Exception as exc:
-        log(f"Статья {candidate.source}: {type(exc).__name__}")
-    extraction = "article"
-    if not enough_text(text) and enough_text(candidate.feed_body):
-        text = candidate.feed_body
-        extraction = "full_rss"
-    if not enough_text(text):
-        log("Отклонено: недостаточно полного исходного текста")
-        return None
-    return Article(candidate, text[:24000], url, image, extraction)

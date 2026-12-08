@@ -1,4 +1,4 @@
-"""Science Channel 2.0: Telegram presentation and existing approval protocol."""
+"""Bayreuth 24: Telegram delivery and editorial approval."""
 import html
 import json
 import re
@@ -8,7 +8,6 @@ import requests
 from bs4 import BeautifulSoup
 
 from bayreuth_covers import cover_path
-from science_editor import topic_style
 from science_sources import UA, env, log, public_url, remember, save_state
 
 
@@ -18,21 +17,6 @@ class TelegramRejected(RuntimeError):
 
 class MediaUnavailable(RuntimeError):
     """Photo could not be obtained before attempting to send it."""
-
-
-def render(post, article):
-    emoji, hashtag = topic_style(post["topic"], post["title"])
-    esc = html.escape
-    parts = [f"{emoji} <b>{esc(post['title'].strip())}</b>"]
-    parts += [esc(p.strip()) for p in post["paragraphs"] if p.strip()]
-    if post.get("ending", "").strip():
-        parts.append(esc(post["ending"].strip()))
-    parts.append(f'Источник: <a href="{esc(article.url, quote=True)}">{esc(article.candidate.source)}</a>')
-    parts.append(hashtag)
-    signature = env("SIGNATURE")
-    if signature:
-        parts.append(esc(signature))
-    return "\n\n".join(parts)
 
 
 def visible_length(text):
