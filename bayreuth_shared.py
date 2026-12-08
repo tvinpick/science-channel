@@ -107,6 +107,8 @@ class SharedHistory:
                 raise SharedUnavailable("Запись события отсутствует")
             if record.get("status") == "published" and status != "published":
                 return
+            if status == "scout" and (record.get("owner") != "scout" or record.get("status") != "reserved"):
+                return
             record["status"] = status
             if status == "published" and valid_link(link):
                 record["link"] = link
@@ -132,11 +134,21 @@ class SharedHistory:
         if previous and parent is None:
             return None
         legacy = doc["legacy"]
-        if fp in legacy.get("fps", []) or any(r.get("fp") == fp for r in records):
+        # A scout signal is a handoff, not a publication. The editor must
+        # re-audit it, then atomically claim the existing record.
+        claimable = [r for r in records if owner == "editor" and r.get("owner") == "scout"
+                     and r.get("status") == "scout" and (r.get("fp") == fp or r.get("url") == url
+                     or similar_title(r.get("event", ""), post["event"]))]
+        if len(claimable) > 1:
+            return None
+        claim = claimable[0] if claimable else None
+        if fp in legacy.get("fps", []) or any(r is not claim and r.get("fp") == fp for r in records):
             return None
         if not parent and url in legacy.get("urls", []):
             return None
         for r in records:
+            if r is claim:
+                continue
             same = r.get("url") == url or similar_title(r.get("event", ""), post["event"])
             if not same:
                 continue
@@ -152,15 +164,21 @@ class SharedHistory:
                   "topic": post["topic"], "summary": "\n".join(post["paragraphs"])[:2000],
                   "status": "reserved", "owner": owner, "created": time.time(),
                   "previous": previous, "link": ""}
-        records.append(record)
+        if claim is not None:
+            record["id"] = claim["id"]
+            record["scout_origin"] = copy.deepcopy(claim)
+            records[records.index(claim)] = record
+        else:
+            records.append(record)
         if not self.write(doc, expected_sha):
             log("Общая история: конфликт записи, новость отложена")
             return None
         return record
 
-def scan_state(state, doc):
+def scan_state(state, doc, owner="editor"):
     s = copy.deepcopy(state)
-    records = doc["records"]
+    records = [r for r in doc["records"] if not (owner == "editor" and
+               r.get("owner") == "scout" and r.get("status") == "scout")]
     published = {r.get("url") for r in records if r.get("status") == "published" and valid_link(r.get("link"))}
     blocked = {r.get("url") for r in records if r.get("status") != "published"}
     revisit = published - blocked

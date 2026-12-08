@@ -710,5 +710,42 @@ class PictogramTests(unittest.TestCase):
         self.assertFalse(update_context(state,article,{}, {**audit,"previous_id":"unknown"}))
 
 
+
+class EditorialHandoffRegression(unittest.TestCase):
+    def test_scout_signal_is_claimed_by_editor_only(self):
+        import copy
+        from unittest.mock import Mock
+        from bayreuth_shared import SharedHistory, scan_state
+        from science_sources import known_urls, article_fingerprint
+        article = {"url": "https://www.bayreuth.de/test-handoff", "title": "Test",
+                   "text": "Offizielle Nachricht zu Arbeiten in Bayreuth. " * 8}
+        post = {"event": "Straßenarbeiten in Bayreuth", "place": "Bayreuth",
+                "topic": "roads", "paragraphs": ["Ремонт."]}
+        scout = {"id": "signal", "status": "scout", "owner": "scout",
+                 "url": article["url"], "fp": article_fingerprint(article["text"]),
+                 "event": post["event"], "title": article["title"]}
+        doc = {"version": 1, "records": [scout], "legacy": {}}
+        state = {"urls": [], "pending": {}}
+        self.assertNotIn(article["url"], known_urls(scan_state(state, doc)))
+        self.assertIn(article["url"], known_urls(scan_state(state, doc, owner="scout")))
+        shared = SharedHistory.__new__(SharedHistory)
+        shared.sha = "base"
+        shared.read = lambda: copy.deepcopy(doc)
+        shared.write = Mock(return_value=True)
+        self.assertIsNone(shared.reserve(article, post, "scout", "base"))
+        record = shared.reserve(article, post, "editor", "base")
+        self.assertEqual(record["id"], "signal")
+        self.assertEqual(record["status"], "reserved")
+        self.assertEqual(record["owner"], "editor")
+        self.assertEqual(record["scout_origin"]["owner"], "scout")
+        committed = shared.write.call_args.args[0]
+        self.assertEqual(len(committed["records"]), 1)
+        self.assertIn(article["url"], known_urls(scan_state(state, committed)))
+        shared.read = lambda: copy.deepcopy(committed)
+        self.assertIsNone(shared.reserve(article, post, "editor", "base"))
+        shared.write.reset_mock()
+        shared.mark("signal", "scout")
+        shared.write.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()

@@ -235,13 +235,14 @@ def semantic_key(alert):
     return hashlib.sha256(json.dumps(payload, ensure_ascii=False).encode()).hexdigest()
 
 
-def alert_block(alert, number=None):
+def alert_block(alert, number=None, show_name=True):
     esc = html.escape
     level, rank = SEVERITY[alert["severity"]]
     known = hazard(alert)
     name = known[0] if known else alert["headline"]
     marker = {0: "🔴", 1: "🔴", 2: "🟡", 3: "⚠️"}[rank]
-    rows = [f"{marker} <b>{esc(name)} — {level.lower()}</b>",
+    heading = f"{esc(name)} — {level.lower()}" if show_name else level.lower().capitalize()
+    rows = [f"{marker} <b>{heading}</b>",
             esc(region_text(alert)) + " · <b>" + short_period(alert) + "</b>"]
     explicit = local_area_text(alert)
     if explicit:
@@ -256,8 +257,12 @@ def render_group(alerts):
     rank = min(SEVERITY[a["severity"]][1] for a in alerts)
     all_dwd = all(is_dwd(a) for a in alerts)
     title = "⚠️ Предупреждение DWD" if all_dwd else "⚠️ Официальное предупреждение"
+    names = [hazard(a)[0] if hazard(a) else a["headline"] for a in alerts]
+    same_name = len(alerts) > 1 and len(set(names)) == 1
+    if same_name:
+        title += ": " + html.escape(names[0])
     blocks = [f"<b>{title}</b>"]
-    blocks.extend(alert_block(a) for a in alerts)
+    blocks.extend(alert_block(a, show_name=not same_name) for a in alerts)
     blocks.append("Источник: " + html.escape("DWD / NINA" if all_dwd else alerts[0]["source"] + " / NINA") + ". Точные границы — по ссылкам.")
     blocks.append("#Байройт24 #Предупреждение")
     image = "cover:urgent" if rank <= 1 else ("cover:weather" if all_dwd else "cover:important")
