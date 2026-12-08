@@ -961,5 +961,51 @@ class EditorialStatsRegression(unittest.TestCase):
         self.assertIn("Редактор: событие неактуально: 1", text)
         self.assertIn("Попыток проверки оригиналов: 2", text)
 
+class WebhookApprovalRegression(unittest.TestCase):
+    def test_inactive_queue_keeps_polling(self):
+        from approval_queue import ApprovalQueue
+        tg = Mock()
+        tg.call.return_value = {"url": ""}
+        with patch("approval_queue.env", side_effect=lambda key: {"APPROVAL_QUEUE_URL":"https://example.workers.dev", "APPROVAL_QUEUE_TOKEN":"x"*32}.get(key,"")):
+            self.assertIsNone(ApprovalQueue.active(tg))
+            tg.call.assert_called_once_with("getWebhookInfo")
+
+    def test_foreign_webhook_fails_closed(self):
+        from approval_queue import ApprovalQueue
+        tg = Mock()
+        tg.call.return_value = {"url": "https://other.example/telegram"}
+        with patch("approval_queue.env", side_effect=lambda key: {"APPROVAL_QUEUE_URL":"https://example.workers.dev", "APPROVAL_QUEUE_TOKEN":"x"*32}.get(key,"")):
+            with self.assertRaises(RuntimeError):
+                ApprovalQueue.active(tg)
+
+    def test_webhook_queue_replay_does_not_repeat_publication(self):
+        import time
+        from science_telegram import process_approvals
+        draft = {"created": time.time(), "text":"Test", "link":"https://www.bayreuth.de/test",
+                 "edition":"bayreuth24", "shared_id":"p"}
+        state = {"pending":{"p":draft}, "tg_offset":10, "urls":[], "titles":[],
+                 "events":[], "topics":[], "sources":[]}
+        queue, tg, shared = Mock(), Mock(), Mock()
+        queue.updates.return_value = [{"update_id":100, "callback_query":{"from":{"id":123},
+                                       "data":"pub:p", "id":"test"}}]
+        tg.send.return_value = {"message_id":7,"chat":{"username":"test_channel"}}
+        with patch("approval_queue.ApprovalQueue.active", return_value=queue), patch("science_telegram.checkpoint_state"), patch("science_telegram.save_state"):
+            process_approvals(tg,state,"123","456",shared)
+            process_approvals(tg,state,"123","456",shared)
+        tg.send.assert_called_once()
+        self.assertEqual(state["tg_offset"],10)
+        self.assertEqual(queue.ack.call_count,2)
+
+    def test_queue_not_acknowledged_if_checkpoint_fails(self):
+        from science_telegram import process_approvals
+        queue, tg = Mock(), Mock()
+        queue.updates.return_value = [{"update_id":100, "callback_query":{"from":{"id":999},"data":"pub:p","id":"test"}}]
+        state = {"pending":{}, "tg_offset":0}
+        with patch("approval_queue.ApprovalQueue.active",return_value=queue), patch("science_telegram.checkpoint_state",side_effect=RuntimeError):
+            with self.assertRaises(RuntimeError):
+                process_approvals(tg,state,"123","456")
+        queue.ack.assert_not_called()
+        tg.send.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()

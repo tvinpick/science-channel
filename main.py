@@ -51,8 +51,10 @@ def design_preview():
 
 def main():
     review_smoke = False
+    approval_push = False
     if env("GITHUB_EVENT_NAME") == "push":
         marker = (ROOT / "requests" / "preview.txt").read_text(encoding="utf-8").strip()
+        approval_push = marker == "approvals-only:2026-12-08"
         review_smoke = marker in ("review-smoke:2026-12-08", "review-news-check:2026-12-08")
         if marker.startswith("shared-check:"):
             SharedHistory().check("editor")
@@ -143,7 +145,7 @@ def main():
     if env("GITHUB_ACTIONS") == "true" and env("GITHUB_REF_NAME") != "main":
         target = "admin"
     preview = target == "admin"
-    approvals_only = len(sys.argv) > 1 and sys.argv[1] == "approvals"
+    approvals_only = approval_push or (len(sys.argv) > 1 and sys.argv[1] == "approvals")
     if preview and approvals_only:
         return 0
     admin, channel = env("ADMIN_CHAT_ID"), env("TELEGRAM_CHANNEL_ID")

@@ -188,10 +188,14 @@ def process_approvals(tg, state, admin, channel, shared=None):
         return draft.get("shared_id", pid) if draft.get("edition") == "bayreuth24" else ""
     if not admin:
         return
-    updates = tg.call("getUpdates", offset=state["tg_offset"], timeout=0,
+    from approval_queue import ApprovalQueue
+    queue = ApprovalQueue.active(tg)
+    updates = queue.updates() if queue else tg.call("getUpdates", offset=state["tg_offset"], timeout=0,
                       allowed_updates=["callback_query"])
+    log(f"Одобрения: получено {len(updates)} ({'webhook' if queue else 'polling'})")
     for update in updates:
-        state["tg_offset"] = update["update_id"] + 1
+        if not queue:
+            state["tg_offset"] = update["update_id"] + 1
         q = update.get("callback_query", {})
         if str(q.get("from", {}).get("id")) != str(admin):
             continue
@@ -233,6 +237,7 @@ def process_approvals(tg, state, admin, channel, shared=None):
                 checkpoint_state(state)
                 sync(rid, "published", link)
                 label, note = "✅ Опубликовано", "Опубликовано"
+                log("Одобрение: публикация подтверждена " + link)
             except Exception as exc:
                 log("Ошибка одобрения: " + type(exc).__name__)
                 note = "Публикация не подтверждена; проверьте канал перед повтором"
@@ -259,4 +264,11 @@ def process_approvals(tg, state, admin, channel, shared=None):
             state["pending"].pop(pid, None)
             remember(state, draft)
             sync(shared_id(pid, draft), "expired")
-    save_state(state)
+    if queue and updates:
+        # Acknowledge only after the resulting state is durable. Replays are
+        # safe because published/rejected drafts are gone or delivery is locked.
+        checkpoint_state(state)
+        queue.ack([u["update_id"] for u in updates])
+        log("Одобрения: очередь подтверждена")
+    else:
+        save_state(state)
