@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import Mock, patch
 from bs4 import BeautifulSoup
 from bayreuth_services import collect_services, selected_services, public_phone, render_services
-from bayreuth_alerts import dashboard_ids, parse_detail, scan_alerts, render_alert, check_alerts
+from bayreuth_alerts import dashboard_ids, parse_detail, scan_alerts, render_alert, check_alerts, group_alerts, render_group, hazard
 
 from bayreuth_news import article_path, fresh, local_issues, parse_date, render_local, render_paragraph, prepare_local, street_links, priority_rank, confirmed_importance, choose
 from main import migrate_pending
@@ -53,6 +53,38 @@ class LocalTests(unittest.TestCase):
         self.assertEqual(image, "cover:urgent")
         self.assertIn("Amtliche Unwetterwarnung", text)
         self.assertIn("Stadt Bayreuth", text)
+
+    def test_ice_warnings_grouped_without_merging_scope_or_time(self):
+        now, row, detail = self.alert_fixture()
+        first = parse_detail(row["id"], detail, ["Bayreuth (город)"], "DWD", now)
+        first.update(headline="Amtliche UNWETTERWARNUNG vor GLATTEIS",
+                     areas=["Gemeinde Nordhalben, Stadt Nürnberg und 204 weitere"])
+        second = {**first, "id": "second", "key": "second", "severity": "moderate",
+                  "headline": "Amtliche WARNUNG vor MARKANTER GLÄTTE",
+                  "regions": ["Landkreis Bayreuth (район)"],
+                  "onset": first["onset"] + dt.timedelta(hours=1),
+                  "url": "https://warnung.bund.de/meldungen/second"}
+        groups = group_alerts([first, second])
+        self.assertEqual(len(groups), 1)
+        text, image = render_group(groups[0])
+        self.assertEqual(image, "cover:urgent")
+        self.assertIn("Гололёд", text)
+        self.assertIn("Сильная скользкость", text)
+        self.assertIn("Байройт (город)", text)
+        self.assertIn("район Байройт", text)
+        self.assertNotIn("Nordhalben", text)
+        self.assertNotIn("Nürnberg", text)
+        self.assertIn(first["url"], text)
+        self.assertIn(second["url"], text)
+        self.assertIn("не означает, что вся территория района затронута", text)
+        self.assertEqual(len(group_alerts([first, {**second, "headline": "Amtliche WARNUNG vor NEBEL"}])), 2)
+
+    def test_unknown_alert_not_translated_or_grouped(self):
+        now, row, detail = self.alert_fixture()
+        alert = parse_detail(row["id"], detail, ["Bayreuth (город)"], "DWD", now)
+        self.assertIsNone(hazard(alert))
+        self.assertEqual(len(group_alerts([alert, alert])), 2)
+        self.assertIn(alert["headline"], render_alert(alert)[0])
 
     def test_alert_filters(self):
         now, row, detail = self.alert_fixture()

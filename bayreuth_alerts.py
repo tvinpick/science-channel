@@ -145,26 +145,117 @@ def format_time(value):
     return value.astimezone(TZ).strftime("%d.%m.%Y, %H:%M")
 
 
-def render_alert(alert):
+# Fixed translations of recognized DWD hazard names. Unknown headlines
+# remain in German, and no instructions or risk details are invented.
+HAZARDS = {
+    "GLATTEIS": ("Гололёд", "ice"),
+    "MARKANTER GLÄTTE": ("Сильная скользкость дорог и тротуаров", "ice"),
+    "MARKANTE GLÄTTE": ("Сильная скользкость дорог и тротуаров", "ice"),
+    "GLÄTTE": ("Скользкие дороги и тротуары", "ice"),
+    "FROST": ("Заморозки", "frost"),
+    "STRENGER FROST": ("Сильный мороз", "frost"),
+    "NEBEL": ("Туман", "fog"),
+    "WINDBÖEN": ("Порывы ветра", "wind"),
+    "STURMBÖEN": ("Штормовые порывы ветра", "wind"),
+    "SCHWERE STURMBÖEN": ("Сильные штормовые порывы ветра", "wind"),
+    "ORKANBÖEN": ("Ураганные порывы ветра", "wind"),
+    "GEWITTER": ("Гроза", "thunder"),
+    "STARKEM GEWITTER": ("Сильная гроза", "thunder"),
+    "SCHWEREM GEWITTER": ("Сильная гроза", "thunder"),
+    "SCHNEEFALL": ("Снегопад", "snow"),
+    "STARKEM SCHNEEFALL": ("Сильный снегопад", "snow"),
+    "STARKREGEN": ("Сильный дождь", "rain"),
+    "DAUERREGEN": ("Продолжительный дождь", "rain"),
+}
+
+
+def is_dwd(alert):
+    return alert.get("provider", "").upper() == "DWD" or "deutscher wetterdienst" in alert.get("source", "").casefold()
+
+
+def hazard(alert):
+    if not is_dwd(alert):
+        return None
+    headline = " ".join(alert["headline"].upper().split())
+    match = re.fullmatch(r"AMTLICHE (?:UNWETTERWARNUNG|WARNUNG|WARNUNG VOR EXTREMEM UNWETTER) VOR (.+)", headline)
+    return HAZARDS.get(match[1]) if match else None
+
+
+def region_text(alert):
+    labels = {
+        REGIONS["094620000000"]: "Байройт (город)",
+        REGIONS["094720000000"]: "район Байройт (Landkreis)",
+    }
+    return "; ".join(labels.get(r, r) for r in alert["regions"])
+
+
+def local_area_text(alert):
+    # A regional dashboard match is not proof of city-wide or district-wide
+    # coverage. Show only explicit, unambiguous city/district names; never
+    # infer the remaining municipalities from a truncated nationwide list.
+    hits = []
+    for area in alert["areas"]:
+        for item in re.split(r"[,;\n]", area):
+            value = item.strip()
+            if value.casefold() in {"stadt bayreuth", "kreisfreie stadt bayreuth", "landkreis bayreuth", "kreis bayreuth"}:
+                if value not in hits:
+                    hits.append(value)
+    return "; ".join(hits)
+
+
+def alert_block(alert, number=None):
     esc = html.escape
-    level, rank = SEVERITY[alert["severity"]]
-    title = "Обновление официального предупреждения" if alert["kind"] == "update" else "Официальное предупреждение"
-    areas = "; ".join(alert["areas"])
-    # Do not silently truncate official area names; link to full area when long.
-    if len(areas) > 1200:
-        areas = "Полный список затронутых территорий — в оригинале предупреждения."
-    rows = [f"<b>{title}: {level}</b>",
-            "📍 " + esc("; ".join(alert["regions"])),
-            "<b>Заголовок оригинала (DE):</b> " + esc(alert["headline"]),
-            "<b>Зона по данным ведомства:</b> " + esc(areas),
-            "<b>Начало:</b> " + format_time(alert["onset"]),
-            "<b>Действует до:</b> " + format_time(alert["expires"]),
-            "<b>Опубликовано:</b> " + format_time(alert["sent"]),
-            "Официальные инструкции и актуальный статус смотрите в оригинале.",
-            "Источник: " + esc(alert["source"]) + ' / <a href="' + esc(alert["url"], quote=True) + '">NINA — оригинал</a>',
-            "#Байройт24 #Предупреждение"]
-    image = "cover:urgent" if rank <= 1 else ("cover:weather" if alert["provider"].upper() == "DWD" else "cover:important")
-    return "\n\n".join(rows), image
+    level, _ = SEVERITY[alert["severity"]]
+    known = hazard(alert)
+    name = known[0] if known else "Официальное предупреждение"
+    if alert["kind"] == "update":
+        name = "Обновление: " + name
+    lead = f"{number}. " if number else ""
+    rows = [f"<b>{lead}{esc(name)} — {level.lower()}</b>",
+            "📍 " + esc(region_text(alert)),
+            "<b>Срок:</b> " + format_time(alert["onset"]) + " — " + format_time(alert["expires"]),
+            "<b>Опубликовано:</b> " + format_time(alert["sent"])]
+    explicit = local_area_text(alert)
+    if explicit:
+        rows.append("В списке ведомства: " + esc(explicit))
+    rows.append("Заголовок (DE): " + esc(alert["headline"]))
+    rows.append('<a href="' + esc(alert["url"], quote=True) + '">Оригинал и рекомендации</a>')
+    return "\n".join(rows)
+
+
+def render_group(alerts):
+    if not alerts:
+        raise ValueError("Empty warning group")
+    rank = min(SEVERITY[a["severity"]][1] for a in alerts)
+    all_dwd = all(is_dwd(a) for a in alerts)
+    title = "Метеопредупреждения DWD" if all_dwd else "Официальное предупреждение"
+    blocks = [f"<b>{title}</b>"]
+    blocks.extend(alert_block(a, i if len(alerts) > 1 else None) for i, a in enumerate(alerts, 1))
+    blocks.append("Зоны указаны по региональному списку NINA. Это не означает, что вся территория района затронута. Точную зону, актуальный статус и официальные рекомендации проверяйте в оригинале.")
+    blocks.append("Источник: " + html.escape("Deutscher Wetterdienst / NINA" if all_dwd else alerts[0]["source"] + " / NINA"))
+    blocks.append("#Байройт24 #Предупреждение")
+    image = "cover:urgent" if rank <= 1 else ("cover:weather" if all_dwd else "cover:important")
+    return "\n\n".join(blocks), image
+
+
+def render_alert(alert):
+    return render_group([alert])
+
+
+def group_alerts(alerts):
+    groups = []
+    for alert in alerts:
+        known = hazard(alert)
+        if known:
+            key = known[1]
+            existing = next((g for g in groups if g[0] == key and len(g[1]) < 3), None)
+            if existing is not None:
+                existing[1].append(alert)
+                continue
+            groups.append((key, [alert]))
+        else:
+            groups.append((None, [alert]))
+    return [g[1] for g in groups]
 
 
 def check_alerts(tg, state, admin, preview):
@@ -178,19 +269,22 @@ def check_alerts(tg, state, admin, preview):
     seen = {key: value for key, value in seen.items()
             if as_time(value) and as_time(value) > now - dt.timedelta(days=30)}
     sent = 0
-    for alert in alerts:
-        if alert["key"] in seen or alert["expires"] <= dt.datetime.now(dt.timezone.utc):
+    pending = [a for a in alerts if a["key"] not in seen and a["expires"] > now]
+    for group in group_alerts(pending):
+        group = [a for a in group if a["expires"] > dt.datetime.now(dt.timezone.utc)]
+        if not group:
             continue
-        text, image = render_alert(alert)
+        text, image = render_group(group)
         prefix = "🧪 ТЕСТ БАЙРОЙТ 24\n\n" if preview else "МОНИТОРИНГ NINA/DWD (для редактора)\n\n"
         try:
             tg.send(admin, prefix + text, image=image)
         except Exception as exc:
             log("NINA: ошибка отправки (" + type(exc).__name__ + ")")
             continue
-        sent += 1
+        sent += len(group)
         if not preview:
-            seen[alert["key"]] = now.isoformat()
+            for alert in group:
+                seen[alert["key"]] = now.isoformat()
             state["alert_seen"] = seen
             save_state(state)
     if not complete:
