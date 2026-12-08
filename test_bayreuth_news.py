@@ -848,9 +848,9 @@ class SharedVersionRegression(unittest.TestCase):
         url = "https://www.bayreuth.de/test-version"
         old = {"id": "published", "status": "published", "owner": "editor",
                "url": url, "event": "Straßensperrung Bayreuth", "created": 10,
-               "fp": article_fingerprint("alte Nachricht"), "link": "https://t.me/test_channel/7"}
+               "fp": article_fingerprint("alte Nachricht über die Sperrung der Straße in Bayreuth. " * 4), "link": "https://t.me/test_channel/7"}
         rejected = dict(old, id="rejected", status="rejected", previous="published",
-                        fp=article_fingerprint("abgelehntes Update"), created=20, link="")
+                        fp=article_fingerprint("abgelehntes Update über die bereits bekannte Sperrung. " * 4), created=20, link="")
         doc = {"version": 1, "records": [old, rejected], "legacy": {}}
         state = {"urls": [url], "pending": {}}
         self.assertNotIn(url, known_urls(scan_state(state, doc)))
@@ -858,11 +858,11 @@ class SharedVersionRegression(unittest.TestCase):
         sh.sha = "base"
         sh.read = lambda: copy.deepcopy(doc)
         sh.write = Mock(return_value=True)
-        article = {"url": url, "title": "Neue Meldung", "text": "abgelehntes Update"}
+        article = {"url": url, "title": "Neue Meldung", "text": "abgelehntes Update über die bereits bekannte Sperrung. " * 4}
         post = {"event": old["event"], "place": "Bayreuth", "topic": "roads",
                 "paragraphs": ["Новые сроки"], "shared_previous": "published"}
         self.assertIsNone(sh.reserve(article, post, "editor", "base"))
-        article["text"] = "Die Sperrung wird bis zum 21 Dezember verlängert."
+        article["text"] = "Die Sperrung wird bis zum 21 Dezember verlängert. " * 5
         result = sh.reserve(article, post, "editor", "base")
         self.assertIsNotNone(result)
         self.assertEqual(result["previous"], "published")
