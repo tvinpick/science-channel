@@ -3,13 +3,15 @@
   "https://www.bayreuth.de/sperrungen-und-umleitungen-im-stadtgebiet-4",
   "https://www.bayreuth.de/dienststellen-nur-eingeschraenkt-erreichbar",
   "https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/muellabfuhrkalender-2027",
-  "https://www.bayreuth.de/mehr-orientierung-beim-behoerdengang"
+  "https://www.bayreuth.de/mehr-orientierung-beim-behoerdengang",
+  "https://www.bayreuth.de/bewegter-advent-in-der-region-bayreuth-schwungvoll-durch-die-winterzeit"
  ],
  "titles": [
   "Sperrungen und Umleitungen im Stadtgebiet",
   "Dienststellen nur eingeschränkt erreichbar",
   "Müllabfuhrkalender 2027",
-  "Mehr Orientierung beim Behördengang"
+  "Mehr Orientierung beim Behördengang",
+  "„Bewegter Advent“ in der Region Bayreuth"
  ],
  "topics": [],
  "sources": [],
@@ -118,6 +120,29 @@
    "alert_expires": 1796799600.0,
    "review_delivery": "sent",
    "review_message_id": 85
+  },
+  "1039eb8ad8e645a7a99ee376": {
+   "edition": "bayreuth24",
+   "text": "🎉 <b>«Движущийся адвент» в регионе Байройт</b>\n\n📍 Bayreuth\n\nРегиональные клубы, инициативы и организации могут бесплатно регистрировать свои мероприятия на портале Stadt-Land-Leben, чтобы стать частью «Движущегося адвента» 2026 года. Предложения принимаются для включения в общий предрождественский календарь активностей.\n\nИсточник (07.12.2026): <a href=\"https://www.bayreuth.de/bewegter-advent-in-der-region-bayreuth-schwungvoll-durch-die-winterzeit\">Stadt Bayreuth</a>\n\n#Байройт24 #Мероприятия",
+   "link": "https://www.bayreuth.de/bewegter-advent-in-der-region-bayreuth-schwungvoll-durch-die-winterzeit",
+   "title": "„Bewegter Advent“ in der Region Bayreuth",
+   "event": "Прием заявок на участие в «Движущемся адвенте» 2026 года в регионе Байройт на портале Stadt-Land-Leben",
+   "image": {
+    "card": 1,
+    "topic": "events",
+    "importance": "normal",
+    "title": "«Движущийся адвент» в регионе Байройт",
+    "place": "Bayreuth",
+    "fallback": "cover:events",
+    "detail": ""
+   },
+   "source": "Stadt Bayreuth",
+   "topic": "events",
+   "importance": "normal",
+   "created": 1796773217.1826286,
+   "article_fingerprint": "42af546839d4207eaa8cfb96e097142ef67c722a86f2d739aff95a6dc23a85b7",
+   "shared_id": "1039eb8ad8e645a7a99ee376",
+   "review_delivery": "uncertain"
   }
  },
  "tg_offset": 462189226,
@@ -125,13 +150,15 @@
   "Straßensperrungen und Umleitungen auf der Grünewaldstraße und in St. Georgen in Bayreuth im Dezember 2026",
   "Ограничения телефонной связи в ведомствах на Wilhelm-Pitz-Straße в Байройте 11 декабря 2026 года из-за работ на трансформаторе",
   "Публикация календаря вывоза мусора на 2027 год на сайте и в приложении Landkreis Bayreuth с 4 декабря 2026 года",
-  "Введение новой системы вызова с терминалом Check-In в Einwohner- und Wahlamt в Байройте 9 декабря 2026 года"
+  "Введение новой системы вызова с терминалом Check-In в Einwohner- und Wahlamt в Байройте 9 декабря 2026 года",
+  "Прием заявок на участие в «Движущемся адвенте» 2026 года в регионе Байройт на портале Stadt-Land-Leben"
  ],
  "article_fingerprints": [
   "d09e4558d48880ee37ed63f25e42334b6e8ac667e4d6df1f1d9cb1d2240d2187",
   "43120f21a2182cd2e0b2c5afd82aa4ce1189cbb7eafc580432f70393f0b2f3bd",
   "1e07c625b0e97beeebaea4b914f95a598473cb414b254523575e0b17bdaa2e9f",
-  "1da52536c68608015ef476d74d55468a6cf21d0c8e75ac639bf2914dcd80805a"
+  "1da52536c68608015ef476d74d55468a6cf21d0c8e75ac639bf2914dcd80805a",
+  "42af546839d4207eaa8cfb96e097142ef67c722a86f2d739aff95a6dc23a85b7"
  ],
  "legacy_science_pending": {},
  "alert_seen": {
