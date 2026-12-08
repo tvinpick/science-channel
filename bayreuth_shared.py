@@ -116,6 +116,24 @@ class SharedHistory:
                 return
         raise SharedUnavailable("Конфликт изменения общей истории")
 
+    def recover_editor(self, state, now=None):
+        """Only release a modern intent which never reached the durable outbox."""
+        now = time.time() if now is None else now
+        protected = set(state.get("pending", {})) | set(state.get("shared_updates", {}))
+        protected.update(state.get("published_messages", {}))
+        doc = copy.deepcopy(self.read())
+        changed = False
+        for row in doc["records"]:
+            if (row.get("owner") == "editor" and row.get("status") == "reserved"
+                    and row.get("outbox_protocol") == 1 and row["id"] not in protected
+                    and 0 < row.get("created", 0) <= now - 1800
+                    and row.get("fp") not in state.get("article_fingerprints", [])):
+                row["status"] = "retryable"
+                row["released_at"] = now
+                changed = True
+        if changed and not self.write(doc, self.sha):
+            raise SharedUnavailable("Конфликт восстановления резерва")
+
     def reserve(self, article, post, owner, expected_sha=None):
         # No retry against an unaudited snapshot: another writer could have
         # registered the same event with different words during the AI audit.
@@ -129,6 +147,11 @@ class SharedHistory:
         url, fp = canonical_url(article["url"]), article_fingerprint(article["text"])
         if not url or not fp:
             return None
+        reconsider = post.get("reconsidered_id")
+        rejected = next((r for r in records if r["id"] == reconsider and r.get("url") == url
+                         and r.get("status") in ("rejected", "expired")), None)
+        if reconsider and rejected is None:
+            return None
         previous = post.get("shared_previous", "")
         parent = next((r for r in records if r["id"] == previous and r.get("status") == "published" and valid_link(r.get("link"))), None)
         if previous and parent is None:
@@ -136,7 +159,7 @@ class SharedHistory:
         legacy = doc["legacy"]
         # A scout signal is a handoff, not a publication. The editor must
         # re-audit it, then atomically claim the existing record.
-        claimable = [r for r in records if owner == "editor" and scout_handoff(r) and (r.get("fp") == fp or r.get("url") == url
+        claimable = [r for r in records if owner == "editor" and (scout_handoff(r) or r.get("status") == "retryable") and (r.get("fp") == fp or r.get("url") == url
                      or similar_title(r.get("event", ""), post["event"]))]
         if len(claimable) > 1:
             return None
@@ -146,7 +169,7 @@ class SharedHistory:
         if not parent and url in legacy.get("urls", []):
             return None
         for r in records:
-            if r is claim:
+            if r is claim or (rejected and r.get("url") == url and r.get("status") in ("rejected", "expired")):
                 continue
             same = r.get("url") == url or similar_title(r.get("event", ""), post["event"])
             if not same:
@@ -166,9 +189,20 @@ class SharedHistory:
                   "topic": post["topic"], "summary": "\n".join(post["paragraphs"])[:2000],
                   "status": "reserved", "owner": owner, "created": time.time(),
                   "previous": previous, "link": ""}
+        if reconsider:
+            record["reconsidered_id"] = reconsider
+        if owner == "editor":
+            record["outbox_protocol"] = 1
         if claim is not None:
             record["id"] = claim["id"]
-            record["scout_origin"] = copy.deepcopy(claim)
+            if claim.get("status") == "retryable":
+                record["prior_reservations"] = [*claim.get("prior_reservations", []),
+                    {k: v for k, v in claim.items() if k not in ("prior_reservations", "scout_origin")}]
+                record["recovered_at"] = time.time()
+                if "scout_origin" in claim:
+                    record["scout_origin"] = claim["scout_origin"]
+            else:
+                record["scout_origin"] = copy.deepcopy(claim)
             records[records.index(claim)] = record
         else:
             records.append(record)
@@ -190,12 +224,13 @@ def scout_handoff(record, now=None):
 def scan_state(state, doc, owner="editor"):
     s = copy.deepcopy(state)
     records = [r for r in doc["records"] if not (owner == "editor" and
-               scout_handoff(r))]
+               (scout_handoff(r) or r.get("status") == "retryable"))]
     published = {r.get("url") for r in records if r.get("status") == "published" and valid_link(r.get("link"))}
     # A rejected/expired draft blocks its exact fingerprint, not every future
     # version of a URL that already has a confirmed publication.
     blocked = {r.get("url") for r in records if r.get("status") not in ("published", "rejected", "expired")}
-    revisit = published - blocked
+    rejected = {r.get("url") for r in records if r.get("status") in ("rejected", "expired")}
+    revisit = (published | rejected) - blocked
     legacy = doc["legacy"]
     for field, legacyfield, recordfield in (("urls","urls","url"), ("titles","titles","title"),
                                             ("events","events","event"), ("article_fingerprints","fps","fp")):
@@ -203,7 +238,7 @@ def scan_state(state, doc, owner="editor"):
         s[field] = list(dict.fromkeys(v for v in values if isinstance(v,str) and v))
     s["urls"] = [u for u in s["urls"] if u not in revisit]
     s["shared_revisit"] = sorted(revisit)
-    s["scout_handoffs"] = [r for r in doc["records"] if owner == "editor" and scout_handoff(r)][-10:]
+    s["scout_handoffs"] = [r for r in doc["records"] if owner == "editor" and (scout_handoff(r) or r.get("status") == "retryable")][-10:]
     s["shared_records"] = [{k:r.get(k,"") for k in ("id","url","title","event","place","topic","summary","status","link","created")}
                            for r in records[-80:]]
     return s
@@ -213,12 +248,18 @@ def update_context(state, article, post, audit):
     if records is None:
         return True
     relation = audit.get("relation")
-    if relation != "update":
+    reconsider = relation == "reconsider"
+    if relation != "update" and not reconsider:
         if relation != "new":
             return False
         return not any(similar_title(post["event"],r.get("event","")) or article["url"] == r.get("url") for r in records)
     rid = audit.get("previous_id")
     old = next((r for r in records if r["id"] == rid and r.get("status") == "published" and valid_link(r.get("link"))), None)
+    if reconsider:
+        old = next((r for r in reversed(records) if r.get("url") == article["url"]
+                    and r.get("status") in ("rejected", "expired")), None)
+        if not old or old["id"] != rid:
+            return False
     if old is None:
         return False
     quote = audit.get("change_quote")
@@ -230,6 +271,9 @@ def update_context(state, article, post, audit):
         return False
     if normalized(change) in normalized(old.get("summary","")):
         return False
+    if reconsider:
+        post["reconsidered_id"] = rid
+        return True
     post["shared_previous"] = rid
     post["previous_link"] = old["link"]
     return True

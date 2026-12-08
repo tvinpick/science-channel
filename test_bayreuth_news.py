@@ -506,6 +506,25 @@ class AuditSafetyTests(unittest.TestCase):
             self.assertEqual(router.ask("audit", {"article": {}, "post": {}})["verdict"], "fix")
             self.assertEqual(send.call_args.kwargs["json"]["model"], "nvidia/nemotron-3.5-super-vl:free")
 
+    def test_road_dateline_before_end_of_works(self):
+        from bs4 import BeautifulSoup
+        from bayreuth_news import dateline
+        page = BeautifulSoup("<h1>PRESSEMITTEILUNG 89/2026</h1><p>Bayreuth, den 20.11.26</p>"
+                             "<h2>Arbeiten bis zum 4. Dezember 2026</h2>", "html.parser")
+        self.assertEqual(dateline(page, "road_authority").isoformat(), "2026-11-20")
+
+    def test_release_only_uncheckpointed_modern_reservations(self):
+        from bayreuth_shared import SharedHistory
+        sh = SharedHistory.__new__(SharedHistory)
+        sh.sha = "base"
+        row = dict(status="reserved", owner="editor", created=10, outbox_protocol=1)
+        sh.read = lambda: {"records": [dict(row, id="absent"), dict(row, id="pending"),
+                                       dict(row, id="legacy", outbox_protocol=0)]}
+        sh.write = Mock(return_value=True)
+        sh.recover_editor({"pending": {"pending": {}}}, now=2000)
+        self.assertEqual([r["status"] for r in sh.write.call_args.args[0]["records"]],
+                         ["retryable", "reserved", "reserved"])
+
     def test_quota_no_retry(self):
         from science_editor import Gemini
         ai=Gemini()

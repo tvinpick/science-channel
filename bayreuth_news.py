@@ -219,7 +219,7 @@ def article_path(kind, url):
     host = p.hostname or ""
     path = p.path
     if kind == "city":
-        return host in ("www.bayreuth.de", "bayreuth.de") and bool(re.fullmatch(r"/[a-z0-9][a-z0-9-]+/?", path)) and path.rstrip("/") not in ("/impressum", "/datenschutz", "/kontakt", "/barrierefreiheit")
+        return host in ("www.bayreuth.de", "bayreuth.de") and bool(re.fullmatch(r"/[a-z0-9][a-z0-9-]+/?", path)) and path.rstrip("/") not in ("/impressum", "/datenschutz", "/kontakt", "/barrierefreiheit", "/bayreuth-in-bildern", "/gebaerdensprache", "/rathaus-buergerservice")
     if kind == "district":
         return host in ("www.landkreis-bayreuth.de", "landkreis-bayreuth.de") and "/pressemitteilungen/detail/" in path
     if kind in ("police", "police_rss"):
@@ -334,6 +334,13 @@ def list_candidates(state):
                     stats.count("list_duplicate")
                     continue
                 title = clean(a.get_text(" ", strip=True))
+                if kind == "city" and title.casefold() == "hier gelangen sie zum newsbeitrag":
+                    title = urlsplit(link).path.strip("/").replace("-", " ")
+                    for parent in list(a.parents)[:3]:
+                        headings = parent.select("h2, h3, h4")
+                        if len(headings) == 1:
+                            title = clean(headings[0].get_text(" ", strip=True))
+                            break
                 card = title
                 for parent in list(a.parents)[:3]:
                     ptext = clean(parent.get_text(" ", strip=True))
@@ -407,6 +414,25 @@ def list_candidates(state):
     return items
 
 
+def dateline(soup, kind):
+    if kind == "road_authority":
+        line = soup.find(string=re.compile(r"^\s*Bayreuth,\s*den\s+\d", re.I))
+        value = re.sub(r"^\s*Bayreuth,\s*den\s+", "", str(line or ""), flags=re.I)
+    elif kind == "city" and soup.h1:
+        prior = soup.h1.find_previous(string=lambda v: bool(v and v.strip()))
+        value = str(prior or "")
+    else:
+        return None
+    match = re.fullmatch(r"\s*(\d{1,2})\.(\d{1,2})\.(20\d{2}|\d{2})\s*", value)
+    if match:
+        year = int(match[3])
+        try:
+            return dt.date(year if year >= 2000 else 2000 + year, int(match[2]), int(match[1]))
+        except ValueError:
+            pass
+    return None
+
+
 def get_article(item):
     r = requests.get(item["url"], headers={"User-Agent": UA}, timeout=(5, 20))
     r.raise_for_status()
@@ -423,8 +449,8 @@ def get_article(item):
         if main:
             text = clean(main.get_text(" ", strip=True))
     # Prefer explicit published metadata, then listing date, then dated article header.
-    published = None
-    for tag in soup.select('meta[property="article:published_time"], meta[name="datePublished"], time[datetime]'):
+    published = dateline(soup, item["kind"])
+    for tag in ([] if published else soup.select('meta[property="article:published_time"], meta[name="datePublished"], time[itemprop="datePublished"][datetime]')):
         val = tag.get("content") or tag.get("datetime") or ""
         try:
             published = dt.date.fromisoformat(val[:10])
@@ -603,7 +629,7 @@ def prepare_local(ai, article, state):
             return None
         instruction = AUDIT
         if "shared_records" in state:
-            instruction += "\nВ общей истории records проверь идентичность события даже при разных языках и источниках. Верни relation: new, duplicate или update. update только для действительно существенного изменения ранее опубликованной новости, имеющей link; previous_id — ID последней подходящей опубликованной записи, material_change — что реально изменилось, change_quote — дословное подтверждение изменения из нового оригинала. Если событие уже было в предложке или у помощника, повтор без нового факта отклоняй. Не придумывай ID, URL или факты. Для нового события relation=new. В случае сомнений reject."
+            instruction += "\nВ общей истории records проверь идентичность события даже при разных языках и источниках. Верни relation: new, duplicate или update. update только для действительно существенного изменения ранее опубликованной новости, имеющей link; previous_id — ID последней подходящей опубликованной записи, material_change — что реально изменилось, change_quote — дословное подтверждение изменения из нового оригинала. Если событие уже было в предложке или у помощника, повтор без нового факта отклоняй. Не придумывай ID, URL или факты. Для существенно изменившегося ранее отклонённого или истёкшего материала с тем же URL укажи relation=reconsider, previous_id, material_change и change_quote. Для нового события relation=new. В случае сомнений reject."
         audit = ai.ask(instruction, {**data, "post": post}, temperature=0)
         if audit.get("verdict") == "reject" or audit.get("duplicate") is True or audit.get("local") is False or audit.get("current") is False:
             reason = ("audit_duplicate" if audit.get("duplicate") is True else

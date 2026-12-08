@@ -73,7 +73,7 @@ def main():
                 log("Live OpenRouter audit failed: " + str(exc))
                 return 1
             return 0
-        if marker == "audit-originals":
+        if marker.partition(":")[0] == "audit-originals":
             import json
             import requests
             from bayreuth_alerts import scan_alerts
@@ -183,6 +183,8 @@ def main():
         log("Общая история недоступна: новости отложены")
         return 0
     try:
+        if not preview:
+            shared.recover_editor(state)
         scan = scan_state(state, shared.read())
     except SharedUnavailable as exc:
         log(str(exc))
@@ -297,7 +299,7 @@ if __name__ == "__main__":
         code = main()
     except Exception as exc:
         log("Ошибка: " + type(exc).__name__)
-        if env("TELEGRAM_BOT_TOKEN"):
+        if env("TELEGRAM_BOT_TOKEN") and env("GITHUB_EVENT_NAME") != "schedule":
             Telegram().notify("Байройт 24: ошибка запуска, проверьте Actions.")
         code = 1
     finally:
