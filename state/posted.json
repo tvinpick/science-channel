@@ -1,9 +1,28 @@
 {
  "pending": {
-  "uncertain": {
-   "created": 1796810339.6532311,
-   "delivery_uncertain": true,
-   "text": "new"
+  "2a05d0070b82363a69ea2f36": {
+   "edition": "bayreuth24",
+   "text": "<b>⚠️ Предупреждение DWD</b>\n\n🟡 <b>Сильная скользкость дорог и тротуаров — предупреждение</b>\nБайройт (город); район Байройт (Landkreis) · <b>09.12, 11:00–15:00</b>\n<a href=\"https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796753520000.b1648333-37bc-40c6-b158-6d494da05515.MUL\">Зона и рекомендации</a>\n\nИсточник: DWD / NINA. Точные границы — по ссылкам.\n\n#Байройт24 #Предупреждение",
+   "image": {
+    "card": 1,
+    "topic": "alerts",
+    "importance": "major",
+    "title": "Сильная скользкость дорог и тротуаров",
+    "place": "Байройт и район · проверяйте точную зону",
+    "fallback": "cover:weather",
+    "detail": "Официальное предупреждение"
+   },
+   "link": "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796753520000.b1648333-37bc-40c6-b158-6d494da05515.MUL",
+   "title": "Amtliche WARNUNG vor MARKANTER GLÄTTE",
+   "event": "alert:2a05d0070b82363a69ea2f36",
+   "source": "Deutscher Wetterdienst",
+   "topic": "alert",
+   "created": 1796816704.666493,
+   "alert_keys": [
+    "c68b58192ff6fcc6c8c4913f1c41596cd3dbdb066ae6d0f976bda8bb04b81e2a"
+   ],
+   "alert_expires": 1796824800.0,
+   "review_delivery": "uncertain"
   }
  },
  "tg_offset": 3,
@@ -14,6 +33,19 @@
  "events": [],
  "topics": [],
  "sources": [],
- "tg_offset_at": 1796810349.6545036,
- "article_fingerprints": []
+ "tg_offset_at": 1796816701.481105,
+ "article_fingerprints": [],
+ "legacy_science_pending": {
+  "uncertain": {
+   "created": 1796816691.480058,
+   "delivery_uncertain": true,
+   "text": "new"
+  }
+ },
+ "alert_seen": {
+  "c68b58192ff6fcc6c8c4913f1c41596cd3dbdb066ae6d0f976bda8bb04b81e2a": "2026-12-09T11:45:04.666493+00:00"
+ },
+ "alert_signatures": {
+  "e46540a10947712f3b54a5216d4c0833c0c018f91494c4b37e4ad02c9d983309": "2026-12-09T11:45:04.666493+00:00"
+ }
 }
