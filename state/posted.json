@@ -21,8 +21,12 @@
   "Amtliche WARNUNG vor MARKANTER GLÄTTE",
   "„Ratgeber für alleinerziehende Familien“ neu aufgelegt"
  ],
- "topics": [],
- "sources": [],
+ "topics": [
+  "city"
+ ],
+ "sources": [
+  "Stadt Bayreuth"
+ ],
  "pending": {
   "75884f6c5facd35f3fa0": {
    "edition": "bayreuth24",
@@ -150,31 +154,6 @@
    "shared_id": "6c15d317b2eb463cbc0bcc80",
    "review_delivery": "sent",
    "review_message_id": 88
-  },
-  "eeecd1c88eca42428d250fed": {
-   "edition": "bayreuth24",
-   "text": "🏙 <b>В Байройте переиздали руководство для неполных семей</b>\n\n📍 Bayreuth\n\nГород Байройт выпустил обновлённое издание «Ratgeber für alleinerziehende Familien» — руководства для неполных семей. Брошюра содержит обзор возможной помощи, советы, правовые основы и контакты ответственных служб и организаций.\n\nБесплатно получить брошюру можно в Bürgerdiensten в Neuen Rathaus, в Rathaus II и в административном здании на <a href=\"https://www.google.com/maps/search/?api=1&amp;query=Wilhelm-Pitz-Stra%C3%9Fe%2C+Bayreuth%2C+Bayern%2C+Deutschland\">Wilhelm-Pitz-Straße</a>. Она также доступна для скачивания на сайте города, а большие тиражи можно заказать по запросу в Amt für Kinder, Jugend und Familie.\n\nИсточник (07.12.2026): <a href=\"https://www.bayreuth.de/ratgeber-fuer-alleinerziehende-familien-neu-aufgelegt-3\">Stadt Bayreuth</a>\n\n#Байройт24 #Город",
-   "link": "https://www.bayreuth.de/ratgeber-fuer-alleinerziehende-familien-neu-aufgelegt-3",
-   "title": "„Ratgeber für alleinerziehende Familien“ neu aufgelegt",
-   "event": "Переиздание городом Байройт руководства Ratgeber für alleinerziehende Familien для неполных семей с бесплатной выдачей в Bürgerdiensten и скачиванием на сайте города",
-   "image": {
-    "card": 1,
-    "topic": "city",
-    "importance": "normal",
-    "title": "В Байройте переиздали руководство для неполных семей",
-    "place": "Bayreuth",
-    "fallback": "cover:city",
-    "detail": ""
-   },
-   "source": "Stadt Bayreuth",
-   "topic": "city",
-   "importance": "normal",
-   "created": 1796830165.5814962,
-   "article_fingerprint": "3ea6fa261142f7517513a03603b4806156d41f1a79c4d6ad47afaeae08369510",
-   "shared_id": "eeecd1c88eca42428d250fed",
-   "review_delivery": "sent",
-   "review_message_id": 91,
-   "delivery_uncertain": true
   }
  },
  "tg_offset": 462189240,
@@ -231,5 +210,17 @@
     }
    }
   }
- ]
+ ],
+ "shared_updates": {
+  "eeecd1c88eca42428d250fed": {
+   "status": "published",
+   "link": "https://t.me/Bayreuth24/38"
+  }
+ },
+ "published_messages": {
+  "eeecd1c88eca42428d250fed": {
+   "link": "https://t.me/Bayreuth24/38",
+   "message_id": 38
+  }
+ }
 }
