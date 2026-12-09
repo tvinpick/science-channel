@@ -1,83 +1,19 @@
 {
  "pending": {
-  "2a05d0070b82363a69ea2f36": {
-   "edition": "bayreuth24",
-   "text": "<b>⚠️ Предупреждение DWD</b>\n\n🟡 <b>Сильная скользкость дорог и тротуаров — предупреждение</b>\nБайройт (город); район Байройт (Landkreis) · <b>09.12, 11:00–15:00</b>\n<a href=\"https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796753520000.b1648333-37bc-40c6-b158-6d494da05515.MUL\">Зона и рекомендации</a>\n\nИсточник: DWD / NINA. Точные границы — по ссылкам.\n\n#Байройт24 #Предупреждение",
-   "image": {
-    "card": 1,
-    "topic": "alerts",
-    "importance": "major",
-    "title": "Сильная скользкость дорог и тротуаров",
-    "place": "Байройт и район · проверяйте точную зону",
-    "fallback": "cover:weather",
-    "detail": "Официальное предупреждение"
-   },
-   "link": "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796753520000.b1648333-37bc-40c6-b158-6d494da05515.MUL",
-   "title": "Amtliche WARNUNG vor MARKANTER GLÄTTE",
-   "event": "alert:2a05d0070b82363a69ea2f36",
-   "source": "Deutscher Wetterdienst",
-   "topic": "alert",
-   "created": 1796820162.135232,
-   "alert_keys": [
-    "c68b58192ff6fcc6c8c4913f1c41596cd3dbdb066ae6d0f976bda8bb04b81e2a"
-   ],
-   "alert_expires": 1796824800.0,
-   "review_delivery": "sent",
-   "review_message_id": 87
-  },
-  "6c15d317b2eb463cbc0bcc80": {
-   "edition": "bayreuth24",
-   "text": "🏫 <b>Регистрация на пасхальный лагерь для детей в Байройте</b>\n\nГород Байройт и Schulhaus Nachmittagsbetreuung gGmbH организуют программу для детей с 22 по <b>25 марта 2026 года</b>.\n\n📍 Albert-Schweitzer-Mittelschule, Bayreuth\n\nЗанятия проходят с 8 до 16 часов и включают питание и творческие активности. Заявки принимаются на сайте семейного портала города Байройта.\n\nИсточник (09.12.2026): <a href=\"https://www.bayreuth.de/kinderbetreuung-in-den-osterferien-jetzt-anmelden\">Stadt Bayreuth</a>\n\n#Байройт24 #Образование",
-   "link": "https://www.bayreuth.de/kinderbetreuung-in-den-osterferien-jetzt-anmelden",
-   "title": "Kinderbetreuung in den Osterferien: Jetzt anmelden",
-   "event": "Прием заявок на детскую программу в период с 22 по 25 марта 2026 года в Albert-Schweitzer-Mittelschule в Байройте",
-   "image": {
-    "card": 1,
-    "topic": "schools",
-    "importance": "normal",
-    "title": "Регистрация на пасхальный лагерь для детей в Байройте",
-    "place": "Bayreuth",
-    "fallback": "cover:important",
-    "detail": ""
-   },
-   "source": "Stadt Bayreuth",
-   "topic": "schools",
-   "importance": "normal",
-   "created": 1796820205.4118953,
-   "article_fingerprint": "8b7883acfe958e9367809c1b542ce0174262b8783c1550d30312787eea4fa3c4",
-   "shared_id": "6c15d317b2eb463cbc0bcc80",
-   "review_delivery": "sent",
-   "review_message_id": 88
-  }
- },
- "tg_offset": 462189238,
- "urls": [
-  "https://www.bayreuth.de/old",
-  "https://www.bayreuth.de/kinderbetreuung-in-den-osterferien-jetzt-anmelden"
- ],
- "titles": [
-  "Kinderbetreuung in den Osterferien: Jetzt anmelden"
- ],
- "events": [
-  "Прием заявок на детскую программу в период с 22 по 25 марта 2026 года в Albert-Schweitzer-Mittelschule в Байройте"
- ],
- "topics": [],
- "sources": [],
- "tg_offset_at": 1796820228.1892288,
- "article_fingerprints": [
-  "8b7883acfe958e9367809c1b542ce0174262b8783c1550d30312787eea4fa3c4"
- ],
- "legacy_science_pending": {
   "uncertain": {
-   "created": 1796820147.7922695,
+   "created": 1796820388.2138906,
    "delivery_uncertain": true,
    "text": "new"
   }
  },
- "alert_seen": {
-  "c68b58192ff6fcc6c8c4913f1c41596cd3dbdb066ae6d0f976bda8bb04b81e2a": "2026-12-09T12:42:42.135232+00:00"
- },
- "alert_signatures": {
-  "e46540a10947712f3b54a5216d4c0833c0c018f91494c4b37e4ad02c9d983309": "2026-12-09T12:42:42.135232+00:00"
- }
+ "tg_offset": 3,
+ "urls": [
+  "https://www.bayreuth.de/old"
+ ],
+ "titles": [],
+ "events": [],
+ "topics": [],
+ "sources": [],
+ "tg_offset_at": 1796820398.2162266,
+ "article_fingerprints": []
 }
