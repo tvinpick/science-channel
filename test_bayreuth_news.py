@@ -1043,3 +1043,14 @@ class RegistrationDateRegression(unittest.TestCase):
         self.assertTrue(expired_registration(draft, date(2026, 12, 9)))
         self.assertFalse(expired_registration(draft.replace("марта 2026", "марта 2027"), date(2026, 12, 9)))
         self.assertFalse(expired_registration(draft, date(2026, 3, 25)))
+
+class SourceEventYearTests(unittest.TestCase):
+    def test_event_year_is_bound_to_source_date(self):
+        from registration_dates import check_event_years
+        article = {"title": "Anmeldung", "date": "2026-12-09",
+                   "text": "In den Osterferien des neuen Jahres vom 22. bis 25. März."}
+        self.assertTrue(check_event_years("по 25 марта 2027 года", article))
+        self.assertFalse(check_event_years("по 25 марта 2026 года", article))
+        article["text"] = "Die Betreuung endet am 25. März 2027. Die Anmeldung begann 2026."
+        self.assertFalse(check_event_years("по 25 марта 2026 года", article))
+        self.assertTrue(check_event_years("по 25 марта 2027 года", article))

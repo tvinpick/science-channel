@@ -573,7 +573,7 @@ def choose(ai, candidates, state):
     return selected
 
 
-from registration_dates import expired_registration
+from registration_dates import RU_DATE, check_event_years, expired_registration
 
 
 def local_issues(post, article):
@@ -601,7 +601,14 @@ def local_issues(post, article):
     if expired_registration(text):
         issues.append("Срок мероприятия уже прошёл. Проверьте год в первоисточнике.")
     # Include source date because it can legitimately be stated in the post.
-    if number_tokens(text) - number_tokens(article["title"] + " " + article["text"] + " " + article["date"]):
+    years_ok = check_event_years(text, article)
+    if not years_ok:
+        issues.append("Полная дата не подтверждена оригиналом. Не подставляйте год публикации.")
+    missing = number_tokens(text) - number_tokens(article["title"] + " " + article["text"] + " " + article["date"])
+    if years_ok:
+        # Only exempt a derived year appearing in a verified event date.
+        missing -= {year for _, _, year in RU_DATE.findall(text)}
+    if missing:
         issues.append("Числа требуют проверки")
     if not supported_quotes(post.get("claims"), article["text"], minimum=1):
         issues.append("Нет дословных подтверждений")
