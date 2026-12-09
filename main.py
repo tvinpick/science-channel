@@ -314,6 +314,10 @@ def main():
             checkpoint_state(state)
             shared.mark(pid, "pending")
             log("Байройт 24: отправлено")
+            try:
+                process_approvals(tg, state, admin, channel, shared=shared, poll_timeout=18)
+            except Exception as exc:
+                log("Проверка кнопок после доставки отложена: " + type(exc).__name__)
             return 0
         except Exception as exc:
             stats.count("delivery_error")

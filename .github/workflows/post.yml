@@ -33,7 +33,7 @@ permissions:
 
 concurrency:
   group: post
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   post:

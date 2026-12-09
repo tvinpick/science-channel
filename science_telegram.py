@@ -165,7 +165,7 @@ def draft_expired(draft, now=None):
     return now - created >= 48 * 3600
 
 
-def process_approvals(tg, state, admin, channel, shared=None):
+def process_approvals(tg, state, admin, channel, shared=None, poll_timeout=0):
     from bayreuth_shared import telegram_link, previous_buttons, SharedUnavailable
     def sync(rid, status, link=""):
         if shared is None or not rid:
@@ -190,25 +190,53 @@ def process_approvals(tg, state, admin, channel, shared=None):
         return
     from approval_queue import ApprovalQueue
     queue = ApprovalQueue.active(tg)
-    updates = queue.updates() if queue else tg.call("getUpdates", offset=state["tg_offset"], timeout=0,
-                      allowed_updates=["callback_query"])
+    if queue:
+        updates = queue.updates()
+    else:
+        updates = state.get("approval_inbox", [])
+        if not updates:
+            # After a long gap Telegram may assign a lower update_id. A stale
+            # offset (including one inherited from the old bot) can discard it.
+            age = time.time() - state.get("tg_offset_at", 0)
+            offset = state["tg_offset"] if 0 <= age < 86400 else 0
+            updates = tg.call("getUpdates", offset=offset, timeout=poll_timeout,
+                              allowed_updates=["callback_query"])
+            if updates:
+                state["tg_offset"] = updates[-1]["update_id"] + 1
+                state["tg_offset_at"] = time.time()
+                # Persist only authorized decisions, never raw Telegram profiles.
+                inbox = []
+                for item in updates:
+                    query = item.get("callback_query", {})
+                    if str(query.get("from", {}).get("id")) != str(admin):
+                        continue
+                    message = query.get("message", {})
+                    inbox.append({"callback_query": {
+                        "from": {"id": admin}, "data": query.get("data", ""),
+                        "id": query.get("id", ""), "message": {
+                            "chat": {"id": message.get("chat", {}).get("id")},
+                            "message_id": message.get("message_id")}}})
+                state["approval_inbox"] = updates = inbox
+                checkpoint_state(state)
     log(f"Одобрения: получено {len(updates)} ({'webhook' if queue else 'polling'})")
     for update in updates:
-        if not queue:
-            state["tg_offset"] = update["update_id"] + 1
         q = update.get("callback_query", {})
         if str(q.get("from", {}).get("id")) != str(admin):
             continue
         action, _, pid = str(q.get("data", "")).partition(":")
         draft = state["pending"].get(pid)
         label, note = "", "Этот черновик уже обработан"
-        if draft and draft_expired(draft):
+        receipt = state.get("published_messages", {}).get(pid, {})
+        if receipt.get("link"):
+            label, note = "✅ Опубликовано", "Опубликовано"
+        elif draft and draft_expired(draft):
             state["pending"].pop(pid, None)
             remember(state, draft)
             save_state(state)
             sync(shared_id(pid, draft), "expired")
             label, note = "⌛ Устарело", "Черновик устарел — не опубликован"
         elif draft and draft.get("delivery_uncertain"):
+            label = "⚠ Проверить канал"
             note = "Отправка уже была начата; проверьте канал, повтор заблокирован"
         elif draft and action == "pub":
             try:
@@ -218,11 +246,15 @@ def process_approvals(tg, state, admin, channel, shared=None):
                     closed = {ref for a in alerts for ref in a.get("references", [])}
                     live = {a["key"] for a in alerts if a["id"] not in closed}
                     if not complete or not draft.get("alert_keys") or not set(draft["alert_keys"]) <= live:
-                        raise ValueError("Current warning version unconfirmed")
+                        raise TelegramRejected("Актуальность предупреждения не подтверждена")
                 # A timeout may happen after Telegram accepted the message.
                 # Never blindly retry an ambiguous delivery.
                 draft["delivery_uncertain"] = True
-                checkpoint_state(state)
+                try:
+                    checkpoint_state(state)
+                except Exception:
+                    draft.pop("delivery_uncertain", None)
+                    raise
                 links = previous_buttons(public_buttons(draft["text"], draft.get("link", "")), draft["text"])
                 result = tg.send(channel, draft["text"], image=draft.get("image", ""), buttons=links or None)
                 link = telegram_link(result)
@@ -238,8 +270,15 @@ def process_approvals(tg, state, admin, channel, shared=None):
                 sync(rid, "published", link)
                 label, note = "✅ Опубликовано", "Опубликовано"
                 log("Одобрение: публикация подтверждена " + link)
+            except TelegramRejected as exc:
+                draft.pop("delivery_uncertain", None)
+                label, note = "↻ Повторить публикацию", "Telegram отклонил публикацию"
+                log(f"Одобрение {pid}: {exc}")
             except Exception as exc:
-                log("Ошибка одобрения: " + type(exc).__name__)
+                if not draft.get("delivery_uncertain"):
+                    raise
+                label = "⚠ Проверить канал"
+                log(f"Одобрение {pid}: исход отправки неизвестен ({type(exc).__name__})")
                 note = "Публикация не подтверждена; проверьте канал перед повтором"
         elif draft and action == "rej":
             state["pending"].pop(pid, None)
@@ -253,10 +292,16 @@ def process_approvals(tg, state, admin, channel, shared=None):
             pass
         try:
             msg = q.get("message", {})
-            if label and msg:
+            if label and msg.get("message_id"):
+                published = state.get("published_messages", {}).get(pid, {})
+                button = {"text": label, "callback_data": "done"}
+                if published.get("link"):
+                    button = {"text": label, "url": published["link"]}
+                elif label == "↻ Повторить публикацию":
+                    button["callback_data"] = "pub:" + pid
                 tg.call("editMessageReplyMarkup", chat_id=msg["chat"]["id"],
                         message_id=msg["message_id"],
-                        reply_markup={"inline_keyboard": [[{"text": label, "callback_data": "done"}]]})
+                        reply_markup={"inline_keyboard": [[button]]})
         except Exception:
             pass
     for pid, draft in list(state["pending"].items()):
@@ -264,6 +309,8 @@ def process_approvals(tg, state, admin, channel, shared=None):
             state["pending"].pop(pid, None)
             remember(state, draft)
             sync(shared_id(pid, draft), "expired")
+    if not queue and state.pop("approval_inbox", None):
+        checkpoint_state(state)
     if queue and updates:
         # Acknowledge only after the resulting state is durable. Replays are
         # safe because published/rejected drafts are gone or delivery is locked.

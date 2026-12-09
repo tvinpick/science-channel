@@ -819,10 +819,12 @@ class DurableDeliveryRegression(unittest.TestCase):
         tg.call.return_value = [{"update_id": 1, "callback_query": {"from": {"id": 123},
                                 "data": "pub:p", "id": "test"}}]
         with patch("science_telegram.checkpoint_state", side_effect=RuntimeError), patch("science_telegram.save_state"):
-            process_approvals(tg, state, "123", "456")
+            with self.assertRaises(RuntimeError):
+                process_approvals(tg, state, "123", "456")
         tg.send.assert_not_called()
         self.assertIn("p", state["pending"])
-        self.assertTrue(draft["delivery_uncertain"])
+        self.assertNotIn("delivery_uncertain", draft)
+        self.assertTrue(state["approval_inbox"])
 
     def test_published_message_id_and_link_persisted(self):
         import time
@@ -837,10 +839,33 @@ class DurableDeliveryRegression(unittest.TestCase):
         tg.send.return_value = {"message_id": 7, "chat": {"username": "test_channel"}}
         with patch("science_telegram.checkpoint_state") as checkpoint, patch("science_telegram.save_state"):
             process_approvals(tg, state, "123", "456", shared)
-        self.assertEqual(checkpoint.call_count, 2)
+        self.assertEqual(checkpoint.call_count, 4)
         self.assertNotIn("p", state["pending"])
         self.assertEqual(state["published_messages"]["p"]["link"], "https://t.me/test_channel/7")
         shared.mark.assert_called_once_with("p", "published", "https://t.me/test_channel/7")
+
+    def test_inherited_offset_restarts_at_oldest_unconfirmed_update(self):
+        from science_telegram import process_approvals
+        tg = Mock()
+        tg.call.return_value = []
+        with patch("science_telegram.save_state"):
+            process_approvals(tg, {"pending": {}, "tg_offset": 462189226}, "123", "456")
+        tg.call.assert_called_once_with("getUpdates", offset=0, timeout=0,
+                                        allowed_updates=["callback_query"])
+
+    def test_recovered_approval_uses_saved_receipt_without_resending(self):
+        from science_telegram import process_approvals
+        tg = Mock()
+        link = "https://t.me/test_channel/7"
+        state = {"pending": {}, "published_messages": {"p": {"link": link}},
+                 "approval_inbox": [{"callback_query": {"from": {"id": 123}, "data": "pub:p",
+                    "id": "test", "message": {"chat": {"id": 123}, "message_id": 41}}}]}
+        with patch("science_telegram.checkpoint_state"), patch("science_telegram.save_state"):
+            process_approvals(tg, state, "123", "456")
+        tg.send.assert_not_called()
+        self.assertNotIn("approval_inbox", state)
+        tg.call.assert_any_call("editMessageReplyMarkup", chat_id=123, message_id=41,
+            reply_markup={"inline_keyboard": [[{"text": "✅ Опубликовано", "url": link}]]})
 
     def test_alert_draft_cannot_publish_after_expiry(self):
         import time

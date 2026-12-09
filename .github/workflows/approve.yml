@@ -1,6 +1,8 @@
 name: Approve
 
 on:
+  schedule:
+    - cron: "37 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -8,10 +10,11 @@ permissions:
 
 concurrency:
   group: post
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   approve:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -28,7 +31,6 @@ jobs:
 
       - name: Обработать нажатия кнопок
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SHARED_HISTORY_TOKEN: ${{ secrets.SHARED_HISTORY_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
