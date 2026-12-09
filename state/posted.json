@@ -50,7 +50,7 @@
    "review_message_id": 88
   }
  },
- "tg_offset": 3,
+ "tg_offset": 462189238,
  "urls": [
   "https://www.bayreuth.de/old",
   "https://www.bayreuth.de/kinderbetreuung-in-den-osterferien-jetzt-anmelden"
@@ -63,7 +63,7 @@
  ],
  "topics": [],
  "sources": [],
- "tg_offset_at": 1796820157.7936788,
+ "tg_offset_at": 1796820228.1892288,
  "article_fingerprints": [
   "8b7883acfe958e9367809c1b542ce0174262b8783c1550d30312787eea4fa3c4"
  ],
@@ -79,5 +79,22 @@
  },
  "alert_signatures": {
   "e46540a10947712f3b54a5216d4c0833c0c018f91494c4b37e4ad02c9d983309": "2026-12-09T12:42:42.135232+00:00"
- }
+ },
+ "approval_inbox": [
+  {
+   "callback_query": {
+    "from": {
+     "id": "6288446772"
+    },
+    "data": "pub:6c15d317b2eb463cbc0bcc80",
+    "id": "8561929156427471791",
+    "message": {
+     "chat": {
+      "id": 6288446772
+     },
+     "message_id": 88
+    }
+   }
+  }
+ ]
 }
