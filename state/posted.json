@@ -6,7 +6,8 @@
   "https://www.bayreuth.de/mehr-orientierung-beim-behoerdengang",
   "https://www.bayreuth.de/bewegter-advent-in-der-region-bayreuth-schwungvoll-durch-die-winterzeit",
   "https://www.bayreuth.de/kinderbetreuung-in-den-osterferien-jetzt-anmelden",
-  "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796722800000.32cd249e-ef4a-4a21-8a3e-6fe21188989a.MUL"
+  "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796722800000.32cd249e-ef4a-4a21-8a3e-6fe21188989a.MUL",
+  "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796753520000.b1648333-37bc-40c6-b158-6d494da05515.MUL"
  ],
  "titles": [
   "Sperrungen und Umleitungen im Stadtgebiet",
@@ -123,31 +124,6 @@
    "review_delivery": "sent",
    "review_message_id": 86
   },
-  "2a05d0070b82363a69ea2f36": {
-   "edition": "bayreuth24",
-   "text": "<b>⚠️ Предупреждение DWD</b>\n\n🟡 <b>Сильная скользкость дорог и тротуаров — предупреждение</b>\nБайройт (город); район Байройт (Landkreis) · <b>09.12, 11:00–15:00</b>\n<a href=\"https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796753520000.b1648333-37bc-40c6-b158-6d494da05515.MUL\">Зона и рекомендации</a>\n\nИсточник: DWD / NINA. Точные границы — по ссылкам.\n\n#Байройт24 #Предупреждение",
-   "image": {
-    "card": 1,
-    "topic": "alerts",
-    "importance": "major",
-    "title": "Сильная скользкость дорог и тротуаров",
-    "place": "Байройт и район · проверяйте точную зону",
-    "fallback": "cover:weather",
-    "detail": "Официальное предупреждение"
-   },
-   "link": "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796753520000.b1648333-37bc-40c6-b158-6d494da05515.MUL",
-   "title": "Amtliche WARNUNG vor MARKANTER GLÄTTE",
-   "event": "alert:2a05d0070b82363a69ea2f36",
-   "source": "Deutscher Wetterdienst",
-   "topic": "alert",
-   "created": 1796820162.135232,
-   "alert_keys": [
-    "c68b58192ff6fcc6c8c4913f1c41596cd3dbdb066ae6d0f976bda8bb04b81e2a"
-   ],
-   "alert_expires": 1796824800,
-   "review_delivery": "sent",
-   "review_message_id": 87
-  },
   "6c15d317b2eb463cbc0bcc80": {
    "edition": "bayreuth24",
    "text": "🏫 <b>Регистрация на пасхальный лагерь для детей в Байройте</b>\n\nГород Байройт и Schulhaus Nachmittagsbetreuung gGmbH организуют программу для детей с 22 по <b>25 марта 2026 года</b>.\n\n📍 Albert-Schweitzer-Mittelschule, Bayreuth\n\nЗанятия проходят с 8 до 16 часов и включают питание и творческие активности. Заявки принимаются на сайте семейного портала города Байройта.\n\nИсточник (09.12.2026): <a href=\"https://www.bayreuth.de/kinderbetreuung-in-den-osterferien-jetzt-anmelden\">Stadt Bayreuth</a>\n\n#Байройт24 #Образование",
@@ -171,6 +147,32 @@
    "shared_id": "6c15d317b2eb463cbc0bcc80",
    "review_delivery": "sent",
    "review_message_id": 88
+  },
+  "1bb84628446927e2a51e1b9a": {
+   "edition": "bayreuth24",
+   "text": "<b>⚠️ Предупреждение DWD: Сильная скользкость дорог и тротуаров</b>\n\n🟡 <b>Предупреждение</b>\nБайройт (город); район Байройт (Landkreis) · <b>09.12, 13:53–18:00</b>\n<a href=\"https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796827440000.9a39ccf0-b8a8-4ca7-8abb-cc5a1294fa4f.MUL\">Зона и рекомендации</a>\n\n🟡 <b>Предупреждение</b>\nрайон Байройт (Landkreis) · <b>09.12, 15:44–18:00</b>\n<a href=\"https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796827440000.7109276f-5908-43e5-8598-771dc92eb0e0.MUL\">Зона и рекомендации</a>\n\n🟡 <b>Предупреждение</b>\nрайон Байройт (Landkreis) · <b>09.12, 13:53–18:00</b>\n<a href=\"https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796827440000.63adaae2-6e2d-494a-93ed-4281a7969137.MUL\">Зона и рекомендации</a>\n\nИсточник: DWD / NINA. Точные границы — по ссылкам.\n\n#Байройт24 #Предупреждение",
+   "image": {
+    "card": 1,
+    "topic": "alerts",
+    "importance": "major",
+    "title": "Сильная скользкость дорог и тротуаров",
+    "place": "Байройт и район · проверяйте точную зону",
+    "fallback": "cover:weather",
+    "detail": "Официальное предупреждение"
+   },
+   "link": "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796827440000.9a39ccf0-b8a8-4ca7-8abb-cc5a1294fa4f.MUL",
+   "title": "Amtliche WARNUNG vor MARKANTER GLÄTTE",
+   "event": "alert:1bb84628446927e2a51e1b9a",
+   "source": "Deutscher Wetterdienst",
+   "topic": "alert",
+   "created": 1796830031.596194,
+   "alert_keys": [
+    "450a28e435de8f8fcd545c1b016c62ff0cd3c578958f153f15486c6200e34277",
+    "2498682a930a217dfb9995f6317b786863cc19b8a32e30c97c92527b8acab334",
+    "250fa4163d5ebe57f4ced64fb91c96093884d664de65027fcc6e3f087961742f"
+   ],
+   "alert_expires": 1796835600.0,
+   "review_delivery": "uncertain"
   }
  },
  "tg_offset": 462189238,
@@ -181,7 +183,8 @@
   "Введение новой системы вызова с терминалом Check-In в Einwohner- und Wahlamt в Байройте 9 декабря 2026 года",
   "Прием заявок на участие в «Движущемся адвенте» 2026 года в регионе Байройт на портале Stadt-Land-Leben",
   "Прием заявок на детскую программу в период с 22 по 25 марта 2026 года в Albert-Schweitzer-Mittelschule в Байройте",
-  "alert:f32f10e5c3c522c46ab155d1"
+  "alert:f32f10e5c3c522c46ab155d1",
+  "alert:2a05d0070b82363a69ea2f36"
  ],
  "article_fingerprints": [
   "d09e4558d48880ee37ed63f25e42334b6e8ac667e4d6df1f1d9cb1d2240d2187",
@@ -194,11 +197,17 @@
  "legacy_science_pending": {},
  "alert_seen": {
   "f41a38bb413616340b7a923fd6de99efe59331b7a2f1cfbdfaea8837dc4d1903": "2026-12-08T23:39:15.248858+00:00",
-  "c68b58192ff6fcc6c8c4913f1c41596cd3dbdb066ae6d0f976bda8bb04b81e2a": "2026-12-09T12:42:42.135232+00:00"
+  "c68b58192ff6fcc6c8c4913f1c41596cd3dbdb066ae6d0f976bda8bb04b81e2a": "2026-12-09T12:42:42.135232+00:00",
+  "450a28e435de8f8fcd545c1b016c62ff0cd3c578958f153f15486c6200e34277": "2026-12-09T15:27:11.596194+00:00",
+  "2498682a930a217dfb9995f6317b786863cc19b8a32e30c97c92527b8acab334": "2026-12-09T15:27:11.596194+00:00",
+  "250fa4163d5ebe57f4ced64fb91c96093884d664de65027fcc6e3f087961742f": "2026-12-09T15:27:11.596194+00:00"
  },
  "alert_signatures": {
   "dd809666660cbf0ebd4ffd399e8322c196452a28665597170eeb87dd442e07d2": "2026-12-08T23:39:15.248858+00:00",
-  "e46540a10947712f3b54a5216d4c0833c0c018f91494c4b37e4ad02c9d983309": "2026-12-09T12:42:42.135232+00:00"
+  "e46540a10947712f3b54a5216d4c0833c0c018f91494c4b37e4ad02c9d983309": "2026-12-09T12:42:42.135232+00:00",
+  "a90f0d980e5871c84748e589b6bf4821903e05b0fe750267e31c80e83fecc9e8": "2026-12-09T15:27:11.596194+00:00",
+  "5550eb293973d94eb225a9dd28f101f20c28a9c8d9f2770f665fa5f317289be7": "2026-12-09T15:27:11.596194+00:00",
+  "d13b51c146cc600cb489d5e89e20265fe5d882219155f290d5f1a9b4f23fe90e": "2026-12-09T15:27:11.596194+00:00"
  },
  "tg_offset_at": 1796820228.1892288
 }
