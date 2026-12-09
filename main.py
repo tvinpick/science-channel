@@ -122,6 +122,15 @@ def main():
             alerts, complete = scan_alerts()
             log(f"NINA: проверено {len(alerts)}, полные данные: {complete}")
             return 0
+        if marker == "check-service-originals":
+            from bayreuth_news import service_originals
+            scan = scan_state(load_state(preview=True), SharedHistory().read(), owner="editor")
+            rows = service_originals(list_candidates(scan), scan)
+            log(f"Дополнительный отбор по реальным источникам: {len(rows)}")
+            for row in rows:
+                article = get_article(row)
+                log(f"Первоисточник: {row['title'][:140]} — {row['url']}; прошёл фильтр оригинала: {bool(article)}")
+            return 0
         if marker == "editorial-stats-check":
             stats.begin("диагностика источников без ИИ")
             scan = scan_state(load_state(preview=True), SharedHistory().read(), owner="editor")

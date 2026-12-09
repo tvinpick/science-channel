@@ -1071,3 +1071,19 @@ class IndependentReviewerRegression(unittest.TestCase):
                 router.ask("audit", {"article": {}, "post": {}})
             self.assertEqual(send.call_count, 2)
             self.assertEqual(send.call_args.kwargs["json"]["reasoning"], {"effort": "minimal"})
+
+class ResidentServicesSelection(unittest.TestCase):
+    def test_empty_shortlist_reads_at_most_two_fresh_unseen_service_originals(self):
+        from bayreuth_news import choose, now_local
+        ai = Mock()
+        ai.ask.return_value = {"picks": []}
+        state = {"urls": ["https://www.bayreuth.de/known"], "titles": [], "events": [], "pending": {}}
+        today = now_local().date().isoformat()
+        def card(slug, title, kind="city", date=today):
+            return {"url": "https://www.bayreuth.de/" + slug, "title": title, "kind": kind, "date": date}
+        rows = [card("known", "Umleitung"), card("old", "Öffnungszeiten", date="2020-01-01"),
+                card("other", "Grußwort"), card("police", "Umleitung", "police"),
+                card("village", "Anmeldung", "bindlach"), card("new", "Ferienbetreuung"),
+                card("new", "Ferienbetreuung"), card("bus", "Fahrplanwechsel")]
+        self.assertEqual([x["title"] for x in choose(ai, rows, state)], ["Ferienbetreuung", "Fahrplanwechsel"])
+        self.assertEqual(choose(ai, rows[:4], state), [])

@@ -69,7 +69,12 @@ STYLES = {
 }
 DATE_RE = re.compile(r"(?<!\d)(\d{1,2})\.(\d{1,2})\.(20\d{2})(?!\d)")
 RESEARCH = """Ты редактор местных новостей «Байройт 24» для русскоязычных жителей Германии.
-Из немецких официальных сообщений выбери до 4 полезных новостей, приоритет: ограничения
+Выбираешь до 4 оригиналов для чтения. Обычная местная новость подходит, если житель
+сможет ею воспользоваться: записать ребёнка, узнать об изменении маршрута или часов
+приёма, посетить местное мероприятие. Серьёзные последствия для многих жителей
+для категории normal не требуются. Краткое описание может не содержать всех деталей:
+их проверят по оригиналу. При отсутствии конкретного местного повода допустим пустой список.
+Приоритет: ограничения
 движения, общественный транспорт, безопасность, коммунальные услуги, важные изменения,
 школы, мероприятия, городская и сельская жизнь. Не выбирай повтор события из истории, кроме явно существенного обновления опубликованного события,
 истекшие объявления и общие новости вне района. Место события, а не адрес пресс-службы,
@@ -531,6 +536,38 @@ def confirmed_importance(audit, article):
     return "normal"
 
 
+RESIDENT_SERVICE = re.compile(
+    r"anmeld(?:ung|en)|ferienbetreuung|ferienprogramm|sprechstunde|öffnungszeiten|"
+    r"fahrplanänderung|fahrplanwechsel|umleitung|haltestelle|straßensperrung|"
+    r"müllabfuhr|abfuhrtermin|wertstoffhof|bürgerversammlung|anmeldefrist",
+    re.I,
+)
+
+
+def service_originals(candidates, state):
+    municipal = {kind for _, _, kind in SOURCES} - {"police", "police_rss", "road_authority", "fire_district"}
+    known = known_urls(state)
+    seen = set()
+    rows = []
+    today = now_local().date()
+    for item in candidates:
+        url = item.get("url")
+        if not url or url in known or url in seen or item.get("revisit"):
+            continue
+        if item.get("kind") not in municipal or not RESIDENT_SERVICE.search(item.get("title", "")):
+            continue
+        try:
+            listed = dt.date.fromisoformat(item.get("date") or "")
+        except ValueError:
+            continue
+        if not fresh(listed, today):
+            continue
+        seen.add(url)
+        rows.append(item)
+    rows.sort(key=lambda c: (c["kind"] in {"city", "utility"}, c["date"]), reverse=True)
+    return [{**c, "selection_priority": priority_rank("", "normal")} for c in rows[:2]]
+
+
 def choose(ai, candidates, state):
     cards = []
     for i, candidate in enumerate(candidates):
@@ -569,7 +606,11 @@ def choose(ai, candidates, state):
                     importance = "normal"
                 selected.append({**candidates[i], "selection_priority": priority_rank(place, importance)})
     selected = sorted(selected, key=lambda x: x["selection_priority"])[:4]
-    stats.shortlist("завершён" if isinstance(picks, list) else "некорректный ответ", len(selected))
+    if not selected:
+        selected = service_originals(candidates, state)
+        for item in selected:
+            log(f"Дополнительная проверка городской услуги: {item['title'][:140]} — {item['url']}")
+    stats.shortlist("завершён", len(selected))
     return selected
 
 
