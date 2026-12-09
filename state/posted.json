@@ -5,7 +5,8 @@
   "https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/muellabfuhrkalender-2027",
   "https://www.bayreuth.de/mehr-orientierung-beim-behoerdengang",
   "https://www.bayreuth.de/bewegter-advent-in-der-region-bayreuth-schwungvoll-durch-die-winterzeit",
-  "https://www.bayreuth.de/kinderbetreuung-in-den-osterferien-jetzt-anmelden"
+  "https://www.bayreuth.de/kinderbetreuung-in-den-osterferien-jetzt-anmelden",
+  "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796722800000.32cd249e-ef4a-4a21-8a3e-6fe21188989a.MUL"
  ],
  "titles": [
   "Sperrungen und Umleitungen im Stadtgebiet",
@@ -13,7 +14,8 @@
   "Müllabfuhrkalender 2027",
   "Mehr Orientierung beim Behördengang",
   "„Bewegter Advent“ in der Region Bayreuth",
-  "Kinderbetreuung in den Osterferien: Jetzt anmelden"
+  "Kinderbetreuung in den Osterferien: Jetzt anmelden",
+  "Amtliche WARNUNG vor MARKANTER GLÄTTE"
  ],
  "topics": [],
  "sources": [],
@@ -97,32 +99,6 @@
    "review_delivery": "sent",
    "review_message_id": 84
   },
-  "f32f10e5c3c522c46ab155d1": {
-   "edition": "bayreuth24",
-   "text": "<b>⚠️ Предупреждение DWD: Сильная скользкость дорог и тротуаров</b>\n\n🟡 <b>Предупреждение</b>\nБайройт (город); район Байройт (Landkreis) · <b>08.12, 12:00 — 09.12, 08:00</b>\n<a href=\"https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796722800000.32cd249e-ef4a-4a21-8a3e-6fe21188989a.MUL\">Зона и рекомендации</a>\n\n🟡 <b>Предупреждение</b>\nБайройт (город); район Байройт (Landkreis) · <b>09.12, 11:00–15:00</b>\n<a href=\"https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796753520000.b1648333-37bc-40c6-b158-6d494da05515.MUL\">Зона и рекомендации</a>\n\nИсточник: DWD / NINA. Точные границы — по ссылкам.\n\n#Байройт24 #Предупреждение",
-   "image": {
-    "card": 1,
-    "topic": "alerts",
-    "importance": "major",
-    "title": "Сильная скользкость дорог и тротуаров",
-    "place": "Байройт и район · проверяйте точную зону",
-    "fallback": "cover:weather",
-    "detail": "Официальное предупреждение"
-   },
-   "link": "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796722800000.32cd249e-ef4a-4a21-8a3e-6fe21188989a.MUL",
-   "title": "Amtliche WARNUNG vor MARKANTER GLÄTTE",
-   "event": "alert:f32f10e5c3c522c46ab155d1",
-   "source": "Deutscher Wetterdienst",
-   "topic": "alert",
-   "created": 1796773155.248858,
-   "alert_keys": [
-    "f41a38bb413616340b7a923fd6de99efe59331b7a2f1cfbdfaea8837dc4d1903",
-    "c68b58192ff6fcc6c8c4913f1c41596cd3dbdb066ae6d0f976bda8bb04b81e2a"
-   ],
-   "alert_expires": 1796799600,
-   "review_delivery": "sent",
-   "review_message_id": 85
-  },
   "1039eb8ad8e645a7a99ee376": {
    "edition": "bayreuth24",
    "text": "🎉 <b>«Движущийся адвент» в регионе Байройт</b>\n\n📍 Bayreuth\n\nРегиональные клубы, инициативы и организации могут бесплатно регистрировать свои мероприятия на портале Stadt-Land-Leben, чтобы стать частью «Движущегося адвента» 2026 года. Предложения принимаются для включения в общий предрождественский календарь активностей.\n\nИсточник (07.12.2026): <a href=\"https://www.bayreuth.de/bewegter-advent-in-der-region-bayreuth-schwungvoll-durch-die-winterzeit\">Stadt Bayreuth</a>\n\n#Байройт24 #Мероприятия",
@@ -204,7 +180,8 @@
   "Публикация календаря вывоза мусора на 2027 год на сайте и в приложении Landkreis Bayreuth с 4 декабря 2026 года",
   "Введение новой системы вызова с терминалом Check-In в Einwohner- und Wahlamt в Байройте 9 декабря 2026 года",
   "Прием заявок на участие в «Движущемся адвенте» 2026 года в регионе Байройт на портале Stadt-Land-Leben",
-  "Прием заявок на детскую программу в период с 22 по 25 марта 2026 года в Albert-Schweitzer-Mittelschule в Байройте"
+  "Прием заявок на детскую программу в период с 22 по 25 марта 2026 года в Albert-Schweitzer-Mittelschule в Байройте",
+  "alert:f32f10e5c3c522c46ab155d1"
  ],
  "article_fingerprints": [
   "d09e4558d48880ee37ed63f25e42334b6e8ac667e4d6df1f1d9cb1d2240d2187",
