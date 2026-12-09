@@ -56,6 +56,17 @@ def main():
         marker = (ROOT / "requests" / "preview.txt").read_text(encoding="utf-8").strip()
         approval_push = marker == "approvals-only:2026-12-08"
         review_smoke = marker in ("review-smoke:2026-12-08", "review-news-check:2026-12-08")
+        if marker == "check-publication-channel":
+            tg = Telegram()
+            target = env("TELEGRAM_CHANNEL_ID")
+            chat = tg.call("getChat", chat_id=target)
+            if chat.get("type") != "channel" or ("@" + chat.get("username", "")).lower() != target.lower():
+                raise ValueError("Unexpected publication channel")
+            role = tg.call("getChatMember", chat_id=chat["id"], user_id=tg.call("getMe")["id"])
+            can_post = role.get("status") == "creator" or (
+                role.get("status") == "administrator" and role.get("can_post_messages") is True)
+            log(f"Publication channel {target}: role={role.get('status')}, can_post={can_post}")
+            return 0 if can_post else 1
         if marker.startswith("shared-check:"):
             SharedHistory().check("editor")
             return 0
