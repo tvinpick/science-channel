@@ -17,7 +17,7 @@
    "event": "alert:2a05d0070b82363a69ea2f36",
    "source": "Deutscher Wetterdienst",
    "topic": "alert",
-   "created": 1796816704.666493,
+   "created": 1796820162.135232,
    "alert_keys": [
     "c68b58192ff6fcc6c8c4913f1c41596cd3dbdb066ae6d0f976bda8bb04b81e2a"
    ],
@@ -33,19 +33,19 @@
  "events": [],
  "topics": [],
  "sources": [],
- "tg_offset_at": 1796816701.481105,
+ "tg_offset_at": 1796820157.7936788,
  "article_fingerprints": [],
  "legacy_science_pending": {
   "uncertain": {
-   "created": 1796816691.480058,
+   "created": 1796820147.7922695,
    "delivery_uncertain": true,
    "text": "new"
   }
  },
  "alert_seen": {
-  "c68b58192ff6fcc6c8c4913f1c41596cd3dbdb066ae6d0f976bda8bb04b81e2a": "2026-12-09T11:45:04.666493+00:00"
+  "c68b58192ff6fcc6c8c4913f1c41596cd3dbdb066ae6d0f976bda8bb04b81e2a": "2026-12-09T12:42:42.135232+00:00"
  },
  "alert_signatures": {
-  "e46540a10947712f3b54a5216d4c0833c0c018f91494c4b37e4ad02c9d983309": "2026-12-09T11:45:04.666493+00:00"
+  "e46540a10947712f3b54a5216d4c0833c0c018f91494c4b37e4ad02c9d983309": "2026-12-09T12:42:42.135232+00:00"
  }
 }
