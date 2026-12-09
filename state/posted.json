@@ -24,18 +24,48 @@
    "alert_expires": 1796824800.0,
    "review_delivery": "sent",
    "review_message_id": 87
+  },
+  "6c15d317b2eb463cbc0bcc80": {
+   "edition": "bayreuth24",
+   "text": "🏫 <b>Регистрация на пасхальный лагерь для детей в Байройте</b>\n\nГород Байройт и Schulhaus Nachmittagsbetreuung gGmbH организуют программу для детей с 22 по <b>25 марта 2026 года</b>.\n\n📍 Albert-Schweitzer-Mittelschule, Bayreuth\n\nЗанятия проходят с 8 до 16 часов и включают питание и творческие активности. Заявки принимаются на сайте семейного портала города Байройта.\n\nИсточник (09.12.2026): <a href=\"https://www.bayreuth.de/kinderbetreuung-in-den-osterferien-jetzt-anmelden\">Stadt Bayreuth</a>\n\n#Байройт24 #Образование",
+   "link": "https://www.bayreuth.de/kinderbetreuung-in-den-osterferien-jetzt-anmelden",
+   "title": "Kinderbetreuung in den Osterferien: Jetzt anmelden",
+   "event": "Прием заявок на детскую программу в период с 22 по 25 марта 2026 года в Albert-Schweitzer-Mittelschule в Байройте",
+   "image": {
+    "card": 1,
+    "topic": "schools",
+    "importance": "normal",
+    "title": "Регистрация на пасхальный лагерь для детей в Байройте",
+    "place": "Bayreuth",
+    "fallback": "cover:important",
+    "detail": ""
+   },
+   "source": "Stadt Bayreuth",
+   "topic": "schools",
+   "importance": "normal",
+   "created": 1796820205.4118953,
+   "article_fingerprint": "8b7883acfe958e9367809c1b542ce0174262b8783c1550d30312787eea4fa3c4",
+   "shared_id": "6c15d317b2eb463cbc0bcc80",
+   "review_delivery": "uncertain"
   }
  },
  "tg_offset": 3,
  "urls": [
-  "https://www.bayreuth.de/old"
+  "https://www.bayreuth.de/old",
+  "https://www.bayreuth.de/kinderbetreuung-in-den-osterferien-jetzt-anmelden"
  ],
- "titles": [],
- "events": [],
+ "titles": [
+  "Kinderbetreuung in den Osterferien: Jetzt anmelden"
+ ],
+ "events": [
+  "Прием заявок на детскую программу в период с 22 по 25 марта 2026 года в Albert-Schweitzer-Mittelschule в Байройте"
+ ],
  "topics": [],
  "sources": [],
  "tg_offset_at": 1796820157.7936788,
- "article_fingerprints": [],
+ "article_fingerprints": [
+  "8b7883acfe958e9367809c1b542ce0174262b8783c1550d30312787eea4fa3c4"
+ ],
  "legacy_science_pending": {
   "uncertain": {
    "created": 1796820147.7922695,
