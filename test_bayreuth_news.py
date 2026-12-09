@@ -1077,7 +1077,7 @@ class ResidentServicesSelection(unittest.TestCase):
         from bayreuth_news import choose, now_local
         ai = Mock()
         ai.ask.return_value = {"picks": []}
-        state = {"urls": ["https://www.bayreuth.de/known"], "titles": [], "events": [], "pending": {}}
+        state = {"urls": ["https://www.bayreuth.de/known"], "titles": [], "events": [], "topics": [], "sources": [], "pending": {}}
         today = now_local().date().isoformat()
         def card(slug, title, kind="city", date=today):
             return {"url": "https://www.bayreuth.de/" + slug, "title": title, "kind": kind, "date": date}
