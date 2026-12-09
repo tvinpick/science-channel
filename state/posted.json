@@ -7,7 +7,8 @@
   "https://www.bayreuth.de/bewegter-advent-in-der-region-bayreuth-schwungvoll-durch-die-winterzeit",
   "https://www.bayreuth.de/kinderbetreuung-in-den-osterferien-jetzt-anmelden",
   "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796722800000.32cd249e-ef4a-4a21-8a3e-6fe21188989a.MUL",
-  "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796753520000.b1648333-37bc-40c6-b158-6d494da05515.MUL"
+  "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796753520000.b1648333-37bc-40c6-b158-6d494da05515.MUL",
+  "https://www.bayreuth.de/ratgeber-fuer-alleinerziehende-familien-neu-aufgelegt-3"
  ],
  "titles": [
   "Sperrungen und Umleitungen im Stadtgebiet",
@@ -16,7 +17,8 @@
   "Mehr Orientierung beim Behördengang",
   "„Bewegter Advent“ in der Region Bayreuth",
   "Kinderbetreuung in den Osterferien: Jetzt anmelden",
-  "Amtliche WARNUNG vor MARKANTER GLÄTTE"
+  "Amtliche WARNUNG vor MARKANTER GLÄTTE",
+  "„Ratgeber für alleinerziehende Familien“ neu aufgelegt"
  ],
  "topics": [],
  "sources": [],
@@ -174,6 +176,29 @@
    "alert_expires": 1796835600.0,
    "review_delivery": "sent",
    "review_message_id": 90
+  },
+  "eeecd1c88eca42428d250fed": {
+   "edition": "bayreuth24",
+   "text": "🏙 <b>В Байройте переиздали руководство для неполных семей</b>\n\n📍 Bayreuth\n\nГород Байройт выпустил обновлённое издание «Ratgeber für alleinerziehende Familien» — руководства для неполных семей. Брошюра содержит обзор возможной помощи, советы, правовые основы и контакты ответственных служб и организаций.\n\nБесплатно получить брошюру можно в Bürgerdiensten в Neuen Rathaus, в Rathaus II и в административном здании на <a href=\"https://www.google.com/maps/search/?api=1&amp;query=Wilhelm-Pitz-Stra%C3%9Fe%2C+Bayreuth%2C+Bayern%2C+Deutschland\">Wilhelm-Pitz-Straße</a>. Она также доступна для скачивания на сайте города, а большие тиражи можно заказать по запросу в Amt für Kinder, Jugend und Familie.\n\nИсточник (07.12.2026): <a href=\"https://www.bayreuth.de/ratgeber-fuer-alleinerziehende-familien-neu-aufgelegt-3\">Stadt Bayreuth</a>\n\n#Байройт24 #Город",
+   "link": "https://www.bayreuth.de/ratgeber-fuer-alleinerziehende-familien-neu-aufgelegt-3",
+   "title": "„Ratgeber für alleinerziehende Familien“ neu aufgelegt",
+   "event": "Переиздание городом Байройт руководства Ratgeber für alleinerziehende Familien для неполных семей с бесплатной выдачей в Bürgerdiensten и скачиванием на сайте города",
+   "image": {
+    "card": 1,
+    "topic": "city",
+    "importance": "normal",
+    "title": "В Байройте переиздали руководство для неполных семей",
+    "place": "Bayreuth",
+    "fallback": "cover:city",
+    "detail": ""
+   },
+   "source": "Stadt Bayreuth",
+   "topic": "city",
+   "importance": "normal",
+   "created": 1796830165.5814962,
+   "article_fingerprint": "3ea6fa261142f7517513a03603b4806156d41f1a79c4d6ad47afaeae08369510",
+   "shared_id": "eeecd1c88eca42428d250fed",
+   "review_delivery": "uncertain"
   }
  },
  "tg_offset": 462189238,
@@ -185,7 +210,8 @@
   "Прием заявок на участие в «Движущемся адвенте» 2026 года в регионе Байройт на портале Stadt-Land-Leben",
   "Прием заявок на детскую программу в период с 22 по 25 марта 2026 года в Albert-Schweitzer-Mittelschule в Байройте",
   "alert:f32f10e5c3c522c46ab155d1",
-  "alert:2a05d0070b82363a69ea2f36"
+  "alert:2a05d0070b82363a69ea2f36",
+  "Переиздание городом Байройт руководства Ratgeber für alleinerziehende Familien для неполных семей с бесплатной выдачей в Bürgerdiensten и скачиванием на сайте города"
  ],
  "article_fingerprints": [
   "d09e4558d48880ee37ed63f25e42334b6e8ac667e4d6df1f1d9cb1d2240d2187",
@@ -193,7 +219,8 @@
   "1e07c625b0e97beeebaea4b914f95a598473cb414b254523575e0b17bdaa2e9f",
   "1da52536c68608015ef476d74d55468a6cf21d0c8e75ac639bf2914dcd80805a",
   "42af546839d4207eaa8cfb96e097142ef67c722a86f2d739aff95a6dc23a85b7",
-  "8b7883acfe958e9367809c1b542ce0174262b8783c1550d30312787eea4fa3c4"
+  "8b7883acfe958e9367809c1b542ce0174262b8783c1550d30312787eea4fa3c4",
+  "3ea6fa261142f7517513a03603b4806156d41f1a79c4d6ad47afaeae08369510"
  ],
  "legacy_science_pending": {},
  "alert_seen": {
