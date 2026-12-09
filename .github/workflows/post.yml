@@ -61,7 +61,11 @@ jobs:
       - if: steps.slot.outputs.run == 'true'
         run: pip install -r requirements.txt
       - if: steps.slot.outputs.run == 'true'
-        run: python -m unittest -q scheduler.test_slot test_bayreuth_news
+        run: |
+          test_dir=$(mktemp -d)
+          git archive HEAD | tar -x -C "$test_dir"
+          (cd "$test_dir" && python -m unittest -q scheduler.test_slot test_bayreuth_news)
+          git diff --exit-code -- state/
 
       - name: Найти, проверить и опубликовать
         if: steps.slot.outputs.run == 'true'

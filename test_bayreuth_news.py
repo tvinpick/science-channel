@@ -477,7 +477,7 @@ class AuditSafetyTests(unittest.TestCase):
         state = {"pending": {"old": old, "uncertain": {"created": now-10, "delivery_uncertain": True, "text":"new"}}, "tg_offset":0, "urls":[], "titles":[], "events":[], "topics":[], "sources":[]}
         tg = Mock()
         tg.call.return_value = [{"update_id": i, "callback_query": {"from":{"id":123}, "data":"pub:"+key, "id":str(i)}} for i,key in enumerate(("old","uncertain"),1)]
-        with patch("science_telegram.save_state"):
+        with patch("science_telegram.save_state"), patch("science_telegram.checkpoint_state"):
             process_approvals(tg,state,"123","456")
         tg.send.assert_not_called()
         self.assertNotIn("old",state["pending"])
