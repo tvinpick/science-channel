@@ -13,6 +13,10 @@ on:
     - cron: "30 5 * * *"
   workflow_dispatch:
     inputs:
+      timer_slot:
+        description: "UTC epoch minute for the external news timer (leave empty for manual runs)"
+        required: false
+        type: string
       target:
         description: "review = в личку с кнопками, admin = тест без кнопок"
         type: choice
@@ -33,6 +37,7 @@ concurrency:
 
 jobs:
   post:
+    if: github.event_name != 'schedule' || vars.NEWS_TIMER_EXTERNAL_ONLY != 'true' || github.event.schedule == '30 4 * * *' || github.event.schedule == '30 5 * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -40,15 +45,26 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
 
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Проверить слот новостного таймера
+        id: slot
+        env:
+          REQUESTED_SLOT: ${{ inputs.timer_slot }}
+          CRON: ${{ github.event.schedule }}
+        run: python3 scheduler/slot.py check
+
+      - if: steps.slot.outputs.run == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
 
-      - run: pip install -r requirements.txt
-      - run: python -m unittest -q test_bayreuth_news
+      - if: steps.slot.outputs.run == 'true'
+        run: pip install -r requirements.txt
+      - if: steps.slot.outputs.run == 'true'
+        run: python -m unittest -q scheduler.test_slot test_bayreuth_news
 
       - name: Найти, проверить и опубликовать
+        if: steps.slot.outputs.run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -65,6 +81,12 @@ jobs:
           RUN_MODE: ${{ github.event_name == 'schedule' && ((github.event.schedule == '30 4 * * *' || github.event.schedule == '30 5 * * *') && 'weather' || 'all') || github.event.inputs.mode || 'news' }}
           WEATHER_NONCOMMERCIAL: ${{ vars.WEATHER_NONCOMMERCIAL }}
         run: python main.py
+
+      - name: Запомнить завершённый слот
+        if: success() && steps.slot.outputs.run == 'true' && steps.slot.outputs.slot != ''
+        env:
+          SLOT: ${{ steps.slot.outputs.slot }}
+        run: python3 scheduler/slot.py record
 
       - name: Сохранить историю публикаций
         if: always() && github.ref_name == 'main'
