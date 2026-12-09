@@ -1034,3 +1034,12 @@ class WebhookApprovalRegression(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class RegistrationDateRegression(unittest.TestCase):
+    def test_expired_range_in_formatted_draft(self):
+        from datetime import date
+        from registration_dates import expired_registration
+        draft = "Регистрация на лагерь с 22 по <b>25 марта 2026 года</b>. Источник (09.12.2026)"
+        self.assertTrue(expired_registration(draft, date(2026, 12, 9)))
+        self.assertFalse(expired_registration(draft.replace("марта 2026", "марта 2027"), date(2026, 12, 9)))
+        self.assertFalse(expired_registration(draft, date(2026, 3, 25)))

@@ -6,6 +6,8 @@ import re
 import time
 from zoneinfo import ZoneInfo
 
+from registration_dates import expired_registration
+
 import requests
 from bs4 import BeautifulSoup
 
@@ -32,7 +34,9 @@ def telegram_result(response, method):
                 and 400 <= body["error_code"] < 500
                 and type(response.status_code) is int
                 and 400 <= response.status_code < 500):
-            raise TelegramRejected(method + ": HTTP " + str(body["error_code"]))
+            known = ("chat not found", "not enough rights", "bot is not a member", "bot was kicked", "can't parse entities", "message is too long", "chat_write_forbidden")
+            detail = next((msg for msg in known if msg in str(body.get("description", "")).lower()), "причина не классифицирована")
+            raise TelegramRejected(f"{method}: HTTP {body['error_code']} ({detail})")
     except (ValueError, TypeError, KeyError):
         pass
     raise TelegramDeliveryUnknown(method + ": исход доставки неизвестен")
@@ -229,7 +233,7 @@ def process_approvals(tg, state, admin, channel, shared=None, poll_timeout=0):
         receipt = state.get("published_messages", {}).get(pid, {})
         if receipt.get("link"):
             label, note = "✅ Опубликовано", "Опубликовано"
-        elif draft and draft_expired(draft):
+        elif draft and (draft_expired(draft) or (action == "pub" and not draft.get("delivery_uncertain") and expired_registration(draft.get("text", "")))):
             state["pending"].pop(pid, None)
             remember(state, draft)
             save_state(state)

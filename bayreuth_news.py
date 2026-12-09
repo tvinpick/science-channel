@@ -573,6 +573,9 @@ def choose(ai, candidates, state):
     return selected
 
 
+from registration_dates import expired_registration
+
+
 def local_issues(post, article):
     title, paragraphs = post.get("title"), post.get("paragraphs")
     place, quote = post.get("place"), post.get("place_quote")
@@ -595,6 +598,8 @@ def local_issues(post, article):
         issues.append("Неудачный объём")
     if re.search(r"https?://|<[^>]+>|\*\*|[\U0001F300-\U0001FAFF]", text):
         issues.append("Лишнее оформление")
+    if expired_registration(text):
+        issues.append("Срок мероприятия уже прошёл. Проверьте год в первоисточнике.")
     # Include source date because it can legitimately be stated in the post.
     if number_tokens(text) - number_tokens(article["title"] + " " + article["text"] + " " + article["date"]):
         issues.append("Числа требуют проверки")

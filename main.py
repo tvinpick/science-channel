@@ -49,6 +49,30 @@ def design_preview():
         log("Design preview delivered: message_id=" + str(result["message_id"]))
     return 0
 
+def delivery_diagnostic():
+    """Read-only check. Never print token, destination ID or Telegram payload."""
+    from science_telegram import TelegramRejected
+    tg = Telegram()
+    channel = env("TELEGRAM_CHANNEL_ID")
+    try:
+        chat = tg.call("getChat", chat_id=channel)
+        member = tg.call("getChatMember", chat_id=channel, user_id=tg.call("getMe")["id"])
+        log(f"Telegram target: type={chat.get('type')}, role={member.get('status')}, can_post={member.get('can_post_messages')}")
+    except TelegramRejected as exc:
+        log("Telegram target check: " + str(exc))
+    import requests
+    from bs4 import BeautifulSoup
+    url = "https://www.bayreuth.de/kinderbetreuung-in-den-osterferien-jetzt-anmelden"
+    page = requests.get(url, timeout=(5, 15))
+    page.raise_for_status()
+    soup = BeautifulSoup(page.content, "html.parser")
+    for p in soup.select("p"):
+        line = p.get_text(" ", strip=True)
+        if "März" in line or "Osterferien" in line:
+            log("Stadt Bayreuth: " + line[:900])
+    return 0
+
+
 def main():
     review_smoke = False
     approval_push = False
@@ -56,6 +80,8 @@ def main():
         marker = (ROOT / "requests" / "preview.txt").read_text(encoding="utf-8").strip()
         approval_push = marker == "approvals-only:2026-12-08"
         review_smoke = marker in ("review-smoke:2026-12-08", "review-news-check:2026-12-08")
+        if marker == "audit-delivery-and-camp":
+            return delivery_diagnostic()
         if marker.startswith("shared-check:"):
             SharedHistory().check("editor")
             return 0
