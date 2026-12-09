@@ -145,6 +145,32 @@ def main():
                 return 1
             log("Gemini diagnostic: live JSON OK")
             return 0
+        if marker == "check-free-reviewer":
+            # Reproduce the verified year error on a real city article, without Telegram.
+            from bayreuth_news import AUDIT
+            from bayreuth_reserve import FreeRouter, ReserveUnavailable
+            from bs4 import BeautifulSoup
+            import requests
+            url = "https://www.bayreuth.de/kinderbetreuung-in-den-osterferien-jetzt-anmelden"
+            try:
+                response = requests.get(url, timeout=(5, 15))
+                response.raise_for_status()
+                page = BeautifulSoup(response.content, "html.parser")
+                original = " ".join(p.get_text(" ", strip=True) for p in (page.find("main") or page).select("p"))
+                if "25. März" not in original:
+                    log("Live reviewer check: source fixture changed")
+                    return 1
+                router = FreeRouter()
+                router.writer_model = "meta/muse-ember-1.1"
+                result = router.ask(AUDIT, {"article": {"url": url, "text": original[:20000], "date": "2026-12-09"},
+                    "today": "2026-12-09", "post": {"title": "Пасхальный лагерь",
+                    "paragraphs": ["Регистрация открыта на 22–25 марта 2026 года."]}}, temperature=0)
+                verdict = result["verdict"]
+                log(f"Live reviewer check: verdict={verdict}")
+                return 0 if verdict in ("fix", "reject") else 1
+            except (ReserveUnavailable, requests.RequestException) as exc:
+                log("Live reviewer check: " + (str(exc) if isinstance(exc, ReserveUnavailable) else type(exc).__name__))
+                return 1
         if marker == "audit-only":
             log("Audit only: no Telegram or Gemini calls")
             return 0

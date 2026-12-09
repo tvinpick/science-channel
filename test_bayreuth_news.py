@@ -505,6 +505,7 @@ class AuditSafetyTests(unittest.TestCase):
             reply.json.return_value["choices"][0]["message"]["content"] = '{"verdict":"fix"}'
             self.assertEqual(router.ask("audit", {"article": {}, "post": {}})["verdict"], "fix")
             self.assertEqual(send.call_args.kwargs["json"]["model"], "nvidia/nemotron-3.5-super-vl:free")
+            self.assertEqual(send.call_args.kwargs["json"]["reasoning"], {"effort": "minimal"})
 
     def test_road_dateline_before_end_of_works(self):
         from bs4 import BeautifulSoup
@@ -1054,3 +1055,19 @@ class SourceEventYearTests(unittest.TestCase):
         article["text"] = "Die Betreuung endet am 25. März 2027. Die Anmeldung begann 2026."
         self.assertFalse(check_event_years("по 25 марта 2026 года", article))
         self.assertTrue(check_event_years("по 25 марта 2027 года", article))
+
+class IndependentReviewerRegression(unittest.TestCase):
+    def test_truncated_audit_and_same_writer_retry_cannot_pass(self):
+        from bayreuth_reserve import FreeRouter, ReserveUnavailable
+        router = FreeRouter()
+        router.key = "test"
+        router.writer_model = "meta/writer"
+        first, retry = Mock(status_code=200), Mock(status_code=200)
+        first.json.return_value = {"model": "nvidia/reviewer:free", "choices": [{"finish_reason": "length"}]}
+        retry.json.return_value = {"model": "meta/writer:free", "choices": [
+            {"finish_reason": "stop", "message": {"content": '{"verdict":"pass"}'}}]}
+        with patch("bayreuth_reserve.requests.post", side_effect=[first, retry]) as send, patch("bayreuth_reserve.reserve_attempt"), patch("bayreuth_reserve.time.sleep"):
+            with self.assertRaises(ReserveUnavailable):
+                router.ask("audit", {"article": {}, "post": {}})
+            self.assertEqual(send.call_count, 2)
+            self.assertEqual(send.call_args.kwargs["json"]["reasoning"], {"effort": "minimal"})

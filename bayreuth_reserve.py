@@ -12,6 +12,14 @@ RUN_LIMIT = 6
 USAGE_PATH = ROOT / "state" / "openrouter_usage.json"
 
 
+class OutputLimitReached(ValueError):
+    pass
+
+
+class ReviewerUnavailable(ValueError):
+    pass
+
+
 class ReserveUnavailable(RuntimeError):
     pass
 
@@ -41,6 +49,7 @@ class FreeRouter:
     def __init__(self):
         self.key = env("OPENROUTER_API_KEY")
         self.remaining = RUN_LIMIT
+        self.writer_model = None
 
     def ask(self, instruction, data, temperature=.2, timeout=50):
         if not self.key:
@@ -63,21 +72,21 @@ class FreeRouter:
         # The independent audit uses a different, zero-priced model first.
         editorial = "candidates" in data or "article" in data
         audit = "post" in data
+        stage = "audit" if audit else "draft" if "article" in data else "selection" if editorial else "diagnostic"
         if editorial:
+            payload["reasoning"] = {"effort": "minimal"}
             if audit:
                 payload["model"] = "nvidia/nemotron-3.5-super-vl:free"
             else:
                 payload["model"] = "meta/muse-ember-1.1:free"
-                payload["reasoning"] = {"effort": "minimal"}
         deadline = time.monotonic() + min(110, timeout)
         last = "некорректный ответ"
         for attempt in range(2):
             left = deadline - time.monotonic()
             if self.remaining <= 0 or left < 8:
                 break
-            if attempt == 1 and editorial and not audit:
+            if attempt == 1 and editorial:
                 payload["model"] = "openrouter/free"
-                payload.pop("reasoning", None)
             elif attempt == 1:
                 payload["model"] = "meta/muse-ember-1.1:free"
                 payload["reasoning"] = {"effort": "minimal"}
@@ -102,6 +111,11 @@ class FreeRouter:
                         counts = [usage.get(k) for k in ("prompt_tokens", "completion_tokens")]
                         log(f"OpenRouter model={route} finish={reason} tokens=" +
                             "/".join(str(n) if type(n) is int else "?" for n in counts))
+                    details = usage.get("completion_tokens_details") or {}
+                    reasoning = details.get("reasoning_tokens") if isinstance(details, dict) else None
+                    log(f"OpenRouter этап={stage} попытка={attempt + 1} reasoning_tokens={reasoning if type(reasoning) is int else '?'}")
+                    if reason == "length":
+                        raise OutputLimitReached
                     if choice.get("finish_reason") != "stop":
                         raise ValueError("Incomplete response")
                     result = json.loads(choice["message"]["content"])
@@ -113,12 +127,21 @@ class FreeRouter:
                         raise ValueError("Invalid draft")
                     if audit and result.get("verdict") not in ("pass", "reject", "fix"):
                         raise ValueError("Invalid audit")
+                    actual_model = route.removesuffix(":free").lower()
+                    if audit and self.writer_model and actual_model in ("unknown", self.writer_model):
+                        raise ReviewerUnavailable
+                    if stage == "draft":
+                        self.writer_model = actual_model if actual_model != "unknown" else payload["model"].removesuffix(":free").lower()
                     log("OpenRouter: бесплатный JSON-ответ получен")
                     return result
             except ReserveUnavailable:
                 raise
             except requests.RequestException:
                 last = "сетевой сбой"
+            except OutputLimitReached:
+                last = "исчерпан лимит выходных токенов"
+            except ReviewerUnavailable:
+                last = "независимая модель проверки недоступна"
             except (ValueError, KeyError, TypeError, IndexError):
                 last = "некорректный или неполный JSON"
             log("OpenRouter: " + last)
