@@ -312,7 +312,26 @@ def render_group(alerts):
     if same_name:
         title += ": " + html.escape(names[0])
     blocks = [f"<b>{title}</b>"]
-    blocks.extend(alert_block(a, show_name=not same_name) for a in alerts)
+    if same_name and len({a["severity"] for a in alerts}) == 1:
+        level, _ = SEVERITY[first["severity"]]
+        blocks[0] += " · " + html.escape(level.lower())
+        periods = {}
+        for alert in alerts:
+            period = short_period(alert)
+            label = region_text(alert)
+            explicit = local_area_text(alert)
+            if explicit:
+                label += " (" + explicit + ")"
+            periods.setdefault(period, []).append((label, alert["url"]))
+        for period, zones in periods.items():
+            links = []
+            for index, (label, url) in enumerate(zones, 1):
+                if sum(name == label for name, _ in zones) > 1:
+                    label += f" · зона {index}"
+                links.append(f'<a href="{html.escape(url, quote=True)}">{html.escape(label)}</a>')
+            blocks.append(f"<b>{period}</b>\n" + " • ".join(links))
+    else:
+        blocks.extend(alert_block(a, show_name=not same_name) for a in alerts)
     blocks.append("Источник: " + html.escape("DWD / NINA" if all_dwd else alerts[0]["source"] + " / NINA") + ". Точные границы — по ссылкам.")
     blocks.append("#Байройт24 #Предупреждение")
     image = "cover:urgent" if rank <= 1 else ("cover:weather" if all_dwd else "cover:important")

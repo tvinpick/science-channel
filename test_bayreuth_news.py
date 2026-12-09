@@ -163,6 +163,21 @@ class LocalTests(unittest.TestCase):
         self.assertLess(len(text), 1000)
         self.assertEqual(len(group_alerts([first, {**second, "headline": "Amtliche WARNUNG vor NEBEL"}])), 2)
 
+    def test_matching_glaze_warnings_show_each_period_once_with_all_zone_links(self):
+        now, row, detail = self.alert_fixture()
+        first = parse_detail(row["id"], detail, ["Bayreuth (город)"], "DWD", now)
+        first.update(headline="Amtliche WARNUNG vor MARKANTER GLÄTTE", severity="moderate")
+        second = {**first, "regions": ["Landkreis Bayreuth (район)"],
+                  "url": "https://warnung.bund.de/meldungen/district"}
+        third = {**second, "onset": first["onset"] + dt.timedelta(hours=1),
+                 "url": "https://warnung.bund.de/meldungen/update"}
+        from bayreuth_alerts import short_period
+        text, _ = render_group([first, third, second])
+        self.assertEqual(text.count(short_period(first)), 1)
+        self.assertEqual(text.count(short_period(third)), 1)
+        for alert in (first, second, third):
+            self.assertEqual(text.count(alert["url"]), 1)
+
     def test_unknown_alert_not_translated_or_grouped(self):
         now, row, detail = self.alert_fixture()
         alert = parse_detail(row["id"], detail, ["Bayreuth (город)"], "DWD", now)
