@@ -13,7 +13,8 @@
   "https://www.bayreuth.de/neue-heimat-fuer-gefaehrdeten-edwardsfasan",
   "https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/arbeiten-an-der-stromversorgung-erforderlich",
   "https://www.stadtwerke-bayreuth.de/meldung/fahrplanwechsel-am-13-dezember-2026",
-  "https://www.stbabt.bayern.de/service/medien/pressemitteilungen/2026/92/index.html"
+  "https://www.stbabt.bayern.de/service/medien/pressemitteilungen/2026/92/index.html",
+  "https://www.bayreuth.de/mit-rollator-und-rollstuhl-im-stadtbus-unterwegs"
  ],
  "titles": [
   "Sperrungen und Umleitungen im Stadtgebiet",
@@ -27,7 +28,8 @@
   "Neue Heimat für gefährdeten Edwardsfasan",
   "Arbeiten an der Stromversorgung erforderlich",
   "Fahrplanwechsel am 13. Dezember 2026",
-  "Staatsstraße 2463: Sicherungsmaßnahmen in Weidenberg - Vollsperrung in der Oberen Marktstraße"
+  "Staatsstraße 2463: Sicherungsmaßnahmen in Weidenberg - Vollsperrung in der Oberen Marktstraße",
+  "Mit Rollator und Rollstuhl im Stadtbus unterwegs"
  ],
  "topics": [
   "city",
@@ -180,6 +182,29 @@
    "shared_id": "db7b657b3764408fb909b616",
    "review_delivery": "sent",
    "review_message_id": 98
+  },
+  "e7197c539a8f484e98fc80af": {
+   "edition": "bayreuth24",
+   "text": "🚌 <b>Встреча о поездках на Stadtbus с роллатором и коляской</b>\n\nВ пятницу, <b>18 декабря</b>, с 10 до 12 часов в Байройте пройдёт встреча для людей с ограниченной мобильностью, пользующихся Stadtbus. Участники и все заинтересованные смогут задать вопросы представителям полиции, Stadtwerke, Amt für Integration, Senioren und Inklusion и Fachstelle für Inklusion.\n\n📍 Bürgerbegegnungsstätte, <a href=\"https://www.google.com/maps/search/?api=1&amp;query=Am+Sendelbach%2C+Bayreuth%2C+Bayern%2C+Deutschland\">Am Sendelbach</a> 1-3, Bayreuth. Ранее участники уже практиковались в Weihnachtsbus вместе с сотрудником Polizeiinspektion Bayreuth и сотрудниками Stadtwerke, в том числе по тарифам и вызову помощи кнопкой.\n\nИсточник (10.12.2026): <a href=\"https://www.bayreuth.de/mit-rollator-und-rollstuhl-im-stadtbus-unterwegs\">Stadt Bayreuth</a>\n\n#Байройт24 #Транспорт",
+   "link": "https://www.bayreuth.de/mit-rollator-und-rollstuhl-im-stadtbus-unterwegs",
+   "title": "Mit Rollator und Rollstuhl im Stadtbus unterwegs",
+   "event": "Встреча 18 декабря в Байройте о безопасном пользовании Stadtbus людьми с ограниченной мобильностью, с участием полиции, Stadtwerke и служб инклюзии",
+   "image": {
+    "card": 1,
+    "topic": "transport",
+    "importance": "normal",
+    "title": "Встреча о поездках на Stadtbus с роллатором и коляской",
+    "place": "Bayreuth",
+    "fallback": "cover:transport",
+    "detail": ""
+   },
+   "source": "Stadt Bayreuth",
+   "topic": "transport",
+   "importance": "normal",
+   "created": 1796913407.6947005,
+   "article_fingerprint": "a4be2f54f13de1458b410454e762db0d9ca985c56440b59c5230bc336007753a",
+   "shared_id": "e7197c539a8f484e98fc80af",
+   "review_delivery": "uncertain"
   }
  },
  "tg_offset": 462189242,
@@ -197,7 +222,8 @@
   "Появление пары эдвардсовых фазанов в тирпарке Röhrensee в Байройте в декабре 2026 года в рамках программы сохранения редких видов",
   "Полное закрытие термы Обернзее 14 и 15 декабря 2026 года из-за ремонтных работ на электрооборудовании",
   "Изменение расписания автобусов в Байройте с 13 декабря 2026 года",
-  "Полное перекрытие Staatsstraße 2463 в районе дома № 2 на Obere Marktstraße в Вайденберге с 8 по 10 декабря 2026 года для проведения мер безопасности"
+  "Полное перекрытие Staatsstraße 2463 в районе дома № 2 на Obere Marktstraße в Вайденберге с 8 по 10 декабря 2026 года для проведения мер безопасности",
+  "Встреча 18 декабря в Байройте о безопасном пользовании Stadtbus людьми с ограниченной мобильностью, с участием полиции, Stadtwerke и служб инклюзии"
  ],
  "article_fingerprints": [
   "d09e4558d48880ee37ed63f25e42334b6e8ac667e4d6df1f1d9cb1d2240d2187",
@@ -210,7 +236,8 @@
   "767f7426e5f63655167f17d0ce6c2af776d077573ef675ae66df4932aa632684",
   "2956e353ad9e1a4df01145e9bcc925e8b3c674c490b01b75293dc76588748a59",
   "4a9eb8dcfad1e08624cc9f43f8751cbb97cd3b5be8bec2aa86152bc8ff70ab28",
-  "fb087a82db41173b2841df2214aaeba1f3c991a05b82d85786e4adc652b91036"
+  "fb087a82db41173b2841df2214aaeba1f3c991a05b82d85786e4adc652b91036",
+  "a4be2f54f13de1458b410454e762db0d9ca985c56440b59c5230bc336007753a"
  ],
  "legacy_science_pending": {},
  "alert_seen": {
@@ -245,7 +272,7 @@
  },
  "digest_traffic": {},
  "digest_traffic_scan": {
-  "at": 1796907592.800084,
+  "at": 1796913356.880518,
   "ok": 4,
   "expected": 4
  }
