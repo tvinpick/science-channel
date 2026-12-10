@@ -11,7 +11,8 @@
   "https://www.bayreuth.de/ratgeber-fuer-alleinerziehende-familien-neu-aufgelegt-3",
   "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796827440000.9a39ccf0-b8a8-4ca7-8abb-cc5a1294fa4f.MUL",
   "https://www.bayreuth.de/neue-heimat-fuer-gefaehrdeten-edwardsfasan",
-  "https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/arbeiten-an-der-stromversorgung-erforderlich"
+  "https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/arbeiten-an-der-stromversorgung-erforderlich",
+  "https://www.stadtwerke-bayreuth.de/meldung/fahrplanwechsel-am-13-dezember-2026"
  ],
  "titles": [
   "Sperrungen und Umleitungen im Stadtgebiet",
@@ -23,7 +24,8 @@
   "Amtliche WARNUNG vor MARKANTER GLÄTTE",
   "„Ratgeber für alleinerziehende Familien“ neu aufgelegt",
   "Neue Heimat für gefährdeten Edwardsfasan",
-  "Arbeiten an der Stromversorgung erforderlich"
+  "Arbeiten an der Stromversorgung erforderlich",
+  "Fahrplanwechsel am 13. Dezember 2026"
  ],
  "topics": [
   "city",
@@ -149,6 +151,29 @@
    "shared_id": "6c15d317b2eb463cbc0bcc80",
    "review_delivery": "sent",
    "review_message_id": 88
+  },
+  "c20abb7042ed4c76a61ea7c9": {
+   "edition": "bayreuth24",
+   "text": "🚌 <b>Изменения в расписании автобусов с 13 декабря</b>\n\n📍 Bayreuth\n\n<b>С 13 декабря 2026 года</b> в Байройте вводится изменение расписания автобусов для улучшения пересадок. Последние отправления от ZOH сдвигаются на пять минут позже для стыковки с поездами на вокзале.\n\n<b>Линия 322 из Friedrichsthal будет отправляться в 22:</b>54. Для разгрузки линии 310 у Kreuzsteinbad автобус 312 в 6:40 из Thiergarten поедет от Hohlmühle в 7:00 как линия 306 к ZOH, при этом остановки от Schwedenbrücke до Justizpalast отменяются.\n\nИсточник (10.12.2026): <a href=\"https://www.stadtwerke-bayreuth.de/meldung/fahrplanwechsel-am-13-dezember-2026\">Stadtwerke Bayreuth</a>\n\n#Байройт24 #Транспорт",
+   "link": "https://www.stadtwerke-bayreuth.de/meldung/fahrplanwechsel-am-13-dezember-2026",
+   "title": "Fahrplanwechsel am 13. Dezember 2026",
+   "event": "Изменение расписания автобусов в Байройте с 13 декабря 2026 года",
+   "image": {
+    "card": 1,
+    "topic": "transport",
+    "importance": "normal",
+    "title": "Изменения в расписании автобусов с 13 декабря",
+    "place": "Bayreuth",
+    "fallback": "cover:transport",
+    "detail": ""
+   },
+   "source": "Stadtwerke Bayreuth",
+   "topic": "transport",
+   "importance": "normal",
+   "created": 1796900175.712767,
+   "article_fingerprint": "4a9eb8dcfad1e08624cc9f43f8751cbb97cd3b5be8bec2aa86152bc8ff70ab28",
+   "shared_id": "c20abb7042ed4c76a61ea7c9",
+   "review_delivery": "uncertain"
   }
  },
  "tg_offset": 462189242,
@@ -164,7 +189,8 @@
   "Переиздание городом Байройт руководства Ratgeber für alleinerziehende Familien для неполных семей с бесплатной выдачей в Bürgerdiensten и скачиванием на сайте города",
   "alert:1bb84628446927e2a51e1b9a",
   "Появление пары эдвардсовых фазанов в тирпарке Röhrensee в Байройте в декабре 2026 года в рамках программы сохранения редких видов",
-  "Полное закрытие термы Обернзее 14 и 15 декабря 2026 года из-за ремонтных работ на электрооборудовании"
+  "Полное закрытие термы Обернзее 14 и 15 декабря 2026 года из-за ремонтных работ на электрооборудовании",
+  "Изменение расписания автобусов в Байройте с 13 декабря 2026 года"
  ],
  "article_fingerprints": [
   "d09e4558d48880ee37ed63f25e42334b6e8ac667e4d6df1f1d9cb1d2240d2187",
@@ -175,7 +201,8 @@
   "8b7883acfe958e9367809c1b542ce0174262b8783c1550d30312787eea4fa3c4",
   "3ea6fa261142f7517513a03603b4806156d41f1a79c4d6ad47afaeae08369510",
   "767f7426e5f63655167f17d0ce6c2af776d077573ef675ae66df4932aa632684",
-  "2956e353ad9e1a4df01145e9bcc925e8b3c674c490b01b75293dc76588748a59"
+  "2956e353ad9e1a4df01145e9bcc925e8b3c674c490b01b75293dc76588748a59",
+  "4a9eb8dcfad1e08624cc9f43f8751cbb97cd3b5be8bec2aa86152bc8ff70ab28"
  ],
  "legacy_science_pending": {},
  "alert_seen": {
