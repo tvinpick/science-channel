@@ -55,4 +55,26 @@ jobs:
           if not article or article["date"] != "2026-03-12" or "Bayreuth" not in article["text"]:
               raise AssertionError("Could not verify historical federal control release")
           print("Historical control: date, location and article extracted correctly")
+          # Actual local cases in the current seven-day reference interval.
+          controls = [
+              ("112676", "Winterglätte sorgt für zahlreiche Verkehrsunfälle in Oberfranken", "2026-12-09", "Bindlach"),
+              ("112696", "Unbekannte stehlen Baumaschinen im Wert von 25.000 Euro", "2026-12-09", "Nürnberger Straße"),
+          ]
+          for identifier, title, date, place in controls:
+              row = {"url":f"https://www.polizei.bayern.de/aktuelles/pressemitteilungen/{identifier}/index.html",
+                     "title":title,"source":"Polizei Oberfranken RSS","kind":"police","date":date}
+              with patch.object(news, "now_local", return_value=dt.datetime(2026,12,10,12,tzinfo=news.TZ)):
+                  item = get_article(row, track=False)
+              if not item or item["date"] != date or place.casefold() not in item["text"].casefold():
+                  raise AssertionError("Failed local official control: " + identifier)
+              print(f"Local official control {identifier}: date and location verified")
+          from bayreuth_coverage import enrich_regional_signals, first_critical
+          ice = {"url":"https://www.polizei.bayern.de/aktuelles/pressemitteilungen/112676/index.html",
+                 "title":controls[0][1], "source":"Polizei Oberfranken RSS", "kind":"police",
+                 "date":"2026-12-09","summary":"Eis und gefrierende Nässe"}
+          with patch.object(news, "now_local", return_value=dt.datetime(2026,12,10,12,tzinfo=news.TZ)):
+              found = enrich_regional_signals([ice], PLACES, lambda r:get_article(r,track=False), print)
+          if not first_critical(found, PLACES):
+              raise AssertionError("Regional headline did not lead to local case")
+          print("Regional control: priority discovery works without AI")
           PY
