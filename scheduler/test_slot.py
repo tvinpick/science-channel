@@ -12,3 +12,17 @@ class TimerTests(unittest.TestCase):
             self.assertTrue(decision("schedule", "", "", repo, first + 45, first)[0])
             for event, cron in [("schedule", "30 5 * * *"), ("workflow_dispatch", ""), ("push", "")]:
                 self.assertEqual(decision(event, cron, "", repo, first, first), (True, ""))
+
+    def test_delayed_uncompleted_dispatch_rescues_current_slot(self):
+        for repo, offset in OFFSETS.items():
+            first = 450000 + offset
+            later = first + 45
+            self.assertEqual(decision("workflow_dispatch", "", str(first), repo, later + 1, first - 45),
+                             (True, str(later)))
+            self.assertFalse(decision("workflow_dispatch", "", str(first), repo, later + 1, first)[0])
+            self.assertFalse(decision("workflow_dispatch", "", str(first), repo, later + 1, later)[0])
+            self.assertFalse(decision("workflow_dispatch", "", str(first), repo, later + 45, first - 45)[0])
+            self.assertFalse(decision("workflow_dispatch", "", str(later + 45), repo, later, -1)[0])
+            self.assertFalse(decision("workflow_dispatch", "", str(later + 1), repo, later + 1, -1)[0])
+            for bad in ("not-a-slot", "0" + str(later), "-1", "9" * 50):
+                self.assertFalse(decision("workflow_dispatch", "", bad, repo, later, -1)[0])
