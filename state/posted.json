@@ -187,12 +187,7 @@
   "d13b51c146cc600cb489d5e89e20265fe5d882219155f290d5f1a9b4f23fe90e": "2026-12-09T15:27:11.596194+00:00"
  },
  "tg_offset_at": 1796886429.08726,
- "shared_updates": {
-  "6929e5cd6a6e48af8e436704": {
-   "status": "published",
-   "link": "https://t.me/Bayreuth24/39"
-  }
- },
+ "shared_updates": {},
  "published_messages": {
   "eeecd1c88eca42428d250fed": {
    "link": "https://t.me/Bayreuth24/38",
@@ -202,22 +197,5 @@
    "link": "https://t.me/Bayreuth24/39",
    "message_id": 39
   }
- },
- "approval_inbox": [
-  {
-   "callback_query": {
-    "from": {
-     "id": "6288446772"
-    },
-    "data": "pub:6929e5cd6a6e48af8e436704",
-    "id": "8561929155459233522",
-    "message": {
-     "chat": {
-      "id": 6288446772
-     },
-     "message_id": 92
-    }
-   }
-  }
- ]
+ }
 }
