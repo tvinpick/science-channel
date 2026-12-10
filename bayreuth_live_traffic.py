@@ -40,7 +40,8 @@ def parse(payload, road, kind, now):
             continue
         key = hashlib.sha256((road + "|" + kind + "|" + identifier).encode()).hexdigest()
         result[key] = {"road": road, "kind": kind, "first": now, "last": now,
-                       "url": BASE + "/details/" + kind + "/" + quote(identifier, safe="")}
+                       "url": BASE + "/details/" + kind + "/" + quote(identifier, safe=""),
+                       "samples": [now]}
     return result
 
 
@@ -64,6 +65,7 @@ def observe_traffic(state, now=None, fetch=requests.get):
                 for key, row in rows.items():
                     if key in archive:
                         row["first"] = archive[key]["first"]
+                        row["samples"] = [s for s in archive[key].get("samples", []) if s >= ts-3*86400][-120:] + [ts]
                     archive[key] = row
                 succeeded += 1
             except Exception as exc:
