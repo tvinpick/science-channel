@@ -29,7 +29,7 @@ def priority_signal(row, places):
 def first_critical(candidates, places):
     """Bounded first pass, without asking an AI to decide which leads to read."""
     rows = [r for r in candidates if priority_signal(r, places)]
-    rows.sort(key=lambda r: (r.get("date", ""), -r.get("coverage_attempt", 0)), reverse=True)
+    rows.sort(key=lambda r: (not r.get("coverage_attempt"), r.get("date", ""), -r.get("coverage_attempt", 0)), reverse=True)
     return [dict(r, selection_priority=0) for r in rows[:8]]
 
 def federal_article(url):
@@ -42,7 +42,7 @@ def federal_rows(markup, list_url, today, places, clean, canonical_url, parse_da
     soup = BeautifulSoup(markup, "html.parser")
     result = {}
     for h in soup.select("h2, h3"):
-        a = h.find("a", href=True)
+        a = h.find("a", href=True) or h.find_parent("a", href=True)
         if a is None:
             continue
         url = canonical_url(urljoin(list_url, a["href"]))
