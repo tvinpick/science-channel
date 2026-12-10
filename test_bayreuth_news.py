@@ -1381,3 +1381,17 @@ class CriticalCoverageTests(unittest.TestCase):
                "title": "Winterglätte sorgt für zahlreiche Verkehrsunfälle in Oberfranken",
                "summary": "Bei Bindlach auf der A9", "date": "2026-12-10"}
         self.assertEqual(first_critical([ice, self.row], PLACES)[0]["url"], self.url)
+
+    def test_generic_regional_headline_finds_bindlach_in_original(self):
+        from bayreuth_coverage import enrich_regional_signals, first_critical
+        from bayreuth_news import PLACES
+        from unittest.mock import Mock
+        row = {"url":"https://www.polizei.bayern.de/aktuelles/pressemitteilungen/112676/index.html",
+               "kind":"police", "source":"Polizei Oberfranken RSS",
+               "title":"Winterglätte sorgt für zahlreiche Verkehrsunfälle in Oberfranken",
+               "summary":"Eis und gefrierende Nässe.", "date":"2026-12-09"}
+        loader = Mock(return_value={"text":"Bei Bindlach verlor der Fahrer die Kontrolle über seinen Sattelzug."})
+        result = enrich_regional_signals([row], PLACES, loader, Mock())
+        self.assertIn("Bindlach", result[0]["summary"])
+        self.assertEqual(first_critical(result, PLACES)[0]["url"], row["url"])
+        loader.assert_called_once()
