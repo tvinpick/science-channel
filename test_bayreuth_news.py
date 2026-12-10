@@ -1395,3 +1395,24 @@ class CriticalCoverageTests(unittest.TestCase):
         self.assertIn("Bindlach", result[0]["summary"])
         self.assertEqual(first_critical(result, PLACES)[0]["url"], row["url"])
         loader.assert_called_once()
+
+    def test_headline_variants_and_retried_fatal_signal(self):
+        from bayreuth_coverage import priority_signal, first_critical, signal_level
+        from bayreuth_news import PLACES
+        for title in ("Bayreuth: Zug überfährt einen Mann",
+                      "Frau von Zug erfasst in Bayreuth",
+                      "Regionalzug erfasst Person bei Bayreuth",
+                      "Bahnbetriebsunfall in Bayreuth",
+                      "Mann kam ums Leben in Bayreuth"):
+            row = {**self.row, "title": title, "summary": ""}
+            self.assertTrue(priority_signal(row, PLACES), title)
+            self.assertEqual(signal_level(row), 2, title)
+        for title in ("Bahn erfasst neue Fahrgastzahlen in Bayreuth",
+                      "Bahnbetriebsunfall in Hamburg",
+                      "Einsatzübung: Zug überfährt einen Mann in Bayreuth"):
+            self.assertFalse(priority_signal({**self.row, "title": title, "summary": ""}, PLACES), title)
+        fatal = {**self.row, "title": "Zug überfährt einen Mann in Bayreuth",
+                 "summary": "", "coverage_attempt": 123}
+        ice = {**self.row, "url": "https://example.org/ice", "title": "Winterglätte in Bindlach",
+               "summary": "", "date": "2026-12-10"}
+        self.assertEqual(first_critical([ice, fatal], PLACES)[0]["url"], fatal["url"])
