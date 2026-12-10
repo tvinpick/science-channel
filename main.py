@@ -275,7 +275,7 @@ def main():
     candidates = list_candidates(scan)
     log(f"Байройт 24: {len(candidates)} кандидатов, режим {target}")
     if not candidates:
-        if preview:
+        if preview or env("GITHUB_EVENT_NAME") == "push":
             tg.notify(stats.report())
         return 0
     ai = Gemini.for_news()
@@ -292,6 +292,7 @@ def main():
         return 1
     best = None
     for candidate in choices:
+        stats.candidate(candidate)
         try:
             stats.count("attempted")
             article = get_article(candidate)
