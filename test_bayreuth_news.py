@@ -1102,3 +1102,25 @@ class ResidentServicesSelection(unittest.TestCase):
                 card("new", "Ferienbetreuung"), card("bus", "Fahrplanwechsel")]
         self.assertEqual([x["title"] for x in choose(ai, rows, state)], ["Ferienbetreuung", "Fahrplanwechsel"])
         self.assertEqual(choose(ai, rows[:4], state), [])
+
+
+class ExpandedEditorialSelection(unittest.TestCase):
+    def test_eight_candidate_limit(self):
+        from bayreuth_news import choose
+        from unittest.mock import Mock, patch
+        ai = Mock()
+        ai.ask.return_value = {"picks": [{"id": i, "place": "Bayreuth", "importance": "major"} for i in range(10)]}
+        with patch("bayreuth_news.history", return_value={}):
+            result = choose(ai, [{"title": str(i)} for i in range(10)], {})
+        self.assertEqual(len(result), 8)
+
+    def test_named_rejection_report(self):
+        import editorial_stats as stats
+        try:
+            stats.begin()
+            stats.candidate({"title": "Testmeldung Bayreuth"})
+            stats.count("article_date")
+            self.assertIn("Testmeldung Bayreuth", stats.report())
+            self.assertIn("Дата оригинала вне окна свежести", stats.report())
+        finally:
+            stats.ACTIVE = False
