@@ -24,9 +24,11 @@
   "Neue Heimat für gefährdeten Edwardsfasan"
  ],
  "topics": [
+  "city",
   "city"
  ],
  "sources": [
+  "Stadt Bayreuth",
   "Stadt Bayreuth"
  ],
  "pending": {
@@ -143,31 +145,6 @@
    "shared_id": "6c15d317b2eb463cbc0bcc80",
    "review_delivery": "sent",
    "review_message_id": 88
-  },
-  "6929e5cd6a6e48af8e436704": {
-   "edition": "bayreuth24",
-   "text": "🏙 <b>Новый обитатель в парке Рöhrensee в Байройте</b>\n\nГородское садовое ведомство Байройта пополнило коллекцию тирпарка Röhrensee парой эдвардсовых фазанов в рамках программы сохранения исчезающих видов. Сине-зеленый самец и его партнерша поселились в азиатской вольере вместе с другими птицами.\n\nВ центрально-вьетнамской низменности этот вид считается вымершим в дикой природе, а последние наблюдения датируются 2000 годом из-за разрушения среды обитания и охоты. Пара фазанов участвует в программе разведения для создания резервной популяции и последующего возвращения птиц в природу.\n\n📍 Tierpark Röhrensee, Bayreuth\n\nИсточник (08.12.2026): <a href=\"https://www.bayreuth.de/neue-heimat-fuer-gefaehrdeten-edwardsfasan\">Stadt Bayreuth</a>\n\n#Байройт24 #Город",
-   "link": "https://www.bayreuth.de/neue-heimat-fuer-gefaehrdeten-edwardsfasan",
-   "title": "Neue Heimat für gefährdeten Edwardsfasan",
-   "event": "Появление пары эдвардсовых фазанов в тирпарке Röhrensee в Байройте в декабре 2026 года в рамках программы сохранения редких видов",
-   "image": {
-    "card": 1,
-    "topic": "city",
-    "importance": "normal",
-    "title": "Новый обитатель в парке Рöhrensee в Байройте",
-    "place": "Bayreuth",
-    "fallback": "cover:city",
-    "detail": ""
-   },
-   "source": "Stadt Bayreuth",
-   "topic": "city",
-   "importance": "normal",
-   "created": 1796886413.823695,
-   "article_fingerprint": "767f7426e5f63655167f17d0ce6c2af776d077573ef675ae66df4932aa632684",
-   "shared_id": "6929e5cd6a6e48af8e436704",
-   "review_delivery": "sent",
-   "review_message_id": 92,
-   "delivery_uncertain": true
   }
  },
  "tg_offset": 462189241,
@@ -210,11 +187,20 @@
   "d13b51c146cc600cb489d5e89e20265fe5d882219155f290d5f1a9b4f23fe90e": "2026-12-09T15:27:11.596194+00:00"
  },
  "tg_offset_at": 1796886429.08726,
- "shared_updates": {},
+ "shared_updates": {
+  "6929e5cd6a6e48af8e436704": {
+   "status": "published",
+   "link": "https://t.me/Bayreuth24/39"
+  }
+ },
  "published_messages": {
   "eeecd1c88eca42428d250fed": {
    "link": "https://t.me/Bayreuth24/38",
    "message_id": 38
+  },
+  "6929e5cd6a6e48af8e436704": {
+   "link": "https://t.me/Bayreuth24/39",
+   "message_id": 39
   }
  },
  "approval_inbox": [
