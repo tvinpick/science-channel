@@ -7,8 +7,15 @@ from bs4 import BeautifulSoup
 FEDERAL_LIST = "https://www.presseportal.de/blaulicht/nr/64017"
 FEDERAL_LOCAL = "https://www.presseportal.de/blaulicht/r/Bayreuth"
 FEDERAL_SOURCE = "Bundespolizeidirektion München (Presseportal)"
+# Common headline variants, including reversed word order and non-passive forms.
+RAIL_CONTACT = (
+    r"bahnbetriebsunfall|(?:vom|von (?:einem |einer |der |dem )?)\s*(?:zug|bahn|regionalzug|personenzug)\s+(?:erfasst|überrollt|überfahren)|"
+    r"\b(?:zug|regionalzug|personenzug|bahn)\s+(?:erfasst|überrollt|überfährt|überfuhr)\s+(?:eine[nr]?\s+|den\s+|die\s+|einen\s+)?(?:person|mensch|mann|frau|kind)|"
+    r"(?:person|mensch|mann|frau|kind)\w*\s+(?:kam|kamen)\s+ums\s+leben|todesopfer"
+)
+
 CRITICAL = re.compile(
-    r"personenschaden|bahnunfall|zugunfall|kollision\s+von\s+.*?zügen|(?:vom|von einem|durch einen)\s+zug\s+(?:erfasst|überrollt)|"
+    RAIL_CONTACT + r"|personenschaden|bahnunfall|zugunfall|kollision\s+von\s+.*?zügen|(?:vom|von einem|durch einen)\s+zug\s+(?:erfasst|überrollt)|"
     r"zug\s+(?:erfasst|überrollt)|(?:personen?|mensch(?:en)?)\s+(?:im|auf dem)\s+gleis(?:bereich)?|"
     r"tödlich|lebensgefährlich|schwerverletz|schwer\s+verletzt|tötungsdelikt|totschlag|"
     r"großbrand|dachstuhlbrand|wohnungsbrand|vollbrand|großeinsatz|explosion|"
@@ -27,7 +34,7 @@ def priority_signal(row, places):
     return bool(CRITICAL.search(raw) and local_hint(raw, places) and not EXERCISE.search(title))
 
 IMMEDIATE = re.compile(
-    r"personenschaden|bahnunfall|zugunfall|zug\s+(?:erfasst|überrollt)|"
+    RAIL_CONTACT + r"|personenschaden|bahnunfall|zugunfall|zug\s+(?:erfasst|überrollt)|"
     r"kollision\s+von\s+.*?zügen|tödlich|lebensgefährlich|tötungsdelikt|totschlag|"
     r"entführ|vermisst|großbrand|explosion|bombenfund|trinkwasserwarnung|abkochgebot", re.I)
 
@@ -37,7 +44,7 @@ def signal_level(row):
 def first_critical(candidates, places):
     """Bounded first pass, without asking an AI to decide which leads to read."""
     rows = [r for r in candidates if priority_signal(r, places)]
-    rows.sort(key=lambda r: (not r.get("coverage_attempt"), signal_level(r), r.get("date", ""), -r.get("coverage_attempt", 0)), reverse=True)
+    rows.sort(key=lambda r: (signal_level(r), not r.get("coverage_attempt"), r.get("date", ""), -r.get("coverage_attempt", 0)), reverse=True)
     return [dict(r, selection_priority=0) for r in rows[:8]]
 
 def federal_article(url):
