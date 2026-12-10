@@ -1288,3 +1288,88 @@ class RoadAddressAndTimingRegression(unittest.TestCase):
         self.assertFalse(draft_expired(draft, expiry - 1))
         self.assertTrue(draft_expired(draft, expiry))
         self.assertFalse(draft_expired({**draft, "delivery_uncertain": True}, expiry))
+
+
+class CriticalCoverageTests(unittest.TestCase):
+    def setUp(self):
+        import datetime as dt
+        from bayreuth_news import TZ
+        self.now = dt.datetime(2026, 12, 10, 15, 35, tzinfo=TZ)
+        self.url = "https://www.presseportal.de/blaulicht/pm/64017/9999999"
+        self.row = {"url": self.url, "kind": "federal_police",
+                    "source": "Bundespolizei", "title": "Person vom Zug erfasst in Bayreuth",
+                    "summary": "Bahnunfall in Bayreuth", "date": "2026-12-10"}
+
+    def test_railway_lead_bypasses_ai_shortlist(self):
+        from bayreuth_news import choose
+        from unittest.mock import Mock
+        ai = Mock()
+        routine = {"title": "Fahrplanwechsel in Bayreuth"}
+        self.assertEqual(choose(ai, [routine, self.row], {})[0]["url"], self.url)
+        ai.ask.assert_not_called()
+
+    def test_local_geography_is_only_a_lead(self):
+        from bayreuth_coverage import priority_signal
+        from bayreuth_news import PLACES
+        for title in ("Personenschaden in Bayreuth", "Person von einem Zug erfasst in Bayreuth",
+                      "Schwerer Verkehrsunfall in Bindlach", "Großbrand in Bayreuth",
+                      "Winterglätte sorgt für zahlreiche Verkehrsunfälle", "Tödlicher Unfall in Bayreuth"):
+            row = {**self.row, "title": title, "summary": "Bei Bindlach auf der A9" if "Winterglätte" in title else ""}
+            self.assertTrue(priority_signal(row, PLACES), title)
+        for title in ("Person vom Zug erfasst in Hamburg", "Einsatzübung: Großbrand in Bayreuth",
+                      "Fahrplanwechsel in Bayreuth", "Bahnunfall in Bayreuthhausen"):
+            self.assertFalse(priority_signal({**self.row, "title": title, "summary": ""}, PLACES), title)
+
+    def test_federal_source_listing_dedup_date_and_path(self):
+        from bayreuth_news import PLACES, clean, canonical_url, parse_date
+        from bayreuth_coverage import federal_rows, FEDERAL_LIST, federal_article
+        markup = f'''
+        <section>
+        <article><time datetime="2026-12-10T12:09:00+01:00">10.12.2026</time>
+        <h3><a href="{self.url}">Person vom Zug erfasst in Bayreuth</a></h3></article>
+        <article><time datetime="2026-12-10">10.12.2026</time>
+        <h3><a href="{self.url}">Person vom Zug erfasst in Bayreuth</a></h3></article>
+        <article><time datetime="2026-12-10">10.12.2026</time>
+        <h3><a href="/blaulicht/pm/64017/9999998">Personenschaden in München</a></h3></article>
+        <article><time datetime="2026-03-12">12.03.2026</time>
+        <h3><a href="/blaulicht/pm/64017/6234219">Kollision von zwei Personenzügen in Bayreuth</a></h3></article>
+        <article><h3><a href="https://example.org/blaulicht/pm/64017/9999997">Zugunfall Bayreuth</a></h3></article>
+        </section>'''
+        rows = federal_rows(markup, FEDERAL_LIST, self.now.date(), PLACES, clean, canonical_url, parse_date, set())
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["url"], self.url)
+        self.assertEqual(rows[0]["date"], "2026-12-10")
+        self.assertTrue(federal_article(self.url))
+        self.assertFalse(federal_article(self.url.replace("www.presseportal.de", "www.presseportal.de.example.org")))
+        self.assertFalse(federal_article(self.url.replace("/64017/", "/12345/")))
+
+    def test_queue_survives_disappearing_listing_and_cooldown(self):
+        import datetime as dt
+        from bayreuth_news import PLACES, article_path
+        from bayreuth_coverage import retain_signals, note_attempt
+        state = {}
+        def retained(rows, now, known=set()):
+            return retain_signals(rows, state, known, PLACES, article_path, now)
+        self.assertEqual(retained([self.row], self.now)[0]["url"], self.url)
+        note_attempt(state, self.row, self.now)
+        self.assertEqual(retained([], self.now + dt.timedelta(minutes=45)), [])
+        self.assertEqual(retained([], self.now + dt.timedelta(minutes=91))[0]["url"], self.url)
+        self.assertEqual(retained([], self.now + dt.timedelta(minutes=92), {self.url}), [])
+        self.assertEqual(state["coverage_queue"], {})
+
+    def test_old_railway_accident_cannot_return_from_queue(self):
+        import datetime as dt
+        from bayreuth_news import PLACES, article_path
+        from bayreuth_coverage import retain_signals
+        state = {}
+        retain_signals([self.row], state, set(), PLACES, article_path, self.now)
+        self.assertEqual(retain_signals([], state, set(), PLACES, article_path,
+                        self.now + dt.timedelta(days=3)), [])
+
+    def test_rss_serious_local_lead_not_hidden_behind_twelve_cards(self):
+        from bayreuth_news import police_feed_rows
+        ordinary = "".join(f"<item><title>Meldung in Bayreuth {i}</title><link>https://www.polizei.bayern.de/aktuelles/pressemitteilungen/{10000+i}/index.html</link><pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate></item>" for i in range(19))
+        critical = '<item><title>Winterglätte sorgt für zahlreiche Verkehrsunfälle in Oberfranken</title><link>https://www.polizei.bayern.de/aktuelles/pressemitteilungen/112676/index.html</link><description>Bei Bindlach auf der A9.</description><pubDate>Wed, 09 Dec 2026 10:00:00 GMT</pubDate></item>'
+        feed = ('<rss version="2.0"><channel><title>Polizei</title>'+ordinary+critical+'</channel></rss>').encode()
+        rows = police_feed_rows(feed, "Polizei", "https://www.polizei.bayern.de/rss/polizeiprasidium-oberfranken.xml", self.now.date(), set())
+        self.assertIn("112676", rows[0]["url"])
