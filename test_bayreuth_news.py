@@ -491,7 +491,7 @@ class AuditSafetyTests(unittest.TestCase):
         old = {"created": now - 49*3600, "link": "https://www.bayreuth.de/old", "text":"old"}
         state = {"pending": {"old": old, "uncertain": {"created": now-10, "delivery_uncertain": True, "text":"new"}}, "tg_offset":0, "urls":[], "titles":[], "events":[], "topics":[], "sources":[]}
         tg = Mock()
-        tg.call.return_value = [{"update_id": i, "callback_query": {"from":{"id":123}, "data":"pub:"+key, "id":str(i)}} for i,key in enumerate(("old","uncertain"),1)]
+        tg.call.return_value = [{"update_id": i, "callback_query": {"from":{"id":123}, "data":"pub:"+key, "id":str(i),"message":{"chat":{"id":123}}}} for i,key in enumerate(("old","uncertain"),1)]
         with patch("science_telegram.save_state"), patch("science_telegram.checkpoint_state"):
             process_approvals(tg,state,"123","456")
         tg.send.assert_not_called()
@@ -834,7 +834,7 @@ class DurableDeliveryRegression(unittest.TestCase):
                  "events": [], "topics": [], "sources": []}
         tg = Mock()
         tg.call.return_value = [{"update_id": 1, "callback_query": {"from": {"id": 123},
-                                "data": "pub:p", "id": "test"}}]
+                                "data": "pub:p", "id": "test", "message": {"chat": {"id": 123}}}}]
         with patch("science_telegram.checkpoint_state", side_effect=RuntimeError), patch("science_telegram.save_state"):
             with self.assertRaises(RuntimeError):
                 process_approvals(tg, state, "123", "456")
@@ -852,7 +852,7 @@ class DurableDeliveryRegression(unittest.TestCase):
                  "events": [], "topics": [], "sources": []}
         tg, shared = Mock(), Mock()
         tg.call.return_value = [{"update_id": 1, "callback_query": {"from": {"id": 123},
-                                "data": "pub:p", "id": "test"}}]
+                                "data": "pub:p", "id": "test", "message": {"chat": {"id": 123}}}}]
         tg.send.return_value = {"message_id": 7, "chat": {"username": "test_channel"}}
         with patch("science_telegram.checkpoint_state") as checkpoint, patch("science_telegram.save_state"):
             process_approvals(tg, state, "123", "456", shared)
@@ -1029,7 +1029,7 @@ class WebhookApprovalRegression(unittest.TestCase):
                  "events":[], "topics":[], "sources":[]}
         queue, tg, shared = Mock(), Mock(), Mock()
         queue.updates.return_value = [{"update_id":100, "callback_query":{"from":{"id":123},
-                                       "data":"pub:p", "id":"test"}}]
+                                       "data":"pub:p", "id":"test", "message":{"chat":{"id":123}}}}]
         tg.send.return_value = {"message_id":7,"chat":{"username":"test_channel"}}
         with patch("approval_queue.ApprovalQueue.active", return_value=queue), patch("science_telegram.checkpoint_state"), patch("science_telegram.save_state"):
             process_approvals(tg,state,"123","456",shared)
@@ -1165,3 +1165,29 @@ class AuditRouteTests(unittest.TestCase):
         row = {"kind":"road_authority", "title":"Vollsperrung in Weidenberg", "url":"https://www.stbabt.bayern.de/service/medien/pressemitteilungen/2026/92/index.html"}
         with patch("bayreuth_news.history", return_value={}):
             self.assertEqual([x["url"] for x in choose(ai, [row], {"urls": [], "pending": {}})], [row["url"]])
+
+    def test_umlauts_and_street_names_survive_default_http_encoding(self):
+        from bayreuth_news import page_html
+        page = '<meta charset="utf-8"><h2>Obere Marktstraße – Sicherungsmaßnahmen</h2>'
+        response = Mock(content=page.encode(), text=page.encode().decode("latin1"))
+        self.assertIn("Marktstraße – Sicherungsmaßnahmen", page_html(response))
+
+    def test_forwarded_button_cannot_publish(self):
+        import time
+        from science_telegram import process_approvals
+        state = {"pending": {"p": {"created": time.time(), "text": "test"}}, "tg_offset": 0}
+        queue, tg = Mock(), Mock()
+        queue.updates.return_value = [{"update_id": 1, "callback_query": {"from": {"id": 123}, "message": {"chat": {"id": 456}}, "data": "pub:p"}}]
+        with patch("approval_queue.ApprovalQueue.active", return_value=queue), patch("science_telegram.checkpoint_state"), patch("science_telegram.save_state"):
+            process_approvals(tg, state, "123", "channel")
+        tg.send.assert_not_called()
+        self.assertIn("p", state["pending"])
+
+    def test_oversize_caption_is_rewritten_and_reviewed_again(self):
+        import bayreuth_news as news
+        ai = Mock()
+        audit = {"verdict":"pass", "local":True, "current":True, "duplicate":False, "issues":[]}
+        ai.ask.side_effect = [{"ok":True}, audit, {"ok":True}, audit]
+        with patch.object(news, "local_issues", return_value=[]), patch.object(news, "history", return_value={}), patch("bayreuth_shared.update_context", return_value=True), patch.object(news, "publication_text", side_effect=["я" * 1025, "я" * 1024]):
+            self.assertIsNotNone(news.prepare_local(ai, {}, {"shared_records":[]}))
+        self.assertEqual(ai.ask.call_count, 4)

@@ -322,6 +322,16 @@ def police_feed_rows(content, name, feed_url, today, seen):
     return sorted(found.values(), key=local_priority, reverse=True)[:12]
 
 
+def page_html(response):
+    # requests defaults text/html without an HTTP charset to ISO-8859-1.
+    # Respect the HTML declaration, including when the server omits the header.
+    from bs4 import UnicodeDammit
+    raw = response.content
+    if isinstance(raw, bytes):
+        return UnicodeDammit(raw, is_html=True).unicode_markup or response.text
+    return response.text
+
+
 def list_candidates(state):
     seen = known_urls(state)
     items = []
@@ -336,7 +346,7 @@ def list_candidates(state):
                 seen.update(x["url"] for x in rows)
                 log(f"{name}: {len(rows)} кандидатов (RSS)")
                 continue
-            soup = BeautifulSoup(res.text, "html.parser")
+            soup = BeautifulSoup(page_html(res), "html.parser")
             found = {}
             matching_links = 0
             for a in soup.select("a[href]"):
@@ -457,12 +467,13 @@ def get_article(item):
     if not article_path(item["kind"], url):
         stats.count("article_url")
         return None
-    soup = BeautifulSoup(r.text, "html.parser")
+    markup = page_html(r)
+    soup = BeautifulSoup(markup, "html.parser")
     h1 = soup.find("h1")
     if item["kind"] == "road_authority" and h1 and "pressemitteilung" in h1.get_text(strip=True).lower():
         h1 = h1.find_next("h2") or h1
     title = clean(h1.get_text(" ", strip=True)) if h1 else item["title"]
-    text = clean(trafilatura.extract(r.text, include_comments=False, include_tables=False) or "")
+    text = clean(trafilatura.extract(markup, include_comments=False, include_tables=False) or "")
     if len(text) < 220:
         main = soup.find("main") or soup.find("article")
         if main:
@@ -740,6 +751,10 @@ def prepare_local(ai, article, state):
                 log("Общая история: повтор или неподтверждённое обновление")
                 return None
             post["importance"] = confirmed_importance(audit, article)
+            from science_telegram import visible_length
+            if visible_length(publication_text(post, article)) > 1024:
+                feedback = ["Сократи подпись к карточке вместе с источником до 1024 знаков. Сохрани ключевые факты и необходимые инструкции."]
+                continue
             return post
         feedback = audit.get("issues") or ["Не получено однозначное одобрение"]
     stats.count("validation_reject")
@@ -869,3 +884,9 @@ def render_local(post, article):
     parts.append(f'Источник ({date}): <a href="{esc(article["url"], quote=True)}">{esc(article["source"])}</a>')
     parts.append("#Байройт24 " + tag)
     return "\n\n".join(parts)
+
+def publication_text(post, article):
+    from bayreuth_shared import decorate_update
+    text = decorate_update(render_local(post, article), post)
+    prefix = {"urgent": "🔴 <b>СРОЧНО</b>", "major": "🟡 <b>ВАЖНО</b>"}.get(post.get("importance"))
+    return prefix + "\n\n" + text if prefix else text
