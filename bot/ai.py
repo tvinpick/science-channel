@@ -65,7 +65,7 @@ class Editor:
     def __init__(self):
         self.gemini_key = env("GEMINI_API_KEY")
         self.gemini_models = [m.strip() for m in env(
-            "GEMINI_MODEL", "gemini-3.5-flash-lite,gemini-flash-lite-latest").split(",") if m.strip()]
+            "GEMINI_MODEL", "gemini-3.5-flash-lite,gemini-flash-lite-latest,gemini-flash-latest").split(",") if m.strip()]
         if env("GEMINI_FREE_TIER_CONFIRMED").lower() != "true":
             # Без подтверждения бесплатного проекта не тратим платные запросы Gemini.
             self.gemini_models = []
@@ -92,7 +92,7 @@ class Editor:
                     or (provider == "router" and not self.router_key):
                 continue
             for attempt in range(3):
-                if self.calls >= self.max_calls:
+                if self.calls >= self.max_calls + 4:
                     raise Unavailable("лимит запросов ИИ на запуск")
                 self.calls += 1
                 try:
@@ -114,7 +114,9 @@ class Editor:
                     log("ИИ " + last)
                     if isinstance(exc, Fatal):
                         self.dead.add((provider, model))
-                    break
+                        break
+                    if attempt >= 1:
+                        break  # повреждённый ответ: одна повторная попытка на той же модели
         raise Unavailable(last)
 
     def _gemini(self, model, text):
@@ -127,7 +129,7 @@ class Editor:
                                        "maxOutputTokens": 8192}},
             timeout=(6, 90))
         if r.status_code == 503 or r.status_code == 500:
-            raise Retry("HTTP " + str(r.status_code), 6)
+            raise Retry("HTTP " + str(r.status_code), 8)
         if r.status_code == 429:
             m = re.search(r'"retryDelay":\s*"(\d+)', r.text)
             wait = int(m.group(1)) if m else 60
@@ -138,23 +140,29 @@ class Editor:
             raise Fatal("HTTP " + str(r.status_code))
         r.raise_for_status()
         cand = r.json()["candidates"][0]
+        if cand.get("finishReason", "STOP") != "STOP":
+            raise ValueError("ответ оборван: " + str(cand.get("finishReason")))
         return "".join(p.get("text", "") for p in cand["content"]["parts"] if not p.get("thought"))
 
     def _router(self, model, text):
         r = requests.post(
             "https://openrouter.ai/api/v1/chat/completions",
             headers={"Authorization": "Bearer " + self.router_key, "X-Title": "Bayreuth24"},
-            json={"model": model, "temperature": 0.2, "max_tokens": 8000,
-                  "response_format": {"type": "json_object"},
+            json={"model": model, "temperature": 0.2, "max_tokens": 12000,
+                  "reasoning": {"effort": "low", "exclude": True},
                   "messages": [{"role": "system", "content": INSTRUCTION},
                                {"role": "user", "content": text}]},
-            timeout=(6, 120))
+            timeout=(6, 75))
         if r.status_code in (500, 502, 503):
             raise Retry("HTTP " + str(r.status_code), 5)
         if r.status_code in (400, 401, 402, 403, 404, 429):
             raise Fatal("HTTP " + str(r.status_code))
         r.raise_for_status()
-        return r.json()["choices"][0]["message"]["content"]
+        choice = r.json()["choices"][0]
+        content = choice["message"].get("content") or ""
+        if not content.strip():
+            raise ValueError("пустой ответ (" + str(choice.get("finish_reason")) + ")")
+        return content
 
 
 class Retry(RuntimeError):
@@ -176,4 +184,5 @@ def parse_json(raw):
         m = re.search(r"\{.*\}", raw, re.S)
         if not m:
             raise
-        return json.loads(m.group(0))
+        body = re.sub(r",\s*([}\]])", r"\1", m.group(0))  # лишние запятые
+        return json.loads(body)

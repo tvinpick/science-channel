@@ -118,7 +118,15 @@ def run_news(tg, state, stats, dry):
         chunk = prepared[start:start + BATCH]
         items = [ai_item(cid, c, p, art) for cid, c, p, art in chunk]
         try:
-            results = editor.edit(items, context(state))
+            try:
+                results = editor.edit(items, context(state))
+            except Unavailable:
+                if len(items) <= 2 or editor.calls >= editor.max_calls:
+                    raise
+                log("ИИ: пробую меньшими пачками")
+                results = {}
+                for k in range(0, len(items), 3):
+                    results.update(editor.edit(items[k:k + 3], context(state)))
         except Unavailable as exc:
             log("ИИ недоступен: " + str(exc))
             stats.stage("ai_unavailable", len(chunk))
@@ -180,7 +188,7 @@ def ai_item(cid, c, p, art):
         "published": published.astimezone(TZ).isoformat() if published else "",
         "title_de": p["title"], "summary_de": p.get("summary", ""),
         "has_text": bool(art["text"]) and not (art["paywall"] and len(art["text"]) < 400),
-        "text_de": art["text"][:4500], "also_reported_by": others[:5],
+        "text_de": art["text"][:2500], "also_reported_by": others[:5],
         "rule_importance": c["importance"], "place_hint": p.get("place", ""),
     }
 
