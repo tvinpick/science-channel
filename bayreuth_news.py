@@ -43,6 +43,7 @@ IMPORTANCE = ("urgent", "major", "normal")
 
 MEDIA_FEED = "https://www.wiesentbote.de/kommune/landkreis-bayreuth/feed/"
 MEDIA_NAME = "Der Neue Wiesentbote"
+MEDIA_FEEDS = (MEDIA_FEED, "https://www.wiesentbote.de/feed/?s=Bayreuth", "https://www.wiesentbote.de/feed/")
 
 SOURCES = (
     (MEDIA_NAME, MEDIA_FEED, "media_rss"),
@@ -370,6 +371,24 @@ def police_feed_rows(content, name, feed_url, today, seen):
     return sorted(found.values(), key=local_priority, reverse=True)[:30]
 
 
+def fetch_media_feed(timeout=(5, 15)):
+    """Try only publisher-documented feed endpoints; no scraping or access bypass."""
+    for url in MEDIA_FEEDS:
+        try:
+            response = requests.get(url, headers={"User-Agent": UA}, timeout=timeout)
+            response.raise_for_status()
+            feed = feedparser.parse(response.content)
+            if not feed.version or not feed.entries:
+                raise ValueError("Invalid or empty RSS")
+            if not any(article_path("media_rss", canonical_url(e.get("link", ""))) for e in feed.entries):
+                raise ValueError("No canonical media links")
+            log(f"{MEDIA_NAME}: connected {url}, entries={len(feed.entries)}")
+            return response.content
+        except (requests.RequestException, ValueError) as exc:
+            log(f"{MEDIA_NAME}: {url}: {type(exc).__name__}")
+    raise RuntimeError("All documented Wiesentbote RSS endpoints unavailable")
+
+
 def media_feed_rows(content, today, seen):
     """Use only the explicitly offered RSS, not automated article scraping."""
     feed = feedparser.parse(content)
@@ -416,6 +435,11 @@ def list_candidates(state):
     today = now_local().date()
     for name, url, kind in SOURCES:
         try:
+            if kind == "media_rss":
+                rows = media_feed_rows(fetch_media_feed(timeout=(4, 8)), today, seen)
+                items.extend(rows)
+                seen.update(x["url"] for x in rows)
+                continue
             res = requests.get(url, headers={"User-Agent": UA}, timeout=(5, 15))
             res.raise_for_status()
             if kind == "federal_police":
@@ -423,11 +447,6 @@ def list_candidates(state):
                 items.extend(rows)
                 seen.update(x["url"] for x in rows)
                 log(f"{name}: {len(rows)} локальных кандидатов — {url}")
-                continue
-            if kind == "media_rss":
-                rows = media_feed_rows(res.content, today, seen)
-                items.extend(rows)
-                seen.update(x["url"] for x in rows)
                 continue
             if kind == "police_rss":
                 rows = police_feed_rows(res.content, name, url, today, seen)
@@ -555,9 +574,7 @@ def get_article(item, track=True, timeout=(5, 20)):
     if item["kind"] == "media_rss":
         # Re-read the live syndicated excerpt, including for scout handoffs.
         # Never pass off a media report as an official police confirmation.
-        r = requests.get(MEDIA_FEED, headers={"User-Agent": UA}, timeout=timeout)
-        r.raise_for_status()
-        row = next((x for x in media_feed_rows(r.content, now_local().date(), set())
+        row = next((x for x in media_feed_rows(fetch_media_feed(timeout=(4, 8)), now_local().date(), set())
                     if x["url"] == item["url"]), None)
         if not row or len(row["summary"]) < 220:
             count("article_short")
