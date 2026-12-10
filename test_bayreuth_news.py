@@ -1228,3 +1228,63 @@ class CompactAuditRoutingTests(unittest.TestCase):
         with patch("bayreuth_reserve.requests.post", return_value=response) as send, patch("bayreuth_reserve.reserve_attempt"):
             router.ask("audit", {"article": {}, "post": {}})
             self.assertEqual(send.call_args.kwargs["json"]["model"], "nvidia/nemotron-3.5-super-vl:free")
+
+
+class RoadAddressAndTimingRegression(unittest.TestCase):
+    def setUp(self):
+        self.article = {**ARTICLE, "kind": "road_authority",
+                        "title": "Staatsstraße 2463: Vollsperrung in Weidenberg",
+                        "text": ("Sicherungsmaßnahmen vom 8. bis 10. Dezember 2026 "
+                                 "im Bereich der Oberen Marktstraße 2 in Weidenberg unter Vollsperrung."),
+                        "date": "2026-12-03"}
+        self.post = {**POST, "title": "Перекрытие дороги в Вайденберге",
+                     "place": "Weidenberg", "place_quote": "in Weidenberg",
+                     "paragraphs": ["С 8 по 10 декабря вводится полное перекрытие дороги.",
+                                    "Адрес: Obere Marktstraße 2, Weidenberg"],
+                     "streets": []}
+
+    def test_declined_german_address_without_model_streets(self):
+        from bayreuth_news import street_links, render_local
+        from science_telegram import public_buttons
+        from urllib.parse import parse_qs, urlsplit
+        links = street_links(self.post, self.article)
+        url = links["Obere Marktstraße 2"]
+        self.assertEqual(parse_qs(urlsplit(url).query)["query"],
+                         ["Obere Marktstraße 2, Weidenberg, Bayern, Deutschland"])
+        buttons = public_buttons(render_local(self.post, self.article), self.article["url"])
+        self.assertIn({"text": "На карте", "url": url}, buttons[0])
+
+    def test_no_invented_address_or_private_location(self):
+        from bayreuth_news import official_road_address
+        for article, post in [
+            (self.article, {**self.post, "place": "Bindlach", "paragraphs": ["Адрес: Obere Marktstraße 2"]}),
+            (self.article, {**self.post, "paragraphs": ["Адрес: Obere Marktstraße 9"]}),
+            (self.article, {**self.post, "topic": "police"}),
+            ({**self.article, "text": self.article["text"].replace("2 in", "2–4 in")}, self.post),
+            ({**self.article, "text": self.article["text"] + " Obere Marktstraße 4"}, self.post),
+            ({**self.article, "kind": "police"}, self.post),
+        ]:
+            self.assertIsNone(official_road_address(post, article))
+
+    def test_main_address_button_with_detour(self):
+        from science_telegram import public_buttons
+        address = "https://www.google.com/maps/search/?api=1&amp;query=Main"
+        detour = "https://www.google.com/maps/search/?api=1&amp;query=Detour"
+        text = f'📍 <a href="{address}">Main</a>\n\nОбъезд: <a href="{detour}">Detour</a>'
+        self.assertEqual(public_buttons(text, self.article["url"])[0][1]["url"],
+                         address.replace("&amp;", "&"))
+
+    def test_road_timing_and_expiry(self):
+        from bayreuth_news import road_temporal_issue, road_expiry, TZ
+        from science_telegram import draft_expired
+        self.assertIsNone(road_temporal_issue(self.post, self.article, dt.date(2026, 12, 7)))
+        self.assertIsNotNone(road_temporal_issue(self.post, self.article, dt.date(2026, 12, 10)))
+        current = {**self.post, "paragraphs": ["По графику перекрытие действует по 10 декабря включительно."]}
+        self.assertIsNone(road_temporal_issue(current, self.article, dt.date(2026, 12, 10)))
+        self.assertIsNotNone(road_temporal_issue(current, self.article, dt.date(2026, 12, 11)))
+        expiry = road_expiry(self.article, self.post)
+        self.assertEqual(dt.datetime.fromtimestamp(expiry, TZ).isoformat(), "2026-12-11T00:00:00+01:00")
+        draft = {"topic": "roads", "created": expiry - 3600, "road_expires": expiry}
+        self.assertFalse(draft_expired(draft, expiry - 1))
+        self.assertTrue(draft_expired(draft, expiry))
+        self.assertFalse(draft_expired({**draft, "delivery_uncertain": True}, expiry))
