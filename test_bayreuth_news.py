@@ -1124,3 +1124,18 @@ class ExpandedEditorialSelection(unittest.TestCase):
             self.assertIn("Дата оригинала вне окна свежести", stats.report())
         finally:
             stats.ACTIVE = False
+
+
+class ScoutHandoffPriority(unittest.TestCase):
+    def test_scout_handoff_is_read_even_if_model_omits_it(self):
+        from bayreuth_news import choose
+        from unittest.mock import Mock, patch
+        ai = Mock()
+        ai.ask.return_value = {"picks": [{"id": 0, "place": "Bayreuth", "importance": "normal"}]}
+        items = [{"title": "City", "url": "https://www.bayreuth.de/city"},
+                 {"title": "Accident", "url": "https://www.polizei.bayern.de/test",
+                  "scout_handoff": True}]
+        state = {"urls": [], "pending": {}}
+        with patch("bayreuth_news.history", return_value={}):
+            result = choose(ai, items, state)
+        self.assertEqual([x["title"] for x in result], ["Accident", "City"])
