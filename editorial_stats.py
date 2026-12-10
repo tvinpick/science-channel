@@ -5,6 +5,8 @@ COUNTS = Counter()
 ACTIVE = False
 MODE = ""
 SHORTLIST = "не запускался"
+REJECTIONS = []
+CURRENT = ""
 REASONS = {
     "list_duplicate": "Повторные ссылки (включая разные источники)",
     "list_date": "Дата карточки вне окна свежести",
@@ -34,13 +36,27 @@ REASONS = {
 }
 
 def begin(mode="новости"):
-    global ACTIVE, MODE, SHORTLIST
+    global ACTIVE, MODE, SHORTLIST, CURRENT
     COUNTS.clear()
+    REJECTIONS.clear()
+    CURRENT = ""
     ACTIVE, MODE, SHORTLIST = True, mode, "не запускался"
+
+def candidate(item):
+    global CURRENT
+    CURRENT = str(item.get("title", "")).replace("\n", " ")[:115]
+
+def reject_detail(reason):
+    if ACTIVE and CURRENT:
+        entry = CURRENT + " — " + str(reason).replace("\n", " ")[:150]
+        if entry not in REJECTIONS and len(REJECTIONS) < 8:
+            REJECTIONS.append(entry)
 
 def count(key, n=1):
     if ACTIVE:
         COUNTS[key] += n
+        if key.startswith(("article_", "audit_")) or key in ("write_reject", "shared_reject", "low_priority", "ai_error"):
+            reject_detail(REASONS.get(key, key))
 
 def shortlist(status, selected=0):
     global SHORTLIST
@@ -69,4 +85,6 @@ def report():
     reasons = [label + ": " + str(COUNTS[key]) for key, label in REASONS.items() if COUNTS[key]]
     if reasons:
         rows += ["Причины пропусков по этапам (не сумма уникальных новостей):"] + reasons
-    return "\n".join(rows)
+    if REJECTIONS:
+        rows += ["Разбор проверенных материалов:"] + ["• " + r for r in REJECTIONS]
+    return "\n".join(rows)[:3900]
