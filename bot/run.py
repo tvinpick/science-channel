@@ -10,8 +10,8 @@ from bot.ai import Editor, Unavailable
 from bot.tg import Telegram, load_published
 from bot.util import TZ, env, local_now, log, short_id
 
-BATCH = 5
-MAX_CLUSTERS = 20
+BATCH = 8
+MAX_CLUSTERS = 24
 QUEUE_HOURS = 6
 
 
@@ -94,21 +94,31 @@ def run_news(tg, state, stats, dry):
         return
     prepared = []
     for i, c in enumerate(clusters):
-        p = events.primary(c)
-        art = article.original(p)
-        if not art["text"] and len(c["leads"]) > 1:
-            for alt in c["leads"][1:]:
-                art2 = article.original(alt)
-                if art2["text"]:
-                    p, art = alt, art2
-                    break
+        p, art = best_original(c)
+        # Ленты полиции: место видно только в тексте сообщения.
+        if p.get("needs_geo"):
+            place = config.place_of(art["text"][:1500], local_source=True)
+            if not place:
+                stats.stage("skip_geo")
+                continue
+            p["place"] = place
+        # Дата из самой статьи: старое отсеиваем до ИИ, чтобы не тратить запросы.
+        if art["published"] is not None:
+            age = (dt.datetime.now(TZ) - art["published"]).total_seconds() / 3600
+            if age > config.FRESH_HOURS.get(p["kind"], 48) * 1.5 and c["importance"] != "urgent":
+                stats.stage("skip_old")
+                stats.skipped(p["title"], f"устарело ({int(age // 24)} дн.)")
+                state["events"].append({"id": short_id(art["url"]), "ts": time.time(), "tokens": sorted(c["tokens"]),
+                                        "title_de": p["title"], "status": "old"})
+                continue
         prepared.append((f"c{i}", c, p, art))
     editor = Editor()
+    log("ИИ: " + editor.describe())
     for start in range(0, len(prepared), BATCH):
         chunk = prepared[start:start + BATCH]
         items = [ai_item(cid, c, p, art) for cid, c, p, art in chunk]
         try:
-            results = editor.edit(items, context())
+            results = editor.edit(items, context(state))
         except Unavailable as exc:
             log("ИИ недоступен: " + str(exc))
             stats.stage("ai_unavailable", len(chunk))
@@ -119,13 +129,16 @@ def run_news(tg, state, stats, dry):
             to_queue(state, [c for _, c, _, _ in prepared[start:]])
             return
         missing = []
+        batch_ids = {}
         for cid, c, p, art in chunk:
             r = results.get(cid)
             if not r:
                 missing.append(c)
                 continue
+            if r.get("duplicate_of") in batch_ids:
+                r["duplicate_of"] = batch_ids[r["duplicate_of"]]
             try:
-                handle(tg, state, stats, c, p, art, r, editor.used, dry)
+                batch_ids[cid] = handle(tg, state, stats, c, p, art, r, editor.used, dry)
             except Exception as exc:  # noqa: BLE001
                 log(f"Черновик не отправлен: {type(exc).__name__}: {str(exc)[:200]}")
                 traceback.print_exc()
@@ -134,11 +147,26 @@ def run_news(tg, state, stats, dry):
         to_queue(state, missing)
 
 
-def context():
+def best_original(c):
+    """Читаем лучший источник; если там платный доступ — пробуем другие издания из кластера."""
+    best = None
+    for lead_row in sorted(c["leads"], key=lambda r: events.KIND_RANK.get(r["kind"], 3))[:4]:
+        art = article.original(lead_row)
+        if best is None or len(art["text"]) > len(best[1]["text"]) + 200:
+            best = (lead_row, art)
+        if len(art["text"]) >= 800 and not art["paywall"]:
+            break
+    return best
+
+
+def context(state):
     now = local_now()
     days = ("понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье")
+    recent = [{"id": e["id"], "title": e.get("title_ru") or e.get("title_de", ""), "title_de": e.get("title_de", ""),
+               "status": e.get("status")} for e in state["events"]
+              if e.get("ts", 0) > time.time() - 48 * 3600 and e.get("status") in ("proposed", "duplicate")][-40:]
     return {"today": now.date().isoformat(), "weekday": days[now.weekday()], "time": now.strftime("%H:%M"),
-            "current_year": now.year}
+            "current_year": now.year, "possible_duplicates_all": recent}
 
 
 def ai_item(cid, c, p, art):
@@ -154,10 +182,6 @@ def ai_item(cid, c, p, art):
         "has_text": bool(art["text"]) and not (art["paywall"] and len(art["text"]) < 400),
         "text_de": art["text"][:4500], "also_reported_by": others[:5],
         "rule_importance": c["importance"], "place_hint": p.get("place", ""),
-        "possible_duplicates": [{"id": e["id"], "title": e.get("title_ru") or e.get("title_de", ""),
-                                 "title_de": e.get("title_de", ""), "status": e.get("status", ""),
-                                 "date": time.strftime("%Y-%m-%d", time.localtime(e["ts"]))}
-                                for e in c.get("maybe", [])],
     }
 
 
@@ -180,7 +204,7 @@ def handle(tg, state, stats, c, p, art, r, model, dry):
         stats.skipped(title_de, "повтор")
         ev["status"] = "duplicate"
         state["events"].append(ev)
-        return
+        return r.get("duplicate_of")
     reason = ""
     if decision != "publish":
         reason = r.get("skip_reason") or "не подходит"
@@ -201,7 +225,7 @@ def handle(tg, state, stats, c, p, art, r, model, dry):
         stats.skipped(title_de, reason)
         ev["title_ru"] = r.get("title", "")
         state["events"].append(ev)
-        return
+        return None
     item = {"title": str(r["title"])[:110], "paragraphs": [str(x) for x in r["paragraphs"]][:3],
             "category": r.get("category") if r.get("category") in post.EMOJI else "city",
             "importance": importance, "place": str(r.get("place") or "")[:60],
@@ -213,7 +237,7 @@ def handle(tg, state, stats, c, p, art, r, model, dry):
         update_link = prev["link"] if prev else ""
     source_name = p.get("publisher") or p["source"]
     text = post.compose(item, source_name, art["url"], published, update_link)
-    maps = post.map_url(r.get("address"), item["place"], source_text)
+    maps = post.map_url(r.get("address"), p.get("place") or "Bayreuth", source_text)
     png = post.card(item)
     warnings = []
     if not art["text"] or (art["paywall"] and len(art["text"]) < 400):
@@ -221,6 +245,8 @@ def handle(tg, state, stats, c, p, art, r, model, dry):
     odd = post.unverified_numbers(item, source_text, published)
     if odd:
         warnings.append("Цифр нет в оригинале: " + ", ".join(odd) + ".")
+    if post.unsupported_death(item, source_text):
+        warnings.append("В посте говорится о гибели, а в оригинале этого нет — проверь формулировку.")
     if dry:
         text = "🧪 ТЕСТ — не публиковать\n\n" + text
     msg = tg.draft(ev["id"], text, png, post.public_buttons(art["url"], maps), approve=not dry)
@@ -238,7 +264,8 @@ def handle(tg, state, stats, c, p, art, r, model, dry):
     stats.stage("sent_" + importance)
     for x in c["leads"]:
         stats.source_event(x["channel"], "sent")
-    log(f"В предложку: [{importance}] {item['title']}")
+    log(f"В предложку: [{importance}] {item['title']} — {art['host']}, текст {len(art['text'])} зн.")
+    return ev["id"]
 
 
 def raw_alert(tg, p, art):

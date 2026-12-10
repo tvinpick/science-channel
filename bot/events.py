@@ -81,8 +81,11 @@ def triage(leads, state, stats, fresh_start_hours=None):
         place = config.place_of(row["title"] if row["kind"] == "gnews" else title_text,
                                 local_source=row["kind"] in ("police", "fire") or not row.get("geo"))
         if row.get("geo") and not place:
-            stats.stage("skip_geo")
-            continue
+            if row["kind"] != "police":
+                stats.stage("skip_geo")
+                continue
+            # В лентах полиции место часто только в тексте: проверим после загрузки статьи.
+            row["needs_geo"] = True
         row["place"] = place or "Bayreuth"
         row["rule_importance"] = rule_importance(title_text)
         row["tokens"] = sorted(tokens(row["title"]))

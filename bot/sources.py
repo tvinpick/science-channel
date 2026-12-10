@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 from lxml import etree
 
 from bot import config
-from bot.util import TZ, UTC, clean, log, now
+from bot.util import TZ, UTC, clean, env, log, now
 
 UA = {"User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) "
                     "Chrome/131.0 Mobile Safari/537.36",
@@ -137,6 +137,11 @@ def html_leads(name, url, pattern, kind, geo):
                 break
         if when is None:
             when = german_date(title)
+        if when is None:
+            m = re.search(r"/(20\d\d)/(0[1-9]|1[0-2])/", link)
+            today = now().astimezone(TZ)
+            if m and (int(m[1]), int(m[2])) < (today.year, today.month) and today.day > 3:
+                when = dt.datetime(int(m[1]), int(m[2]), 28, tzinfo=TZ)  # прошлый месяц — точно не свежее
         title = DATE_RE.sub("", title).strip(" ·|–-")
         if kind == "media" and "kurier.de" in link:
             title = re.sub(r"^\d{1,2}:\d{2}\s*", "", title)
@@ -145,6 +150,10 @@ def html_leads(name, url, pattern, kind, geo):
         prev = found.get(link)
         if prev is None or len(title) > len(prev["title"]):
             found[link] = lead(name, kind, link, title, "", when, geo)
+    if not found and env("PREVIEW_DUMP"):
+        import pathlib
+        pathlib.Path("preview").mkdir(exist_ok=True)
+        (pathlib.Path("preview") / ("zero_" + (urlsplit(url).hostname or "x") + ".html")).write_bytes(page.content[:400000])
     return list(found.values())[:40]
 
 

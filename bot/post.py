@@ -67,6 +67,16 @@ def card(item):
     return render_card(spec)
 
 
+DEATH_RU = re.compile(r"погиб|скончал|смерт|убит|умер|тело ", re.I)
+DEATH_DE = re.compile(r"\btot\b|tote[nr]?\b|getotet|verstorb|ums leben|leblos|leiche|todlich|erlag", re.I)
+
+
+def unsupported_death(item, source_text):
+    """ИИ не должен «додумывать» гибель людей: «Personenschaden» не значит «погиб»."""
+    text = item["title"] + " " + " ".join(item["paragraphs"])
+    return bool(DEATH_RU.search(text)) and not DEATH_DE.search(fold(source_text))
+
+
 def map_url(address, place, source_text):
     """Ссылка на карту только если адрес действительно есть в оригинале."""
     address = (address or "").strip()
@@ -75,7 +85,12 @@ def map_url(address, place, source_text):
     words = [w for w in re.findall(r"[a-zäöüß]{4,}", address.lower()) if w not in ("strasse", "straße")]
     if not words or not any(fold(w) in fold(source_text) for w in words):
         return ""
-    query = address if re.search(r"bayreuth|\d{5}", address, re.I) else f"{address}, {place}, Landkreis Bayreuth"
+    if re.search(r"bayreuth|\d{5}", address, re.I):
+        query = address
+    elif place in ("Bayreuth", "Landkreis Bayreuth"):
+        query = f"{address}, {place}"
+    else:
+        query = f"{address}, {place}, Landkreis Bayreuth"
     return "https://www.google.com/maps/search/?" + urlencode({"api": 1, "query": query})
 
 
@@ -99,5 +114,5 @@ def unverified_numbers(item, source_text, published):
     for d in range(-1, 8):
         day = when + dt.timedelta(days=d)
         allowed |= {str(day.day), str(day.month), str(day.year)}
-    allowed |= {"1", "2", "3", "24"}
+    allowed |= {"0", "1", "2", "3", "24"}
     return sorted(produced - allowed, key=len)[:6]

@@ -119,13 +119,14 @@ URGENT = re.compile(
     r"evakuier|fliegerbombe|bombenfund|weltkriegsbombe|kampfmittel|gasaustritt|gasleck|"
     r"abkochgebot|trinkwasser.{0,40}(abkoch|verunrein|keim)|amok|schusse|schuss abgegeben|"
     r"geiselnahme|terror|grossbrand|explosion|einsturz|eingesturzt|hochwasser|"
-    r"todlich|tot aufgefunden|leiche|uberfall|ausbruch.{0,20}(jva|gefangnis)|warnung der bevolkerung", re.I)
+    r"ausbruch.{0,20}(jva|gefangnis)|warnung der bevolkerung", re.I)
 MAJOR = re.compile(
     r"grosseinsatz|vollsperrung|voll gesperrt|gesperrt|stromausfall|wasserrohrbruch|"
     r"schwer verletzt|schwerverletzt|lebensgefahr|zugunfall|personenschaden|vermisst|"
-    r"brand|feuer|massenkarambolage|unfall.{0,30}(a9|a70|b2|b22|b85|b303)|"
-    r"glatte|glatteis|unwetter|sturm|streik|insolvenz|schliess|aus fur|vor dem aus|"
-    r"fahrplanwechsel|baustelle|umleitung|ausfall|bahnstrecke|schienenersatz", re.I)
+    r"todlich|tot aufgefunden|leiche|uberfall|"
+    r"\bbrand\b|\bfeuer\b|in flammen|vollbrand|\w+brand\b|massenkarambolage|unfall.{0,30}(a9|a70|b2|b22|b85|b303)|"
+    r"glatteis|blitzeis|unwetter|orkan|streik|insolvenz|schliessung|schliesst|geschlossen|vor dem aus|"
+    r"fahrplanwechsel|umleitung|zugausfall|bahnstrecke|schienenersatz", re.I)
 # То, что точно не надо предлагать.
 SKIP = re.compile(
     r"\b(gewinnspiel|anzeige|werbung|horoskop|kreuzwortratsel|traueranzeige|stellenangebot|"

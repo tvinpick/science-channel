@@ -11,7 +11,7 @@ UTC = dt.timezone.utc
 
 
 def env(name, default=""):
-    return os.environ.get(name, default).strip()
+    return os.environ.get(name, "").strip() or default
 
 
 def log(message):

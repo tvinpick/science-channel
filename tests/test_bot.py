@@ -201,6 +201,9 @@ class Pipeline(unittest.TestCase):
         class Ed:
             used = "fake"
 
+            def describe(self):
+                return "fake"
+
             def edit(self, items, ctx):
                 out = {}
                 for it in items:
@@ -245,6 +248,9 @@ class Pipeline(unittest.TestCase):
         class Down:
             used = ""
 
+            def describe(self):
+                return "down"
+
             def edit(self, items, ctx):
                 raise Unavailable("503")
 
@@ -261,3 +267,49 @@ class Pipeline(unittest.TestCase):
             run.run_news(tg, state, stats, dry=False)
         self.assertEqual(len(tg.notes), 1)
         self.assertEqual(len(state["queue"]), 1)
+
+
+class Guards(unittest.TestCase):
+    def test_police_place_from_text_and_old_articles(self):
+        from bot import run
+        state = store.empty()
+        state["flags"]["started"] = "x"
+        stats = store.Stats(state)
+        when = dt.datetime.now(TZ) - dt.timedelta(hours=2)
+        leads = [sources.lead("Polizei Oberfranken", "police", "https://www.polizei.bayern.de/1",
+                              "Unbekannte stehlen Baumaschinen", "", when, True, channel="p"),
+                 sources.lead("Polizei Oberfranken", "police", "https://www.polizei.bayern.de/2",
+                              "Einbruch in Einfamilienhaus", "", when, True, channel="p"),
+                 sources.lead("Stadt Pegnitz", "official", "https://www.pegnitz.de/aktuelles/x",
+                              "Weihnachtsmarkt Pegnitz startet am Wochenende", "", None, False, channel="s")]
+        texts = {"https://www.polizei.bayern.de/1": ("BAYREUTH. Von einer Baustelle in der Bernecker Straße ...", when),
+                 "https://www.polizei.bayern.de/2": ("HOF. Unbekannte brachen ein ...", when),
+                 "https://www.pegnitz.de/aktuelles/x": ("Der Markt ...", dt.datetime(2025, 12, 1, tzinfo=TZ))}
+        seen_items = []
+
+        class Ed:
+            used = "fake"
+
+            def describe(self):
+                return "fake"
+
+            def edit(self, items, ctx):
+                seen_items.extend(items)
+                return {it["id"]: {"decision": "skip", "skip_reason": "тест"} for it in items}
+
+        def fake_original(row):
+            text, pub = texts[row["url"]]
+            return {"url": row["url"], "text": text, "published": pub, "paywall": False, "host": "x"}
+
+        with mock.patch.object(sources, "collect", return_value=leads), \
+                mock.patch("bot.article.original", side_effect=fake_original), mock.patch.object(run, "Editor", Ed):
+            run.run_news(FakeTG(), state, stats, dry=False)
+        self.assertEqual([i["title_de"] for i in seen_items], ["Unbekannte stehlen Baumaschinen"])
+
+    def test_death_guard_and_rules(self):
+        item = {"title": "Поезд сбил человека", "paragraphs": ["Пострадавший скончался на месте."]}
+        self.assertTrue(post.unsupported_death(item, "Zugunfall mit Personenschaden in Bayreuth"))
+        self.assertFalse(post.unsupported_death(item, "Ein Mann kam ums Leben"))
+        self.assertEqual(events.rule_importance("Feuerwehr lädt zum Tag der offenen Tür"), "normal")
+        self.assertEqual(events.rule_importance("Schließlich gibt es Glühwein"), "normal")
+        self.assertEqual(events.rule_importance("Dachstuhlbrand in Pegnitz"), "major")
