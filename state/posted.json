@@ -10,7 +10,8 @@
   "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796753520000.b1648333-37bc-40c6-b158-6d494da05515.MUL",
   "https://www.bayreuth.de/ratgeber-fuer-alleinerziehende-familien-neu-aufgelegt-3",
   "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796827440000.9a39ccf0-b8a8-4ca7-8abb-cc5a1294fa4f.MUL",
-  "https://www.bayreuth.de/neue-heimat-fuer-gefaehrdeten-edwardsfasan"
+  "https://www.bayreuth.de/neue-heimat-fuer-gefaehrdeten-edwardsfasan",
+  "https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/arbeiten-an-der-stromversorgung-erforderlich"
  ],
  "titles": [
   "Sperrungen und Umleitungen im Stadtgebiet",
@@ -21,7 +22,8 @@
   "Kinderbetreuung in den Osterferien: Jetzt anmelden",
   "Amtliche WARNUNG vor MARKANTER GLÄTTE",
   "„Ratgeber für alleinerziehende Familien“ neu aufgelegt",
-  "Neue Heimat für gefährdeten Edwardsfasan"
+  "Neue Heimat für gefährdeten Edwardsfasan",
+  "Arbeiten an der Stromversorgung erforderlich"
  ],
  "topics": [
   "city",
@@ -145,6 +147,29 @@
    "shared_id": "6c15d317b2eb463cbc0bcc80",
    "review_delivery": "sent",
    "review_message_id": 88
+  },
+  "8cc5eed3f66d4b58bf1c6d6c": {
+   "edition": "bayreuth24",
+   "text": "🔧 <b>Закрытие термы в Обернзее на два дня из-за работ</b>\n\n📍 Landkreis Bayreuth\n\nТерма Обернзее будет полностью закрыта в понедельник, <b>14 декабря</b>, и вторник, <b>15 декабря 2026 года</b>. Причиной являются необходимые ремонтные и восстановительные работы на электрической распределительной установке комплекса.\n\nЭлектроснабжение будет полностью отключено <b>14 декабря</b> с 7.00 до 7.30, а возобновление подачи запланировано на <b>15 декабря</b> между 16.30 и 17.00. <b>С 16 декабря</b> терма вновь откроется для посетителей в обычном режиме.\n\nИсточник (10.12.2026): <a href=\"https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/arbeiten-an-der-stromversorgung-erforderlich\">Landkreis Bayreuth</a>\n\n#Байройт24 #КоммунальныеУслуги",
+   "link": "https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/arbeiten-an-der-stromversorgung-erforderlich",
+   "title": "Arbeiten an der Stromversorgung erforderlich",
+   "event": "Полное закрытие термы Обернзее 14 и 15 декабря 2026 года из-за ремонтных работ на электрооборудовании",
+   "image": {
+    "card": 1,
+    "topic": "utilities",
+    "importance": "normal",
+    "title": "Закрытие термы в Обернзее на два дня из-за работ",
+    "place": "Landkreis Bayreuth",
+    "fallback": "cover:important",
+    "detail": ""
+   },
+   "source": "Landkreis Bayreuth",
+   "topic": "utilities",
+   "importance": "normal",
+   "created": 1796892514.6672425,
+   "article_fingerprint": "2956e353ad9e1a4df01145e9bcc925e8b3c674c490b01b75293dc76588748a59",
+   "shared_id": "8cc5eed3f66d4b58bf1c6d6c",
+   "review_delivery": "uncertain"
   }
  },
  "tg_offset": 462189241,
@@ -159,7 +184,8 @@
   "alert:2a05d0070b82363a69ea2f36",
   "Переиздание городом Байройт руководства Ratgeber für alleinerziehende Familien для неполных семей с бесплатной выдачей в Bürgerdiensten и скачиванием на сайте города",
   "alert:1bb84628446927e2a51e1b9a",
-  "Появление пары эдвардсовых фазанов в тирпарке Röhrensee в Байройте в декабре 2026 года в рамках программы сохранения редких видов"
+  "Появление пары эдвардсовых фазанов в тирпарке Röhrensee в Байройте в декабре 2026 года в рамках программы сохранения редких видов",
+  "Полное закрытие термы Обернзее 14 и 15 декабря 2026 года из-за ремонтных работ на электрооборудовании"
  ],
  "article_fingerprints": [
   "d09e4558d48880ee37ed63f25e42334b6e8ac667e4d6df1f1d9cb1d2240d2187",
@@ -169,7 +195,8 @@
   "42af546839d4207eaa8cfb96e097142ef67c722a86f2d739aff95a6dc23a85b7",
   "8b7883acfe958e9367809c1b542ce0174262b8783c1550d30312787eea4fa3c4",
   "3ea6fa261142f7517513a03603b4806156d41f1a79c4d6ad47afaeae08369510",
-  "767f7426e5f63655167f17d0ce6c2af776d077573ef675ae66df4932aa632684"
+  "767f7426e5f63655167f17d0ce6c2af776d077573ef675ae66df4932aa632684",
+  "2956e353ad9e1a4df01145e9bcc925e8b3c674c490b01b75293dc76588748a59"
  ],
  "legacy_science_pending": {},
  "alert_seen": {
