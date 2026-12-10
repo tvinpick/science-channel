@@ -79,8 +79,9 @@ class FreeRouter:
         if audit:
             payload["reasoning"] = {"enabled": False}
             # Explicit routes, not a random reasoning-heavy free router.
-            # The Meta endpoint supports JSON output; retain the full original.
-            routes = ["meta/muse-ember-1.1:free", "nvidia/nemotron-3.5-super-vl:free"]
+            # NVIDIA completed live audit calls with reasoning disabled; Meta
+            # returned HTTP 400. Use the proven route first, within the same quota.
+            routes = ["nvidia/nemotron-3.5-super-vl:free", "meta/muse-ember-1.1:free"]
             writer = (self.writer_model or "").split("/")[-1].removesuffix(":free")
             routes = [m for m in routes if m.split("/")[-1].removesuffix(":free") != writer]
             # If the draft was written by Meta, retry NVIDIA with more headroom.
@@ -101,7 +102,7 @@ class FreeRouter:
             if audit:
                 payload["model"] = routes[attempt]
                 # The second attempt allows more output without more API calls.
-                payload["max_tokens"] = 8192 if attempt else 4096
+                payload["max_tokens"] = 8192
             elif attempt == 1 and editorial:
                 payload["model"] = "openrouter/free"
             elif attempt == 1:
