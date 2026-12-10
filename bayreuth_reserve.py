@@ -74,9 +74,10 @@ class FreeRouter:
         audit = "post" in data
         stage = "audit" if audit else "draft" if "article" in data else "selection" if editorial else "diagnostic"
         if editorial:
-            payload["reasoning"] = {"enabled": False}
+            payload["reasoning"] = {"effort": "minimal"}
             payload["model"] = "meta/muse-ember-1.1:free"
         if audit:
+            payload["reasoning"] = {"enabled": False}
             # Explicit routes, not a random reasoning-heavy free router.
             # The Meta endpoint supports JSON output; retain the full original.
             routes = ["meta/muse-ember-1.1:free", "nvidia/nemotron-3.5-super-vl:free"]
