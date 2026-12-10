@@ -262,6 +262,11 @@ def main():
     # The scout contributes its audited records through SharedHistory.
     if not preview and not review_smoke and shared is not None:
         try:
+            from bayreuth_live_traffic import observe_traffic
+            observe_traffic(state)
+        except Exception as exc:
+            log("Autobahn: мониторинг отложен: " + type(exc).__name__)
+        try:
             from bayreuth_digest import send_due
             send_due(tg, state, admin, shared)
         except Exception as exc:
