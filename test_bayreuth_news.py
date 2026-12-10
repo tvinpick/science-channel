@@ -517,12 +517,12 @@ class AuditSafetyTests(unittest.TestCase):
         reply.json.return_value = {"choices": [{"finish_reason": "stop", "message": {"content": '{"picks":[]}'}}]}
         with patch("bayreuth_reserve.requests.post", return_value=reply) as send, patch("bayreuth_reserve.reserve_attempt"):
             self.assertEqual(router.ask("select", {"candidates": []}), {"picks": []})
-            self.assertEqual(send.call_args.kwargs["json"]["reasoning"], {"enabled": False})
-            reply.json.return_value["model"] = "nvidia/nemotron-3.5-super-vl:free"
+            self.assertEqual(send.call_args.kwargs["json"]["reasoning"], {"effort": "minimal"})
+            reply.json.return_value["model"] = "meta/muse-ember-1.1:free"
             reply.json.return_value["choices"][0]["message"]["content"] = '{"verdict":"fix"}'
             self.assertEqual(router.ask("audit", {"article": {}, "post": {}})["verdict"], "fix")
-            self.assertEqual(send.call_args.kwargs["json"]["model"], "nvidia/nemotron-3.5-super-vl:free")
-            self.assertEqual(send.call_args.kwargs["json"]["reasoning"], {"effort": "minimal"})
+            self.assertEqual(send.call_args.kwargs["json"]["model"], "meta/muse-ember-1.1:free")
+            self.assertEqual(send.call_args.kwargs["json"]["reasoning"], {"enabled": False})
 
     def test_road_dateline_before_end_of_works(self):
         from bs4 import BeautifulSoup
@@ -1087,7 +1087,7 @@ class IndependentReviewerRegression(unittest.TestCase):
             with self.assertRaises(ReserveUnavailable):
                 router.ask("audit", {"article": {}, "post": {}})
             self.assertEqual(send.call_count, 2)
-            self.assertEqual(send.call_args.kwargs["json"]["reasoning"], {"effort": "minimal"})
+            self.assertEqual(send.call_args.kwargs["json"]["reasoning"], {"enabled": False})
 
 class ResidentServicesSelection(unittest.TestCase):
     def test_empty_shortlist_reads_at_most_two_fresh_unseen_service_originals(self):
