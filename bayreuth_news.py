@@ -410,9 +410,12 @@ def list_candidates(state):
                               "summary": "", "date": "", "revisit": True})
                 present.add(link)
                 break
+    handoff_urls = {canonical_url(r.get("url", "")) for r in state.get("scout_handoffs", [])}
     for item in items:
         if item["url"] in revisit:
             item["revisit"] = True
+        if item["url"] in handoff_urls:
+            item["scout_handoff"] = True
     # Keep every source represented; the previous global 60-item cut could
     # silently discard all newly added sources.
     stats.count("candidates", len(items))
@@ -580,7 +583,7 @@ def choose(ai, candidates, state):
                 card[flag] = True
         cards.append(card)
     past = history(state)
-    result = ai.ask(RESEARCH + "\nПроверь существенные изменения для revisit и scout_handoff.", {"today": now_local().date().isoformat(),
+    result = ai.ask(RESEARCH + "\nТы главный редактор: приоритет проверенным сигналам scout_handoff, городским услугам, транспорту, мероприятиям, погоде и обычным городским новостям. По происшествиям разведчик основной поисковик; прямые официальные сообщения остаются резервом, особенно при угрозе безопасности. Проверь существенные изменения для revisit и scout_handoff.", {"today": now_local().date().isoformat(),
                             "places": PLACES, "city_places": sorted(CITY_PLACES),
                             "recent_events": past.get("events", [])[-20:], "candidates": cards})
     picks = result.get("picks")
@@ -605,7 +608,14 @@ def choose(ai, candidates, state):
                 if importance not in IMPORTANCE:
                     importance = "normal"
                 selected.append({**candidates[i], "selection_priority": priority_rank(place, importance)})
-    selected = sorted(selected, key=lambda x: x["selection_priority"])[:8]
+    # A handoff is an independent reason to read the original, not to
+    # publish blindly. The same full article and independent audit still run.
+    selected_urls = {item.get("url") for item in selected}
+    handoffs = [dict(item, selection_priority=0) for item in candidates
+                if item.get("scout_handoff") and item.get("url") not in selected_urls]
+    selected = handoffs[:2] + selected
+    selected = sorted(selected, key=lambda x: (not x.get("scout_handoff", False),
+                                              x["selection_priority"]))[:8]
     # If the AI shortlist is sparse, add up to two independently selected
     # fresh municipal service candidates; all still require the full audit.
     if len(selected) < 8:
