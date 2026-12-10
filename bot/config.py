@@ -100,7 +100,6 @@ HTML_SOURCES = (
     ("inFranken Bayreuth", "https://www.infranken.de/lk/bayreuth/", r"infranken\.de/lk/bayreuth/.+-art-\d+", "media", True),
     ("BR24 Oberfranken", "https://www.br.de/nachrichten/oberfranken", r"br\.de/nachrichten/bayern/[^/]+,[A-Za-z0-9]+$", "media", True),
     ("Klinikum Bayreuth", "https://klinikum-bayreuth.de/aktuell/news", r"klinikum-bayreuth\.de/aktuell/news/artikel/[^/]+/?$", "official", False),
-    ("Gemeinde Bindlach", "https://www.bindlacher-nachrichten.de/dg/de/aktuelles/", r"bindlacher-nachrichten\.de/dg/de/aktuelles_a/[^/]+-\d+/?$", "official", False),
     ("Gemeinde Eckersdorf", "https://www.eckersdorf.de/", r"eckersdorf\.de/news/\d+/\d+/nachrichten/[^/]+\.html$", "official", False),
     ("Gemeinde Heinersreuth", "https://www.heinersreuth.de/news/1", r"heinersreuth\.de/news/\d+/\d+/nachrichten/[^/]+\.html$", "official", False),
     ("Gemeinde Mistelgau", "https://www.mistelgau.de/", r"mistelgau\.de/nachrichten/artikel/[^/]+/?$", "official", False),

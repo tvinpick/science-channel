@@ -9,9 +9,9 @@ on:
         options: [news, buttons, morning, evening, test]
         default: news
   schedule:
-    # Запасной таймер GitHub (бывает с большими задержками). Основной — Cloudflare Worker.
-    - cron: "7,27 * * * *"
-    - cron: "47 * * * *"
+    # Запасной таймер GitHub (часто опаздывает или пропускает). Основной — Cloudflare Worker.
+    - cron: "12 * * * *"
+    - cron: "42 */3 * * *"
 
 permissions:
   contents: write
@@ -22,8 +22,8 @@ concurrency:
 
 jobs:
   run:
-    # С внешним таймером штатный GitHub-таймер остаётся страховкой раз в час.
-    if: github.event_name != 'schedule' || vars.BOT_EXTERNAL_TIMER != 'true' || github.event.schedule == '47 * * * *'
+    # С внешним таймером GitHub-таймер остаётся страховкой раз в 3 часа.
+    if: github.event_name != 'schedule' || vars.BOT_EXTERNAL_TIMER != 'true' || github.event.schedule == '42 */3 * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
