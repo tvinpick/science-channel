@@ -142,7 +142,7 @@ def material_line(row, limit=118):
     return "• " + label
 
 
-def build(kind, now, rows):
+def build(kind, now, rows, snapshots=None):
     start, end = window(kind, now)
     # Limit digest to materials actually observed no later than cutoff.
     # Night can include late morning publication before the review run.
@@ -188,6 +188,19 @@ def build(kind, now, rows):
             parts.append("За этот период в общей истории нет проверенных материалов.")
         detail = f"Проверенные материалы: {len(matches)}"
         footer = "По доступным материалам редакции; период отбора, не время всех событий."
+    # Counts of notices observed, not unique incidents or emergency dispatches.
+    snapshots = snapshots or {}
+    observed = []
+    for field, label, link in (
+            ("digest_traffic", "A9/A70: дорожные сообщения", "https://www.bayerninfo.de/"),
+            ("digest_nina", "NINA: предупреждения", "https://warnung.bund.de/")):
+        n = sum(any(start.timestamp() <= sample < end.timestamp()
+                    for sample in record.get("samples", []))
+                for record in snapshots.get(field, {}).values())
+        if n:
+            observed.append(f'{label} — {n} (<a href="{link}">источник</a>)')
+    if observed:
+        parts.append("<b>Мониторинг источников</b>\n" + "\n".join(observed))
     footer += "\n<a href=\"https://t.me/Bayreuth24\">Байройт 24</a>"
     # Keep one Telegram photo + caption, including links. Drop the last
     # optional whole section/line instead of cutting through HTML entities.
@@ -198,6 +211,8 @@ def build(kind, now, rows):
         raise ValueError("Digest caption too long")
     spec = card_spec("digest_" + kind, "normal", title, date + " · " + period,
                      "cover:city", detail)
+    if kind == "night":
+        spec["digest_counts"] = counts
     return text, spec
 
 
@@ -212,7 +227,7 @@ def send_due(tg, state, admin, shared, now=None):
     if key in ledger or pid in state["pending"]:
         return False
     doc = shared.read()
-    text, image = build(kind, now, doc["records"])
+    text, image = build(kind, now, doc["records"], state)
     from bayreuth_cards import render_card
     render_card(image)  # Fail before checkpoint if the branded card is broken.
     draft = {"edition": "bayreuth24", "text": text, "image": image,
