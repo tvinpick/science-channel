@@ -1,0 +1,315 @@
+"""Офлайн-проверки редакции на сохранённых реальных страницах (10.12.2026)."""
+import datetime as dt
+import gzip
+import pathlib
+import unittest
+from unittest import mock
+
+from bot import config, events, post, sources, store
+from bot.util import TZ
+
+FIX = pathlib.Path(__file__).parent / "fixtures"
+NOW = dt.datetime(2026, 12, 10, 17, 30, tzinfo=TZ)
+
+
+def raw(name):
+    return gzip.decompress((FIX / (name + ".gz")).read_bytes())
+
+
+class FakeResponse:
+    def __init__(self, content, url):
+        self.content, self.url, self.text = content, url, content.decode("utf-8", "ignore")
+
+
+def fake_get(name, url):
+    return mock.patch.object(sources, "get", return_value=FakeResponse(raw(name), url))
+
+
+class Places(unittest.TestCase):
+    def test_city_and_district(self):
+        self.assertEqual(config.place_of("Großeinsatz in Bayreuther Königsallee"), "Bayreuth")
+        self.assertEqual(config.place_of("Unfall bei Pegnitz: zwei Verletzte"), "Pegnitz")
+        self.assertEqual(config.place_of("Kreisstraße BT 30 bei Hetzendorf im Landkreis Bayreuth saniert"),
+                         "Landkreis Bayreuth")
+
+    def test_not_ours(self):
+        self.assertEqual(config.place_of("Unfall in der Bayreuther Straße in Nürnberg"), "")
+        self.assertEqual(config.place_of("Coca-Cola-Truck in Bayern: In welchen Städten er hält"), "")
+        self.assertEqual(config.place_of("Haag an der Amper: Feuerwehr im Einsatz"), "")
+        self.assertEqual(config.place_of("Haag: Brand in Scheune", local_source=True), "Haag")
+
+
+class Sources(unittest.TestCase):
+    def test_google_news(self):
+        with fake_get("gnews_bt_1d", "x"):
+            rows = sources.gnews_leads("Bayreuth")
+        self.assertGreater(len(rows), 20)
+        titles = [r["title"] for r in rows]
+        self.assertIn("Großeinsatz in Bayreuther Königsallee", titles)
+        r = next(r for r in rows if r["title"] == "Großeinsatz in Bayreuther Königsallee")
+        self.assertEqual(r["publisher"], "Radio Mainwelle")
+        self.assertTrue(r["published"].startswith("2026-12-10"))
+
+    def test_police_rss(self):
+        with fake_get("pol_ofr_rss", "x"):
+            rows = sources.rss_leads("Polizei Oberfranken", "x", "police", True)
+        self.assertGreater(len(rows), 10)
+        self.assertTrue(all(r["url"].startswith("https://") for r in rows))
+
+    def test_html_lists(self):
+        cases = {"kurier_home": (0, "https://www.kurier.de/"),
+                 "lk_home": (1, "https://www.landkreis-bayreuth.de/"),
+                 "stw_fahrplan": (2, "https://www.stadtwerke-bayreuth.de/bus-parken/fahrplanaenderungen"),
+                 "stbabt": (4, "https://www.stbabt.bayern.de/service/medien/pressemitteilungen/index.php"),
+                 "kfv": (5, "https://www.kfv-bayreuth.de/aktuelles/einsaetze/"),
+                 "infr_lk": (6, "https://www.infranken.de/lk/bayreuth/"),
+                 "br24_ofr": (7, "https://www.br.de/nachrichten/oberfranken")}
+        for name, (idx, url) in cases.items():
+            src = config.HTML_SOURCES[idx]
+            with fake_get(name, url):
+                rows = sources.html_leads(src[0], url, src[2], src[3], src[4])
+            self.assertGreaterEqual(len(rows), 3, name)
+            dated = [r for r in rows if r["published"]]
+            if name in ("kurier_home", "lk_home", "stw_fahrplan"):
+                self.assertGreaterEqual(len(dated), 3, name)
+        with fake_get("kurier_home", "https://www.kurier.de/"):
+            rows = sources.html_leads(*config.HTML_SOURCES[0][:2], *config.HTML_SOURCES[0][2:])
+        zug = [r for r in rows if "Zugunfall" in r["title"]]
+        self.assertTrue(zug, [r["title"] for r in rows][:10])
+        self.assertTrue(zug[0]["published"].startswith("2026-12-10T15:23"))
+
+
+class Triage(unittest.TestCase):
+    def setUp(self):
+        self.state = store.empty()
+        self.stats = store.Stats(self.state)
+
+    def lead(self, title, kind="gnews", hours=1, publisher="X", geo=True):
+        when = dt.datetime.now(TZ) - dt.timedelta(hours=hours)
+        return sources.lead("Google News" if kind == "gnews" else "Src", kind,
+                            "https://example.org/" + str(abs(hash(title))), title, "", when, geo,
+                            publisher=publisher, channel="test")
+
+    def test_same_story_two_outlets_is_one_event(self):
+        leads = [self.lead("Großeinsatz in Bayreuther Königsallee", publisher="Radio Mainwelle"),
+                 self.lead("Großeinsatz in der Königsallee in Bayreuth: Polizei sperrt Straße", publisher="Tagblatt")]
+        clusters = events.triage(leads, self.state, self.stats)
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(len(clusters[0]["leads"]), 2)
+        self.assertEqual(clusters[0]["importance"], "major")
+
+    def test_seen_old_foreign_filtered(self):
+        leads = [self.lead("Galeria Bayreuth steht vor dem Aus"),
+                 self.lead("Coca-Cola-Truck in Bayern: In welchen Städten er hält"),
+                 self.lead("Alte Meldung aus Bayreuth", hours=100)]
+        clusters = events.triage(leads, self.state, self.stats)
+        self.assertEqual([c["leads"][0]["title"] for c in clusters], ["Galeria Bayreuth steht vor dem Aus"])
+        again = events.triage(leads, self.state, self.stats)
+        self.assertEqual(again, [])
+
+    def test_duplicate_of_recent_event(self):
+        self.state["events"].append({"id": "e1", "ts": dt.datetime.now().timestamp(),
+                                     "tokens": sorted(events.tokens("A9 bei Bayreuth: Eisglätte erzwingt Vollsperrung")),
+                                     "title_ru": "A9 перекрыта"})
+        clusters = events.triage([self.lead("Eisglätte erzwingt Vollsperrung der A9 bei Bayreuth")], self.state, self.stats)
+        self.assertEqual(clusters, [])
+
+    def test_urgent_rules(self):
+        self.assertEqual(events.rule_importance("Fliegerbombe in Bayreuth gefunden – Evakuierung"), "urgent")
+        self.assertEqual(events.rule_importance("Vollsperrung der B85 bei Creußen"), "major")
+        self.assertEqual(events.rule_importance("Weihnachtsmarkt öffnet"), "normal")
+
+    def test_first_run_is_limited(self):
+        leads = [self.lead("Galeria Bayreuth steht vor dem Aus", hours=20),
+                 self.lead("Stromausfall in Bindlach", hours=2)]
+        clusters = events.triage(leads, self.state, self.stats, fresh_start_hours=10)
+        self.assertEqual(len(clusters), 1)
+
+
+class Posts(unittest.TestCase):
+    item = {"title": "Закрытие термы в Обернзее на два дня из-за работ", "category": "utilities",
+            "importance": "normal", "place": "район Байройт",
+            "paragraphs": ["Терма Обернзее будет закрыта **14 и 15 декабря**. Причина — ремонт электрощитовой.",
+                           "С **16 декабря** терма снова работает в обычном режиме."]}
+
+    def test_format(self):
+        text = post.compose(self.item, "Landkreis Bayreuth", "https://www.landkreis-bayreuth.de/x",
+                            dt.datetime(2026, 12, 10, 9, 0, tzinfo=TZ))
+        self.assertTrue(text.startswith("🔧 <b>Закрытие термы"))
+        self.assertIn("📍 район Байройт", text)
+        self.assertIn("<b>14 и 15 декабря</b>", text)
+        self.assertIn('Источник (10.12.2026): <a href="https://www.landkreis-bayreuth.de/x">Landkreis Bayreuth</a>', text)
+        self.assertTrue(text.endswith("#Байройт24 #КоммунальныеУслуги"))
+
+    def test_caption_never_too_long(self):
+        long = dict(self.item, paragraphs=["Очень длинный абзац. " * 60, "Второй. " * 50, "Третий. " * 50])
+        text = post.compose(long, "Src", "https://x.de/a", None)
+        self.assertLessEqual(post.visible(text), post.CAPTION_LIMIT)
+        self.assertIn("#Байройт24", text)
+
+    def test_card_png(self):
+        png = post.card(self.item)
+        self.assertTrue(png.startswith(b"\x89PNG"))
+        from PIL import Image
+        import io
+        self.assertEqual(Image.open(io.BytesIO(png)).size, (1000, 500))
+
+    def test_map_only_for_real_address(self):
+        self.assertTrue(post.map_url("Königsallee", "Байройт", "Einsatz in der Königsallee"))
+        self.assertEqual(post.map_url("Hauptstraße 5", "Байройт", "Einsatz in der Königsallee"), "")
+        self.assertEqual(post.map_url("", "Байройт", "x"), "")
+
+    def test_unverified_numbers(self):
+        item = dict(self.item, paragraphs=["Пострадали 5 человек, ущерб 30 000 евро, **14 декабря**."])
+        odd = post.unverified_numbers(item, "Zwei Verletzte am 14. Dezember, Schaden 30.000 Euro",
+                                      dt.datetime(2026, 12, 10, tzinfo=TZ))
+        self.assertEqual(odd, ["5"])
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class FakeTG:
+    def __init__(self):
+        self.drafts, self.notes = [], []
+
+    def draft(self, did, text, png, buttons, approve=True):
+        self.drafts.append((did, text, buttons, approve))
+        return {"message_id": len(self.drafts)}
+
+    def note(self, text, reply_to=None, buttons=None):
+        self.notes.append(text)
+        return {"message_id": 100 + len(self.notes)}
+
+
+class Pipeline(unittest.TestCase):
+    def test_news_run_end_to_end(self):
+        from bot import run
+        state = store.empty()
+        state["flags"]["started"] = "x"
+        stats = store.Stats(state)
+        when = dt.datetime.now(TZ) - dt.timedelta(hours=1)
+        leads = [sources.lead("Google News", "gnews", "https://news.google.com/rss/articles/AAA",
+                              "Großeinsatz in Bayreuther Königsallee", "", when, True,
+                              publisher="Radio Mainwelle", channel="g"),
+                 sources.lead("Polizei Oberfranken", "police", "https://www.polizei.bayern.de/a/1",
+                              "Weihnachtsfeier im Kindergarten", "Bayreuth. Kleine Feier.", when, True, channel="p")]
+        art = {"url": "https://www.mainwelle.de/x", "text": "Am Donnerstag kam es in der Königsallee zu einem "
+               "Zugunfall. Die Straße war gesperrt. " * 5, "published": when, "paywall": False, "host": "mainwelle.de"}
+
+        class Ed:
+            used = "fake"
+
+            def describe(self):
+                return "fake"
+
+            def edit(self, items, ctx):
+                out = {}
+                for it in items:
+                    if "Königsallee" in it["title_de"]:
+                        out[it["id"]] = {"decision": "publish", "newsworthiness": 4, "importance": "normal",
+                                         "category": "police", "place": "Байройт", "address": "Königsallee",
+                                         "title": "Крупная операция на Königsallee",
+                                         "paragraphs": ["В четверг на Königsallee произошёл наезд поезда. Улица была перекрыта."]}
+                    else:
+                        out[it["id"]] = {"decision": "publish", "newsworthiness": 2, "importance": "normal",
+                                         "category": "city", "title": "Праздник", "paragraphs": ["Праздник."]}
+                return out
+
+        tg = FakeTG()
+        with mock.patch.object(sources, "collect", return_value=leads), \
+                mock.patch("bot.article.original", return_value=art), \
+                mock.patch.object(run, "Editor", Ed):
+            run.run_news(tg, state, stats, dry=False)
+        self.assertEqual(len(tg.drafts), 1)
+        did, text, buttons, approve = tg.drafts[0]
+        self.assertIn("Крупная операция", text)
+        self.assertTrue(text.startswith("🚓 <b>Крупная операция"))
+        self.assertEqual(buttons[0][0]["url"], "https://www.mainwelle.de/x")
+        self.assertEqual(buttons[0][1]["text"], "📍 На карте")
+        # ИИ поставил normal, правила нашли «Großeinsatz» → важно.
+        proposed = [e for e in state["events"] if e["status"] == "proposed"]
+        self.assertEqual(proposed[0]["importance"], "major")
+        self.assertEqual(stats.data["skipped"][-1]["reason"], "второстепенное")
+        run.report(tg, state, [])
+        self.assertIn("Отчёт редакции", tg.notes[-1])
+
+    def test_ai_down_goes_to_queue(self):
+        from bot import run
+        from bot.ai import Unavailable
+        state = store.empty()
+        state["flags"]["started"] = "x"
+        stats = store.Stats(state)
+        when = dt.datetime.now(TZ) - dt.timedelta(hours=1)
+        leads = [sources.lead("Stadt Bayreuth", "official", "https://www.bayreuth.de/fliegerbombe",
+                              "Fliegerbombe in Bayreuth: Evakuierung", "", when, False, channel="s")]
+
+        class Down:
+            used = ""
+
+            def describe(self):
+                return "down"
+
+            def edit(self, items, ctx):
+                raise Unavailable("503")
+
+        tg = FakeTG()
+        art = {"url": leads[0]["url"], "text": "", "published": None, "paywall": True, "host": ""}
+        with mock.patch.object(sources, "collect", return_value=leads), \
+                mock.patch("bot.article.original", return_value=art), mock.patch.object(run, "Editor", Down):
+            run.run_news(tg, state, stats, dry=False)
+        self.assertEqual(len(state["queue"]), 1)
+        self.assertIn("Важный сигнал", tg.notes[0])
+        # Следующий запуск берёт из очереди, повторный сырой сигнал не шлёт.
+        with mock.patch.object(sources, "collect", return_value=[]), \
+                mock.patch("bot.article.original", return_value=art), mock.patch.object(run, "Editor", Down):
+            run.run_news(tg, state, stats, dry=False)
+        self.assertEqual(len(tg.notes), 1)
+        self.assertEqual(len(state["queue"]), 1)
+
+
+class Guards(unittest.TestCase):
+    def test_police_place_from_text_and_old_articles(self):
+        from bot import run
+        state = store.empty()
+        state["flags"]["started"] = "x"
+        stats = store.Stats(state)
+        when = dt.datetime.now(TZ) - dt.timedelta(hours=2)
+        leads = [sources.lead("Polizei Oberfranken", "police", "https://www.polizei.bayern.de/1",
+                              "Unbekannte stehlen Baumaschinen", "", when, True, channel="p"),
+                 sources.lead("Polizei Oberfranken", "police", "https://www.polizei.bayern.de/2",
+                              "Einbruch in Einfamilienhaus", "", when, True, channel="p"),
+                 sources.lead("Stadt Pegnitz", "official", "https://www.pegnitz.de/aktuelles/x",
+                              "Weihnachtsmarkt Pegnitz startet am Wochenende", "", None, False, channel="s")]
+        texts = {"https://www.polizei.bayern.de/1": ("BAYREUTH. Von einer Baustelle in der Bernecker Straße ...", when),
+                 "https://www.polizei.bayern.de/2": ("HOF. Unbekannte brachen ein ...", when),
+                 "https://www.pegnitz.de/aktuelles/x": ("Der Markt ...", dt.datetime(2025, 12, 1, tzinfo=TZ))}
+        seen_items = []
+
+        class Ed:
+            used = "fake"
+
+            def describe(self):
+                return "fake"
+
+            def edit(self, items, ctx):
+                seen_items.extend(items)
+                return {it["id"]: {"decision": "skip", "skip_reason": "тест"} for it in items}
+
+        def fake_original(row):
+            text, pub = texts[row["url"]]
+            return {"url": row["url"], "text": text, "published": pub, "paywall": False, "host": "x"}
+
+        with mock.patch.object(sources, "collect", return_value=leads), \
+                mock.patch("bot.article.original", side_effect=fake_original), mock.patch.object(run, "Editor", Ed):
+            run.run_news(FakeTG(), state, stats, dry=False)
+        self.assertEqual([i["title_de"] for i in seen_items], ["Unbekannte stehlen Baumaschinen"])
+
+    def test_death_guard_and_rules(self):
+        item = {"title": "Поезд сбил человека", "paragraphs": ["Пострадавший скончался на месте."]}
+        self.assertTrue(post.unsupported_death(item, "Zugunfall mit Personenschaden in Bayreuth"))
+        self.assertFalse(post.unsupported_death(item, "Ein Mann kam ums Leben"))
+        self.assertEqual(events.rule_importance("Feuerwehr lädt zum Tag der offenen Tür"), "normal")
+        self.assertEqual(events.rule_importance("Schließlich gibt es Glühwein"), "normal")
+        self.assertEqual(events.rule_importance("Dachstuhlbrand in Pegnitz"), "major")
