@@ -610,7 +610,8 @@ def choose(ai, candidates, state):
     # fresh municipal service candidates; all still require the full audit.
     if len(selected) < 8:
         selected_urls = {item.get("url") for item in selected}
-        reserve = service_originals([item for item in candidates if item.get("url") not in selected_urls], state)
+        reserve_pool = [item for item in candidates if item.get("url") and item["url"] not in selected_urls]
+        reserve = service_originals(reserve_pool, state) if reserve_pool else []
         for item in reserve[:8 - len(selected)]:
             selected.append(item)
             log(f"Резерв городской услуги: {item['title'][:140]} — {item['url']}")
