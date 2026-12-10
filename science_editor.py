@@ -99,6 +99,8 @@ class Gemini:
                     raw = "".join(p.get("text", "") for p in parts if not p.get("thought"))
                     result = json.loads(raw)
                     if isinstance(result, dict):
+                        stage = "audit" if "post" in data else "draft" if "article" in data else "selection" if "candidates" in data else "diagnostic"
+                        log(f"Gemini {model}: {stage} — корректный JSON")
                         return result
                 except (requests.RequestException, ValueError, KeyError, TypeError, IndexError) as exc:
                     log(f"Gemini {model}: {type(exc).__name__}")
