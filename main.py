@@ -311,6 +311,11 @@ def main():
                 continue
             stats.count("passed")
             rank = priority_rank(post["place"], post.get("importance", "normal"))
+            # Keep severity truthful; prioritize the handoff only for scheduling.
+            if candidate.get("scout_handoff") and rank > 2:
+                rank = 2
+            elif post.get("topic") in ("police", "fire") and rank >= 3:
+                rank = 5  # direct routine incidents are the editor's fallback
             log(f"Приоритет {rank}: {post['place']}, {post.get('importance', 'normal')}")
             if best is None or rank < best[0]:
                 best = (rank, article, post)
