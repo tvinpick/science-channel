@@ -74,18 +74,34 @@ class FreeRouter:
         audit = "post" in data
         stage = "audit" if audit else "draft" if "article" in data else "selection" if editorial else "diagnostic"
         if editorial:
-            payload["reasoning"] = {"effort": "minimal"}
-            if audit:
-                payload["model"] = "nvidia/nemotron-3.5-super-vl:free"
-            else:
-                payload["model"] = "meta/muse-ember-1.1:free"
+            payload["reasoning"] = {"enabled": False}
+            payload["model"] = "meta/muse-ember-1.1:free"
+        if audit:
+            # Explicit routes, not a random reasoning-heavy free router.
+            # The Meta endpoint supports JSON output; retain the full original.
+            routes = ["meta/muse-ember-1.1:free", "nvidia/nemotron-3.5-super-vl:free"]
+            writer = (self.writer_model or "").split("/")[-1].removesuffix(":free")
+            routes = [m for m in routes if m.split("/")[-1].removesuffix(":free") != writer]
+            # If the draft was written by Meta, retry NVIDIA with more headroom.
+            if len(routes) == 1:
+                routes.append(routes[0])
+            payload["model"] = routes[0]
+            payload["messages"][0]["content"] += (
+                "\nПроверь все перечисленные требования. Верни только итоговый JSON без описания "
+                "рассуждений. При fix/reject перечисли конкретные существенные ошибки кратко; "
+                "при pass issues=[]; сохрани все обязательные поля, цитаты и связь с историей.")
+
         deadline = time.monotonic() + min(110, timeout)
         last = "некорректный ответ"
         for attempt in range(2):
             left = deadline - time.monotonic()
             if self.remaining <= 0 or left < 8:
                 break
-            if attempt == 1 and editorial:
+            if audit:
+                payload["model"] = routes[attempt]
+                # The second attempt allows more output without more API calls.
+                payload["max_tokens"] = 8192 if attempt else 4096
+            elif attempt == 1 and editorial:
                 payload["model"] = "openrouter/free"
             elif attempt == 1:
                 payload["model"] = "meta/muse-ember-1.1:free"
@@ -95,10 +111,10 @@ class FreeRouter:
             try:
                 response = requests.post("https://openrouter.ai/api/v1/chat/completions",
                     headers={"Authorization": "Bearer " + self.key, "X-Title": "Bayreuth24"},
-                    json=payload, timeout=(6, max(2, min(55, left - 6))), allow_redirects=False)
+                    json={**payload}, timeout=(6, max(2, min(55, left - 6))), allow_redirects=False)
                 if response.status_code != 200:
                     last = "HTTP " + str(response.status_code)
-                    if response.status_code not in (404, 408, 500, 502, 503, 504):
+                    if response.status_code not in ((400, 404, 408, 500, 502, 503, 504) if editorial else (404, 408, 500, 502, 503, 504)):
                         self.remaining = 0
                         raise ReserveUnavailable("OpenRouter: " + last)
                 else:
