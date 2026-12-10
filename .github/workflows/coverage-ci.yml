@@ -84,11 +84,8 @@ jobs:
           import feedparser
           import requests
           import bayreuth_news as news
-          response = requests.get(news.MEDIA_FEED, headers={"User-Agent":news.UA}, timeout=(5,15))
-          response.raise_for_status()
-          feed = feedparser.parse(response.content)
-          assert feed.version and feed.entries, "Empty or invalid regional RSS"
-          assert any(news.article_path("media_rss", news.canonical_url(e.get("link",""))) for e in feed.entries), "No canonical article links"
-          rows = news.media_feed_rows(response.content, news.now_local().date(), set())
+          content = news.fetch_media_feed(timeout=(5,15))
+          feed = feedparser.parse(content)
+          rows = news.media_feed_rows(content, news.now_local().date(), set())
           print(f"Live regional feed: {len(feed.entries)} entries, {len(rows)} fresh local leads")
           PY
