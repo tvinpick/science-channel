@@ -139,3 +139,36 @@ def note_attempt(state, candidate, now):
     row = state.get("coverage_queue", {}).get(candidate.get("url"))
     if row:
         row["coverage_attempt"] = now.timestamp()
+
+
+def enrich_regional_signals(rows, places, load, log):
+    """Regional headlines can omit Bayreuth, e.g. ice accident roundups.
+    Inspect a small number of official originals before asking the AI.
+    The extracted local sentence is a discovery hint only.
+    """
+    pool = [r for r in rows if r.get("source") == "Polizei Oberfranken RSS"
+            and CRITICAL.search(str(r.get("title", "")) + " " + str(r.get("summary", "")))
+            and not priority_signal(r, places)
+            and not EXERCISE.search(str(r.get("title", "")))]
+    pool.sort(key=lambda r: (signal_level(r), r.get("date", "")), reverse=True)
+    opened = matched = 0
+    for row in pool[:4]:
+        try:
+            opened += 1
+            article = load(row)
+            if not article:
+                continue
+            body = article["text"]
+            # Keep a bounded contiguous excerpt around the first local match.
+            hits = [m for p in places for m in re.finditer(r"(?<!\w)" + re.escape(p) + r"(?!\w)", body, re.I)]
+            if not hits:
+                continue
+            m = min(hits, key=lambda x:x.start())
+            excerpt = body[max(0, m.start()-120):m.end()+200]
+            row["summary"] = (row.get("summary", "")[:300] + " " + excerpt)[:700]
+            matched += 1
+        except Exception as exc:
+            log("Региональный оригинал отложен: " + type(exc).__name__)
+    if opened:
+        log(f"Расширенная проверка региона: {opened} оригиналов, {matched} локальных сигналов")
+    return rows
