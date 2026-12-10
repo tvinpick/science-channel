@@ -1225,174 +1225,16 @@
    "urls": [
     "https://news.google.com/rss/articles/CBMixwFBVV95cUxQYnAyZi0zNnZ5eDVLakdjSXY1MEFxb2l3Qk5HMkVERmNpdlU2N1V1UWdSeTlqTU11WGptMlZRdlVMbVZrZC1BZndkcTRaeG5nSmI2aVNlUkhlTVU1Z2hRcmhhWlVJMHdvaWl4UEVsMHJPRVpxdzV2SmgwNEh2eHVPRVAweUlWTkRsR1RmTnp3SWppT3ViM1ZlWS15d1NGWU1nRDg4dmRkNEU3Yk9tTjIwajd1MUVYV21zS0hjV1BWZE03dDBSZ2Yw?oc=5"
    ]
-  }
- ],
- "flags": {
-  "started": "2026-12-10T18:23:20.101176+01:00"
- },
- "health": {
-  "BR24 Oberfranken · /nachrichten/oberfranken": {
-   "err": 0,
-   "ok": 1796927943.5346081,
-   "zero": 0
   },
-  "Gemeinde Eckersdorf · /": {
-   "err": 0,
-   "ok": 1796927945.4666147,
-   "zero": 0
-  },
-  "Gemeinde Heinersreuth · /news/1": {
-   "err": 0,
-   "ok": 1796927946.1891751,
-   "zero": 0
-  },
-  "Gemeinde Mistelgau · /": {
-   "err": 0,
-   "ok": 1796927947.2005608,
-   "zero": 0
-  },
-  "Google News: \"Landkreis Bayreuth\"": {
-   "err": 0,
-   "ok": 1796927930.3435185,
-   "zero": 0
-  },
-  "Google News: Bayreuth": {
-   "err": 0,
-   "ok": 1796927930.105257,
-   "zero": 0
-  },
-  "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
-   "err": 0,
-   "ok": 1796927931.3943183,
-   "zero": 0
-  },
-  "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
-   "err": 0,
-   "ok": 1796927930.9384305,
-   "zero": 0
-  },
-  "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
-   "err": 0,
-   "ok": 1796927930.6938477,
-   "zero": 0
-  },
-  "KFV Bayreuth · /aktuelles/einsaetze/": {
-   "err": 0,
-   "ok": 1796927942.0171535,
-   "zero": 0
-  },
-  "Klinikum Bayreuth · /aktuell/news": {
-   "err": 0,
-   "ok": 1796927944.7651522,
-   "zero": 0
-  },
-  "Landkreis Bayreuth · /": {
-   "err": 0,
-   "ok": 1796927937.6323414,
-   "zero": 0
-  },
-  "Nordbayerischer Kurier · /": {
-   "err": 0,
-   "ok": 1796927936.461685,
-   "zero": 0
-  },
-  "Polizei Oberfranken": {
-   "err": 0,
-   "ok": 1796927932.0411205,
-   "zero": 0
-  },
-  "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
-   "err": 0,
-   "ok": 1796927940.1249478,
-   "zero": 0
-  },
-  "Stadt Bad Berneck · /nachrichten": {
-   "err": 0,
-   "ok": 1796927954.7317078,
-   "zero": 0
-  },
-  "Stadt Bayreuth": {
-   "err": 0,
-   "ok": 1796927933.6088896,
-   "zero": 0
-  },
-  "Stadt Creußen · /nachrichten/seite-1": {
-   "err": 0,
-   "ok": 1796927953.531338,
-   "zero": 0
-  },
-  "Stadt Goldkronach · /news/index.php": {
-   "err": 0,
-   "ok": 1796927955.4005985,
-   "zero": 0
-  },
-  "Stadt Pegnitz · /": {
-   "err": 0,
-   "ok": 1796927956.5300624,
-   "zero": 0
-  },
-  "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
-   "err": 0,
-   "ok": 1796927938.7562702,
-   "zero": 0
-  },
-  "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
-   "err": 0,
-   "ok": 1796927939.430512,
-   "zero": 0
-  },
-  "TVO": {
-   "err": 0,
-   "ok": 1796927935.5985842,
-   "zero": 0
-  },
-  "Wiesentbote Bayreuth": {
-   "err": 0,
-   "ok": 1796927934.2332542,
-   "zero": 0
-  },
-  "Wiesentbote Landkreis": {
-   "err": 0,
-   "ok": 1796927934.853627,
-   "zero": 0
-  },
-  "inFranken Bayreuth · /lk/bayreuth/": {
-   "err": 0,
-   "ok": 1796927942.467512,
-   "zero": 0
-  }
- },
- "queue": [
   {
+   "category": "schools",
+   "id": "6b4986ce1987",
    "importance": "normal",
-   "leads": [
-    {
-     "channel": "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden",
-     "geo": true,
-     "kind": "gnews",
-     "place": "Pottenstein",
-     "published": "2026-12-10T09:00:00+00:00",
-     "publisher": "NN.de",
-     "publisher_url": "https://www.nn.de",
-     "rule_importance": "normal",
-     "source": "Google News",
-     "summary": "",
-     "title": "Pottenstein sucht sicheren Schulweg: Dafür könnten Parkplätze weichen",
-     "tokens": [
-      "dafur",
-      "konnten",
-      "parkplatze",
-      "pottenstein",
-      "schulweg",
-      "sicheren",
-      "sucht",
-      "weichen"
-     ],
-     "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOUHdWa1BQNUdCeUE3T0FhemM4MzZ4ZlZneUxKdzhwejBfSGx0d3VCaWt0NThLc01uZmJoVXJpdVJXUzc2eTV5d2MyQU5MLUhmRkFCUTQxNGFoWDJCdzVXbjVNSnozbDlPQ29sTkdGRUpETnNVMS1ha0tPVlhfMko1Ym84aHVWZFNiaXc4NVN2b1Z5R0FqdW9IQ2djRUtvdzNMelpySzdTcXRRSUtDZkpxWGVn?oc=5"
-    }
-   ],
-   "queued": 1796923400.1293302,
-   "raw_sent": false,
+   "msg": 125,
+   "place": "Поттенштайн",
+   "status": "proposed",
+   "title_de": "Pottenstein sucht sicheren Schulweg: Dafür könnten Parkplätze weichen",
+   "title_ru": "В Поттенштайне планируют обустроить безопасный школьный путь",
    "tokens": [
     "dafur",
     "konnten",
@@ -1402,48 +1244,21 @@
     "sicheren",
     "sucht",
     "weichen"
+   ],
+   "ts": 1796928697.1450486,
+   "urls": [
+    "https://news.google.com/rss/articles/CBMisgFBVV95cUxOUHdWa1BQNUdCeUE3T0FhemM4MzZ4ZlZneUxKdzhwejBfSGx0d3VCaWt0NThLc01uZmJoVXJpdVJXUzc2eTV5d2MyQU5MLUhmRkFCUTQxNGFoWDJCdzVXbjVNSnozbDlPQ29sTkdGRUpETnNVMS1ha0tPVlhfMko1Ym84aHVWZFNiaXc4NVN2b1Z5R0FqdW9IQ2djRUtvdzNMelpySzdTcXRRSUtDZkpxWGVn?oc=5"
    ]
   },
   {
+   "category": "events",
+   "id": "8518207cfb5d",
    "importance": "normal",
-   "leads": [
-    {
-     "channel": "Nordbayerischer Kurier · /",
-     "geo": true,
-     "kind": "media",
-     "place": "Bayreuth",
-     "published": "2026-12-10T19:00:00+01:00",
-     "rule_importance": "normal",
-     "source": "Nordbayerischer Kurier",
-     "summary": "",
-     "title": "Soroptimistinnen in Bayreuth 250 Gäste tafeln gegen die Einsamkeit Von Elmar Schatz Im Evangelischen Zentrum kommen Menschen bei kostenlosem Essen und Musik zusammen. Am Tisch erzählt ein Pensionär, warum er Ungarisch lernte",
-     "tokens": [
-      "einsamkeit",
-      "elmar",
-      "erzahlt",
-      "essen",
-      "evangelischen",
-      "gaste",
-      "kommen",
-      "kostenlosem",
-      "lernte",
-      "menschen",
-      "musik",
-      "pensionar",
-      "schatz",
-      "soroptimistinnen",
-      "tafeln",
-      "tisch",
-      "ungarisch",
-      "warum",
-      "zentrum",
-      "zusammen"
-     ],
-     "url": "https://www.kurier.de/inhalt.soroptimistinnen-in-bayreuth-250-gaeste-tafeln-gegen-die-einsamkeit.5452c746-021f-4e4e-941d-50d7be0a145c.html"
-    }
-   ],
-   "queued": 1796927109.927365,
-   "raw_sent": false,
+   "msg": 127,
+   "place": "Байройт",
+   "status": "proposed",
+   "title_de": "Soroptimistinnen in Bayreuth 250 Gäste tafeln gegen die Einsamkeit Von Elmar Schatz Im Evangelischen Zentrum kommen Menschen bei kostenlosem Essen und Musik zusammen. Am Tisch erzählt ein Pensionär, warum er Ungarisch lernte",
+   "title_ru": "В Байройте 250 гостей собрались за большим столом против одиночества",
    "tokens": [
     "einsamkeit",
     "elmar",
@@ -1465,9 +1280,149 @@
     "warum",
     "zentrum",
     "zusammen"
+   ],
+   "ts": 1796928698.486475,
+   "urls": [
+    "https://www.kurier.de/inhalt.soroptimistinnen-in-bayreuth-250-gaeste-tafeln-gegen-die-einsamkeit.5452c746-021f-4e4e-941d-50d7be0a145c.html"
    ]
   }
  ],
+ "flags": {
+  "started": "2026-12-10T18:23:20.101176+01:00"
+ },
+ "health": {
+  "BR24 Oberfranken · /nachrichten/oberfranken": {
+   "err": 0,
+   "ok": 1796928663.659999,
+   "zero": 0
+  },
+  "Gemeinde Eckersdorf · /": {
+   "err": 0,
+   "ok": 1796928666.1184103,
+   "zero": 0
+  },
+  "Gemeinde Heinersreuth · /news/1": {
+   "err": 0,
+   "ok": 1796928667.0689137,
+   "zero": 0
+  },
+  "Gemeinde Mistelgau · /": {
+   "err": 0,
+   "ok": 1796928668.4465318,
+   "zero": 0
+  },
+  "Google News: \"Landkreis Bayreuth\"": {
+   "err": 0,
+   "ok": 1796928646.1176152,
+   "zero": 0
+  },
+  "Google News: Bayreuth": {
+   "err": 0,
+   "ok": 1796928645.916431,
+   "zero": 0
+  },
+  "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
+   "err": 0,
+   "ok": 1796928647.0404153,
+   "zero": 0
+  },
+  "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
+   "err": 0,
+   "ok": 1796928646.7545314,
+   "zero": 0
+  },
+  "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
+   "err": 0,
+   "ok": 1796928646.4531064,
+   "zero": 0
+  },
+  "KFV Bayreuth · /aktuelles/einsaetze/": {
+   "err": 0,
+   "ok": 1796928661.5451212,
+   "zero": 0
+  },
+  "Klinikum Bayreuth · /aktuell/news": {
+   "err": 0,
+   "ok": 1796928665.1559052,
+   "zero": 0
+  },
+  "Landkreis Bayreuth · /": {
+   "err": 0,
+   "ok": 1796928655.9233944,
+   "zero": 0
+  },
+  "Nordbayerischer Kurier · /": {
+   "err": 0,
+   "ok": 1796928654.3175807,
+   "zero": 0
+  },
+  "Polizei Oberfranken": {
+   "err": 0,
+   "ok": 1796928647.842336,
+   "zero": 0
+  },
+  "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
+   "err": 0,
+   "ok": 1796928659.452363,
+   "zero": 0
+  },
+  "Stadt Bad Berneck · /nachrichten": {
+   "err": 0,
+   "ok": 1796928670.412569,
+   "zero": 0
+  },
+  "Stadt Bayreuth": {
+   "err": 0,
+   "ok": 1796928649.6738758,
+   "zero": 0
+  },
+  "Stadt Creußen · /nachrichten/seite-1": {
+   "err": 0,
+   "ok": 1796928669.4194427,
+   "zero": 0
+  },
+  "Stadt Goldkronach · /news/index.php": {
+   "err": 0,
+   "ok": 1796928671.3749952,
+   "zero": 0
+  },
+  "Stadt Pegnitz · /": {
+   "err": 0,
+   "ok": 1796928672.6260693,
+   "zero": 0
+  },
+  "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
+   "err": 0,
+   "ok": 1796928657.3780804,
+   "zero": 0
+  },
+  "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
+   "err": 0,
+   "ok": 1796928658.4497707,
+   "zero": 0
+  },
+  "TVO": {
+   "err": 0,
+   "ok": 1796928653.0946379,
+   "zero": 0
+  },
+  "Wiesentbote Bayreuth": {
+   "err": 0,
+   "ok": 1796928650.847397,
+   "zero": 0
+  },
+  "Wiesentbote Landkreis": {
+   "err": 0,
+   "ok": 1796928651.70786,
+   "zero": 0
+  },
+  "inFranken Bayreuth · /lk/bayreuth/": {
+   "err": 0,
+   "ok": 1796928662.354928,
+   "zero": 0
+  }
+ },
+ "queue": [],
  "seen": {
   "badberneck.de/nachrichten/artikel/eichenprozessionsspinner": 1796923400.101189,
   "badberneck.de/nachrichten/artikel/information-aus-dem-rathaus": 1796923400.101189,
@@ -1606,6 +1561,7 @@
   "gn:CBMitgFBVV95cUxOU0kxdXVYd2xhejVOZXE0WEFPOVIyMGhyZTlPa1VnRVBRV2RNYkhxR3hTYlhnYllUQjRjUmNRZzBaLUd4eGpHQ0dfMVg3QnQyejZ2S0JiNi0wYlRvRHFobjVrTWdFakRWZzlkdi1YS3F2ejhBOEp4WTBKWE1IMFA0M3BiZURMVFRxV1FSN1VyeEg4S0JYd3ZJZWFkV2kwU2lJRnV2WFJzX2hpZ3ZsOF8wQTNKYks2dw": 1796927109.923557,
   "gn:CBMitgFBVV95cUxPWWFvem9hTkJ0SU9iZDRuazlrWVVwQjNrN3FvLThrNXEtX0dhRDIwT3FqVWZ3ZndKZFJKMzZSb2pyZVUzM2lGTFV3SWFMNk1lZ1Y3UzRCUDFjSzBpa0pqVkp5M0Q3d05ITEEyd3A2UWdwUDhsOFl1WnVldlVIS0NHUzZSS2RkblhUdm5vVHRSdzgxSzVFc0NIWUxXZm12anVMT3NEbGNGWEZGUXJ2bHh4RDFoYkFTUQ": 1796923400.101189,
   "gn:CBMitwFBVV95cUxObDlCVTNmenN3cEF0OVBNbS1fUVJyUi1lOUI1d1VLSVhITHNNWXhZem1TU3JVOE5UUmc2alJweEVENXRfTVo4QWREOHAyWUlVdklqMC05SnBGdjR3aS1tTmRHdm1PV2JCS1JRNDhEeTNWWnprMTJuMzBLWXduWjRiNTF1ekhzaDdzalNDSTB2UEN6VzNHVWpJU0VZUFoxc1FJYzJmNWFlTm1rYk1GVTNJcFZNR183ajA": 1796923400.101189,
+  "gn:CBMiugFBVV95cUxOWEd6aUlHZFR0SWVQUUdoby03N3N6b1YzZnZwa2RzVmk4ZWtYTWUtRlU0RjBEYnRlcXVyNjJSd0k2Z1VGVVlGUmxNaWs5UVZEc0x4dzJOVV9mTm9SNTN4ekp2QUFXYkxjUXhEeUVfeEdtTUFwdnZGMDRmRzVINWhfREl6VTd4UTVhYkV3NDMxRWVjN0dCc01lMm1Va1Z0Z2RjWkJ4LUFCZHdDYmZCcXJUYkZ5OUNramFiX3c": 1796928672.626118,
   "gn:CBMiugFBVV95cUxOd0t6dDN1dDQtSHRQcFBfcWFwemZjd2NMaDVvaTZCNVZiQmhadkZldEZkeGl6d2tUNHh6clFOMEJOaGtRTGo0TGpaZERMYm1YLXJfekQ4Sl96b09RNmdxd01BOWN3a2NHM1luSmhTT05nMkQyUHFLUTRtejhVQlVuQ0VpTXJ0VzZyQWNwQTJZTjIyM0VnTFlhM0pMRUpzUDFjNDRmZHZncmtKQTZFZm8tLTlGa3J4cGtOR2c": 1796923400.101189,
   "gn:CBMiugFBVV95cUxQRE9vSjMzQ0tHT3lQMEpIWkpRMGQtczJuSTdFQmU1dFprcWdHMm5lX0xwWWFoY1FlbHhFeDNwR3hiZjNieDVYeG5ZWGE3NGNZeElFY1E5TnpaWjNvYVhvYWZra0xYN0xEaU9kbU5xNkxTc1p0QnlTMHdKeW1TbE92YWVfLS1oNTdEaGNlbm5ZS1JJTjJrSVZjSF8tazRlLXFENzExYUtrVmVLbGxhQVVQNzNQXzFZUTRMQkE": 1796923400.101189,
   "gn:CBMiuwFBVV95cUxOQmZ4czdWdlZCdHZXTlRrd1RxWlpvVWZZMXlVN1dCdm1CVjZfVUlqcDM5NmtrTkxqdVExcmliaDZ4OVAwSW5CNnU1Uk8wLTh1dWdueFBEbXBSTk1ZWV9EMW4zMm1zWkpveUYtckpGRnZyejhjbnFLR3JiRUFEWnBzcWxGNTlGd0FqME9IdU1ST0lCVnBlbmNIeDdFeHRNYThwRWRRYlRBMTVFN2FJR210NlBUOUNxMW9OM0Nr": 1796923400.101189,
@@ -1679,6 +1635,7 @@
   "klinikum-bayreuth.de/aktuell/news/artikel/mco-draussen-quatschen-essen-lernen": 1796923400.101189,
   "kurier.de/inhalt.a-junioren-auf-der-jagd-nach-dem-futsal-kreistitel.ebea76d5-92ca-4619-a556-423ae0f555eb.html": 1796923400.101189,
   "kurier.de/inhalt.angriff-auf-lkw-fahrer-kollege-in-lebensgefahr-mann-in-haft.c885b662-359a-44fe-a101-d65375b2a933.html": 1796923400.101189,
+  "kurier.de/inhalt.auktion-in-new-york-kaeufer-von-dianas-7-2-millionen-teurem-rachekleid-enthuellt.10719f2e-d190-4bdf-9a64-17af4fc70fed.html": 1796928672.626118,
   "kurier.de/inhalt.autobauer-vw-aufseher-vertagen-entscheidung-ueber-us-werk-von-audi.fd2b8a45-0a2b-40f3-8eb2-6b5457b02ca3.html": 1796923400.101189,
   "kurier.de/inhalt.bad-alexandersbad-drohende-pleite-nochmals-abgewendet.a02be480-4343-4bd8-b226-5be5caec2d67.html": 1796923400.101189,
   "kurier.de/inhalt.bilanz-der-polizei-fast-100-glaetteunfaelle-am-mittwoch-in-oberfranken.1b7efef0-16be-4bd3-bf18-d86c70ec6bed.html": 1796923400.101189,
@@ -1718,6 +1675,7 @@
   "kurier.de/inhalt.schoener-autofahren-landkreis-bayreuther-huebscht-fast-zehn-kilometer-strasse-auf.d46eff02-9f8a-4970-94a7-ec9dc5d54631.html": 1796923400.101189,
   "kurier.de/inhalt.sicherheitspolitik-dem-wollen-fehlt-das-koennen.55470c03-329c-4db8-90b5-6e899979a864.html": 1796923400.101189,
   "kurier.de/inhalt.soroptimistinnen-in-bayreuth-250-gaeste-tafeln-gegen-die-einsamkeit.5452c746-021f-4e4e-941d-50d7be0a145c.html": 1796927109.923557,
+  "kurier.de/inhalt.start-am-freitag-so-viel-franken-steckt-in-der-darts-wm.70765079-4038-436b-894f-4e63f2debfb3.html": 1796928672.626118,
   "kurier.de/inhalt.strasse-und-schiene-gesperrt-zugunfall-mit-personenschaden-in-bayreuth.92a1686d-9d4f-4331-9467-a8ed23c69445.html": 1796923400.101189,
   "kurier.de/inhalt.toedlicher-angriff-in-new-york-mangione-scheitert-mit-antrag-gegen-mordprozess-in-new-york.a2195a33-9b4a-489d-b12f-be68ffa13d07.html": 1796923400.101189,
   "kurier.de/inhalt.von-onuigwe-bis-nico-weber-das-sind-die-besten-torjaeger-der-region.81b5e583-1d98-447d-9a47-b62d94650aa4.html": 1796923400.101189,
@@ -1868,7 +1826,7 @@
  },
  "stats": {
   "2026-12-10": {
-   "runs": 3,
+   "runs": 4,
    "skipped": [
     {
      "reason": "устарело (13 дн.)",
@@ -2112,182 +2070,182 @@
      "errors": 0,
      "found": 23,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 2,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 19,
      "new": 14,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 1,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Google News: \"Landkreis Bayreuth\"": {
      "errors": 0,
      "found": 11,
      "new": 1,
-     "runs": 3,
+     "runs": 4,
      "sent": 1
     },
     "Google News: Bayreuth": {
      "errors": 0,
      "found": 88,
      "new": 18,
-     "runs": 3,
+     "runs": 4,
      "sent": 7
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
      "errors": 0,
      "found": 30,
      "new": 1,
-     "runs": 3,
+     "runs": 4,
      "sent": 1
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
      "errors": 0,
-     "found": 26,
+     "found": 27,
      "new": 3,
-     "runs": 3,
-     "sent": 1
+     "runs": 4,
+     "sent": 2
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 2,
-     "runs": 3,
+     "runs": 4,
      "sent": 1
     },
     "Nordbayerischer Kurier · /": {
      "errors": 0,
      "found": 40,
      "new": 12,
-     "runs": 3,
-     "sent": 5
+     "runs": 4,
+     "sent": 6
     },
     "Polizei Oberfranken": {
      "errors": 0,
      "found": 19,
      "new": 2,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 1,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 9,
      "new": 7,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 10,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 7,
      "new": 6,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 1,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
      "new": 1,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     }
    },
@@ -2295,13 +2253,13 @@
     "clusters": 74,
     "dup_ai": 5,
     "dup_rules": 1,
-    "sent": 12,
+    "sent": 14,
     "sent_major": 6,
-    "sent_normal": 6,
-    "signals_new": 381,
+    "sent_normal": 8,
+    "signals_new": 384,
     "skip_ads": 2,
     "skip_editorial": 18,
-    "skip_geo": 52,
+    "skip_geo": 55,
     "skip_old": 277
    }
   }
