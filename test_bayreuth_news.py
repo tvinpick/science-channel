@@ -518,10 +518,10 @@ class AuditSafetyTests(unittest.TestCase):
         with patch("bayreuth_reserve.requests.post", return_value=reply) as send, patch("bayreuth_reserve.reserve_attempt"):
             self.assertEqual(router.ask("select", {"candidates": []}), {"picks": []})
             self.assertEqual(send.call_args.kwargs["json"]["reasoning"], {"effort": "minimal"})
-            reply.json.return_value["model"] = "meta/muse-ember-1.1:free"
+            reply.json.return_value["model"] = "nvidia/nemotron-3.5-super-vl:free"
             reply.json.return_value["choices"][0]["message"]["content"] = '{"verdict":"fix"}'
             self.assertEqual(router.ask("audit", {"article": {}, "post": {}})["verdict"], "fix")
-            self.assertEqual(send.call_args.kwargs["json"]["model"], "meta/muse-ember-1.1:free")
+            self.assertEqual(send.call_args.kwargs["json"]["model"], "nvidia/nemotron-3.5-super-vl:free")
             self.assertEqual(send.call_args.kwargs["json"]["reasoning"], {"enabled": False})
 
     def test_road_dateline_before_end_of_works(self):
@@ -1202,17 +1202,17 @@ class CompactAuditRoutingTests(unittest.TestCase):
         router.key = "test"
         router.writer_model = "google/gemini-3.5-flash-lite"
         first, second = Mock(status_code=200), Mock(status_code=200)
-        first.json.return_value = {"model": "meta/muse-ember-1.1:free", "choices": [{"finish_reason": "length"}]}
-        second.json.return_value = {"model": "nvidia/nemotron-3.5-super-vl:free", "choices": [
+        first.json.return_value = {"model": "nvidia/nemotron-3.5-super-vl:free", "choices": [{"finish_reason": "length"}]}
+        second.json.return_value = {"model": "meta/muse-ember-1.1:free", "choices": [
             {"finish_reason": "stop", "message": {"content": '{"verdict":"pass"}'}}]}
         with patch("bayreuth_reserve.requests.post", side_effect=[first, second]) as send, patch("bayreuth_reserve.reserve_attempt"), patch("bayreuth_reserve.time.sleep"):
             self.assertEqual(router.ask("audit", {"article": {"text": "original"}, "post": {}})["verdict"], "pass")
             a, b = [call.kwargs["json"] for call in send.call_args_list]
-            self.assertEqual(a["model"], "meta/muse-ember-1.1:free")
-            self.assertEqual(b["model"], "nvidia/nemotron-3.5-super-vl:free")
+            self.assertEqual(a["model"], "nvidia/nemotron-3.5-super-vl:free")
+            self.assertEqual(b["model"], "meta/muse-ember-1.1:free")
             self.assertEqual(a["reasoning"], {"enabled": False})
             self.assertEqual(b["reasoning"], {"enabled": False})
-            self.assertEqual((a["max_tokens"], b["max_tokens"]), (4096, 8192))
+            self.assertEqual((a["max_tokens"], b["max_tokens"]), (8192, 8192))
             self.assertEqual(b["provider"]["max_price"], {"prompt": 0, "completion": 0})
             self.assertIn("original", b["messages"][1]["content"])
 
