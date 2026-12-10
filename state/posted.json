@@ -252,8 +252,20 @@
  },
  "digest_traffic": {},
  "digest_traffic_scan": {
-  "at": 1796913356.880518,
+  "at": 1796914752.787062,
   "ok": 4,
   "expected": 4
+ },
+ "coverage_queue": {
+  "https://www.polizei.bayern.de/aktuelles/pressemitteilungen/112676/index.html": {
+   "url": "https://www.polizei.bayern.de/aktuelles/pressemitteilungen/112676/index.html",
+   "source": "Polizei Oberfranken RSS",
+   "kind": "police",
+   "title": "Winterglätte sorgt für zahlreiche Verkehrsunfälle in Oberfranken",
+   "summary": "Winterglätte sorgt für zahlreiche Verkehrsunfälle in Oberfranken lte und gefrierende Nässe führten im Tagesverlauf zu zahlreichen gefährlichen Situationen. Kurz vor Mitternacht kam bei Harsdorf im Landkreis Kulmbach eine Autofahrerin von der Fahrbahn ab und prallte frontal gegen einen Baum. Sie erlitt Verletzungen und kam in ein Krankenhaus. An ihrem Fahrzeug waren noch Sommerreifen montier",
+   "date": "",
+   "coverage_first": 1796914775.75445,
+   "coverage_attempt": 1796914775.767039
+  }
  }
 }
