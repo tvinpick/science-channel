@@ -11,6 +11,8 @@ from bayreuth_alerts import check_alerts
 from bayreuth_weather import send_forecast
 from science_editor import Gemini, GeminiUnavailable
 import editorial_stats as stats
+from bayreuth_coverage import retain_signals, note_attempt, priority_signal, CRITICAL
+from bayreuth_news import PLACES, article_path, now_local
 from bayreuth_shared import SharedHistory, SharedUnavailable, scan_state, previous_buttons
 from science_sources import (ROOT, draft_id, env, known_urls, load_state, log,
                              remember, save_state, summarize_run, article_fingerprint, known_fingerprints,
@@ -286,6 +288,10 @@ def main():
     snapshot = shared.sha
     stats.begin()
     candidates = list_candidates(scan)
+    candidates = retain_signals(candidates, scan, known_urls(scan), PLACES, article_path, now_local())
+    if not preview:
+        state["coverage_queue"] = scan["coverage_queue"]
+        save_state(state)
     log(f"Байройт 24: {len(candidates)} кандидатов, режим {target}")
     if not candidates:
         if preview or env("GITHUB_EVENT_NAME") == "push":
@@ -306,6 +312,9 @@ def main():
     best = None
     for candidate in choices:
         stats.candidate(candidate)
+        note_attempt(scan, candidate, now_local())
+        if not preview and candidate.get("url") in scan.get("coverage_queue", {}):
+            save_state(state)
         try:
             stats.count("attempted")
             article = get_article(candidate)
@@ -325,7 +334,9 @@ def main():
             stats.count("passed")
             rank = priority_rank(post["place"], post.get("importance", "normal"))
             # Keep severity truthful; prioritize the handoff only for scheduling.
-            if candidate.get("scout_handoff") and rank > 2:
+            if priority_signal(candidate, PLACES):
+                rank = min(rank, 2)
+            elif candidate.get("scout_handoff") and rank > 2:
                 rank = 2
             elif post.get("topic") in ("police", "fire") and rank >= 3:
                 rank = 5  # direct routine incidents are the editor's fallback
