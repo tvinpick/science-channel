@@ -244,8 +244,9 @@ def handle(tg, state, stats, c, p, art, r, model, dry):
         prev = next((x for x in load_published() if x["id"] == r.get("duplicate_of")), None)
         update_link = prev["link"] if prev else ""
     source_name = p.get("publisher") or p["source"]
-    text = post.compose(item, source_name, art["url"], published, update_link)
     maps = post.map_url(r.get("address"), p.get("place") or "Bayreuth", source_text)
+    text = post.compose(item, source_name, art["url"], published, update_link,
+                        address=str(r.get("address") or ""), maps=maps)
     png = post.card(item)
     warnings = []
     if not art["text"] or (art["paywall"] and len(art["text"]) < 400):

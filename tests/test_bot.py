@@ -159,6 +159,20 @@ class Posts(unittest.TestCase):
         self.assertEqual(post.map_url("Hauptstraße 5", "Байройт", "Einsatz in der Königsallee"), "")
         self.assertEqual(post.map_url("", "Байройт", "x"), "")
 
+    def test_address_becomes_map_link(self):
+        item = dict(self.item, paragraphs=["Сбор у входа, Gerberplatz 1, в **18:00**."])
+        maps = post.map_url("Gerberplatz 1", "Bayreuth", "Treffpunkt Gerberplatz 1")
+        text = post.compose(item, "Src", "https://x.de/a", None, address="Gerberplatz 1", maps=maps)
+        self.assertIn('<a href="https://www.google.com/maps/search/?api=1&amp;query=Gerberplatz+1%2C+Bayreuth">Gerberplatz 1</a>', text)
+        self.assertIn("📍 район Байройт\n", text)
+        # Адреса нет в тексте поста — ссылкой становится строка места.
+        text = post.compose(self.item, "Src", "https://x.de/a", None, address="Königsallee 12", maps=maps)
+        self.assertIn('📍 район Байройт, <a href="https://www.google.com/maps/', text)
+        self.assertIn(">Königsallee 12</a>", text)
+        # Без подтверждённого адреса ссылок нет.
+        text = post.compose(self.item, "Src", "https://x.de/a", None, address="Königsallee", maps="")
+        self.assertNotIn("google.com/maps", text)
+
     def test_unverified_numbers(self):
         item = dict(self.item, paragraphs=["Пострадали 5 человек, ущерб 30 000 евро, **14 декабря**."])
         odd = post.unverified_numbers(item, "Zwei Verletzte am 14. Dezember, Schaden 30.000 Euro",

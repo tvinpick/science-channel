@@ -24,7 +24,31 @@ def visible(text):
     return len(re.sub(r"<[^>]+>", "", html.unescape(text)).encode("utf-16-le")) // 2
 
 
-def compose(item, source_name, source_url, published, update_link=""):
+STREET = re.compile(r"[A-ZÄÖÜ][\wäöüß.-]*(?:stra(?:ß|ss)e|str\.|platz|allee|weg|ring|gasse|markt|damm|berg|tor|ufer)"
+                    r"(?:\s+\d+[a-z]?(?:\s*[-–]\s*\d+[a-z]?)?)?", re.I)
+
+
+def link_address(paragraphs, place, address, maps):
+    """Адрес в тексте становится ссылкой на карту. Если в тексте его нет — ссылкой становится место."""
+    if not maps:
+        return paragraphs, place
+    href = html.escape(maps, quote=True)
+    candidates = [address.strip()] + [m.group(0) for m in STREET.finditer(address)]
+    for cand in [c for c in candidates if len(c) >= 4]:
+        esc = html.escape(cand, quote=False)
+        for i, para in enumerate(paragraphs):
+            pos = para.find(esc)
+            # не внутри уже вставленного тега
+            if pos >= 0 and para.rfind("<a ", 0, pos) <= para.rfind("</a>", 0, pos):
+                paragraphs = list(paragraphs)
+                paragraphs[i] = para[:pos] + f'<a href="{href}">{esc}</a>' + para[pos + len(esc):]
+                return paragraphs, place
+    short = STREET.search(address)
+    label = html.escape((short.group(0) if short else address).strip()[:60], quote=False)
+    return paragraphs, f'{place}, <a href="{href}">{label}</a>'
+
+
+def compose(item, source_name, source_url, published, update_link="", address="", maps=""):
     """Собрать подпись; укорачивать по абзацам, чтобы карточка всегда оставалась."""
     cat = item["category"]
     title = item["title"].strip().rstrip(".")
@@ -40,6 +64,7 @@ def compose(item, source_name, source_url, published, update_link=""):
         src += f'\n<a href="{html.escape(update_link, quote=True)}">Предыдущая новость</a>'
     tags = "#Байройт24 " + TAGS.get(cat, "#Город")
     paragraphs = [bold(p.strip()) for p in item["paragraphs"] if p and p.strip()]
+    paragraphs, place = link_address(paragraphs, place, address or "", maps)
     while True:
         text = "\n\n".join([head, place, *paragraphs, src, tags])
         if visible(text) <= CAPTION_LIMIT or len(paragraphs) <= 1:
@@ -55,7 +80,7 @@ def compose(item, source_name, source_url, published, update_link=""):
             if visible(out + " " + s) > keep:
                 break
             out = (out + " " + s).strip()
-        paragraphs = [out or plain[:keep]]
+        paragraphs = [out or html.escape(re.sub(r"<[^>]+>", "", html.unescape(plain))[:keep], quote=False)]
         text = "\n\n".join([head, place, *paragraphs, src, tags])
     return text
 
