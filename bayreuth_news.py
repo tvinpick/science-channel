@@ -15,6 +15,8 @@ from bs4 import BeautifulSoup
 from science_sources import UA, clean, canonical_url, history, known_urls, log, normalized, similar_title
 from science_editor import GeminiUnavailable, supported_quotes, number_tokens
 import editorial_stats as stats
+from bayreuth_coverage import (FEDERAL_LIST, FEDERAL_LOCAL, FEDERAL_SOURCE,
+                               federal_rows, federal_article, priority_signal, first_critical)
 from bayreuth_services import collect_services, render_services
 
 TZ = ZoneInfo("Europe/Berlin")
@@ -39,6 +41,8 @@ CITY_PLACES = frozenset({
 IMPORTANCE = ("urgent", "major", "normal")
 
 SOURCES = (
+    (FEDERAL_SOURCE, FEDERAL_LOCAL, "federal_police"),
+    (FEDERAL_SOURCE, FEDERAL_LIST, "federal_police"),
     ("Stadt Bayreuth", "https://www.bayreuth.de/rathaus-buergerservice/rathaus-aktuell/", "city"),
     ("Landkreis Bayreuth", "https://www.landkreis-bayreuth.de/", "district"),
     ("Landkreis Bayreuth Presse", "https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen", "district"),
@@ -265,6 +269,8 @@ def article_path(kind, url):
     p = urlsplit(url)
     host = p.hostname or ""
     path = p.path
+    if kind == "federal_police":
+        return federal_article(url)
     if kind == "city":
         return host in ("www.bayreuth.de", "bayreuth.de") and bool(re.fullmatch(r"/[a-z0-9][a-z0-9-]+/?", path)) and path.rstrip("/") not in ("/impressum", "/datenschutz", "/kontakt", "/barrierefreiheit", "/bayreuth-in-bildern", "/gebaerdensprache", "/rathaus-buergerservice")
     if kind == "district":
@@ -346,13 +352,15 @@ def police_feed_rows(content, name, feed_url, today, seen):
     for key, metric in (("path", "list_path"), ("duplicate", "list_duplicate"),
                         ("geography", "list_geo"), ("date", "list_date"), ("title", "list_title")):
         stats.count(metric, rejected[key])
-    stats.count("list_cap", max(0, len(found) - 12) + max(0, len(feed.entries) - 80))
+    stats.count("list_cap", max(0, len(found) - 30) + max(0, len(feed.entries) - 80))
     def local_priority(row):
         location_text = row["title"] + " " + row["summary"]
         local = any(re.search(r"(?<!\w)" + re.escape(place) + r"(?!\w)", location_text, re.I)
                     for place in PLACES)
-        return local, row["date"]
-    return sorted(found.values(), key=local_priority, reverse=True)[:12]
+        return local, priority_signal(row, PLACES), row["date"]
+    # Preserve all locally plausible fresh releases within the bounded RSS
+    # input; the first-pass critical ranking is applied before the AI shortlist.
+    return sorted(found.values(), key=local_priority, reverse=True)[:30]
 
 
 def page_html(response):
@@ -373,6 +381,12 @@ def list_candidates(state):
         try:
             res = requests.get(url, headers={"User-Agent": UA}, timeout=(5, 15))
             res.raise_for_status()
+            if kind == "federal_police":
+                rows = federal_rows(page_html(res), url, today, PLACES, clean, canonical_url, parse_date, seen)
+                items.extend(rows)
+                seen.update(x["url"] for x in rows)
+                log(f"{name}: {len(rows)} локальных кандидатов — {url}")
+                continue
             if kind == "police_rss":
                 rows = police_feed_rows(res.content, name, url, today, seen)
                 items.extend(rows)
@@ -513,6 +527,22 @@ def get_article(item):
             text = clean(main.get_text(" ", strip=True))
     # Prefer explicit published metadata, then listing date, then dated article header.
     published = dateline(soup, item["kind"])
+    if item["kind"] == "federal_police":
+        # Presseportal shows a publication stamp near the headline.
+        for tag in soup.select("time[datetime], meta[property='article:published_time']"):
+            value = tag.get("datetime") or tag.get("content") or ""
+            try:
+                published = dt.date.fromisoformat(value[:10])
+                break
+            except ValueError:
+                continue
+        if published is None and h1:
+            for tag in h1.find_all_previous(["time", "p", "span"], limit=20):
+                value = clean(tag.get_text(" ", strip=True))
+                if re.fullmatch(r"\d{1,2}\.\d{1,2}\.20\d{2}\s*[–-]\s*\d{1,2}:\d{2}(?:\s*Uhr)?", value):
+                    published = parse_date(value)
+                    if published:
+                        break
     for tag in ([] if published else soup.select('meta[property="article:published_time"], meta[name="datePublished"], time[itemprop="datePublished"][datetime]')):
         val = tag.get("content") or tag.get("datetime") or ""
         try:
@@ -521,7 +551,7 @@ def get_article(item):
             published = parse_date(val)
         if published:
             break
-    if published is None:
+    if published is None and item["kind"] != "federal_police":
         # A visible date near the article heading is preferable to a
         # listing-card date, which can refer to an event rather than publication.
         heading = soup.find("h1")
@@ -542,7 +572,7 @@ def get_article(item):
                     break
     if published is None and item["date"]:
         published = dt.date.fromisoformat(item["date"])
-    if published is None:
+    if published is None and item["kind"] != "federal_police":
         m = re.search(r"(?:Vom|Veröffentlicht am|Stand:)\s*(\d{1,2}\.\d{1,2}\.20\d{2})", text[:600], re.I)
         if m:
             published = parse_date(m[1])
@@ -606,7 +636,7 @@ RESIDENT_SERVICE = re.compile(
 
 
 def service_originals(candidates, state):
-    municipal = {kind for _, _, kind in SOURCES} - {"police", "police_rss", "road_authority", "fire_district"}
+    municipal = {kind for _, _, kind in SOURCES} - {"police", "police_rss", "federal_police", "road_authority", "fire_district"}
     known = known_urls(state)
     seen = set()
     rows = []
@@ -630,6 +660,13 @@ def service_originals(candidates, state):
 
 
 def choose(ai, candidates, state):
+    critical = first_critical(candidates, PLACES)
+    if critical:
+        # A lead gets first access to the existing quota; no AI shortlist
+        # can discard it. It still needs the full author and independent audit.
+        stats.shortlist("завершён", len(critical))
+        log(f"Приоритетная проверка оригиналов: {len(critical)}")
+        return critical
     cards = []
     for i, candidate in enumerate(candidates):
         title = candidate.get("title", "")
