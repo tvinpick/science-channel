@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 
-from bayreuth_news import list_candidates, choose, get_article, prepare_local, priority_rank, publication_text
+from bayreuth_news import list_candidates, choose, get_article, prepare_local, priority_rank, publication_text, road_expiry
 from bayreuth_covers import cover_for
 from bayreuth_cards import news_card, card_spec, render_card
 from bayreuth_alerts import check_alerts
@@ -358,6 +358,12 @@ def main():
                      "source": article["source"], "topic": post["topic"],
                      "importance": post.get("importance", "normal"), "created": time.time(),
                      "article_fingerprint": article_fingerprint(article["text"])}
+            expires = road_expiry(article, post)
+            if expires is not None:
+                if expires <= time.time():
+                    log("Заявленный период дорожного ограничения закончился")
+                    return 0
+                draft["road_expires"] = expires
             record = shared.reserve(article, post, "editor", snapshot)
             if record is None:
                 stats.count("reservation_deferred")
