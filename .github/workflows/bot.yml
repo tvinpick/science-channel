@@ -1,0 +1,60 @@
+name: Bot
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "news = поиск новостей, buttons = только кнопки, morning = прогноз, evening = итоги и отчёт, test = проверка с отправкой в личку без кнопок"
+        type: choice
+        options: [news, buttons, morning, evening, test]
+        default: news
+  schedule:
+    # Запасной таймер GitHub (бывает с большими задержками). Основной — Cloudflare Worker.
+    - cron: "7,27 * * * *"
+    - cron: "47 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    # С внешним таймером штатный GitHub-таймер остаётся страховкой раз в час.
+    if: github.event_name != 'schedule' || vars.BOT_EXTERNAL_TIMER != 'true' || github.event.schedule == '47 * * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Проверки
+        run: python -m unittest -q tests.test_bot
+      - name: Редакция
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          TELEGRAM_CHANNEL_ID: "@Bayreuth24"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_FREE_TIER_CONFIRMED: ${{ vars.GEMINI_FREE_TIER_CONFIRMED }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python -m bot.run "${{ inputs.mode || 'news' }}"
+      - name: Сохранить состояние
+        if: always() && inputs.mode != 'test'
+        run: |
+          git config user.name "channel-bot"
+          git config user.email "channel-bot@users.noreply.github.com"
+          git add state/
+          git diff --cached --quiet && exit 0
+          git commit -qm "state: $(date -u +%F_%H%M) ${{ inputs.mode || 'news' }}"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin main && git push -q && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
