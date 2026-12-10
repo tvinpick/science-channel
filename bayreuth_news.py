@@ -102,7 +102,7 @@ WRITE = """Ты журналист «Байройт 24». Напиши коро�
 для жителей детали: где, когда, кого касается, что изменится, что делать (только если это
 прямо указано). Не заполняй отсутствующие сведения. Названия улиц, остановок, деревень,
 учреждений оставляй по-немецки, числа форматируй по-русски. Даты и время местные, абсолютные,
-не путай дату публикации и дату события. Не выдавай завершённое за предстоящее. Для дат мероприятия учитывай немецкие указания на год: «des neuen Jahres» в декабрьской статье означает следующий год. Не подставляй год публикации автоматически; если год неоднозначен, не придумывай его.
+не путай дату публикации и дату события. Сравни даты с today. Уже начавшееся ограничение описывай как действующее по опубликованному графику, а не как новое или будущее. В последний заявленный день выдели дату окончания (включительно), не обещай точный час открытия, если он не указан. Сохраняй абсолютные даты, чтобы отложенная публикация не вводила в заблуждение. Не выдавай завершённое за предстоящее. Для дат мероприятия учитывай немецкие указания на год: «des neuen Jahres» в декабрьской статье означает следующий год. Не подставляй год публикации автоматически; если год неоднозначен, не придумывай его.
 Откажись, если событие не входит в список мест или не затрагивает весь Landkreis Bayreuth.
 Для места верни точное значение из списка либо «Landkreis Bayreuth» для районной новости.
 Укажи короткую дословную цитату о местоположении из текста или заголовка; адрес пресс-службы
@@ -159,7 +159,7 @@ AUDIT = """Ты строгий независимый редактор «Бай�
 Для дорожных и транспортных сообщений проверь, что отражены все затронутые объекты,
 сроки, полные/частичные ограничения, участок, важные объезды и доступ к домам,
 если они указаны источником. Разные улицы/маршруты должны иметь отдельные абзацы.
-Не требуй сведений, отсутствующих в источнике. Сохраняй критичные сроки, участки и доступ к домам; подробные второстепенные объезды можно оставить в оригинале. Не требуй дословного перевода всех деталей.
+Сверь время глаголов с today: начавшееся перекрытие не должно подаваться как новое или предстоящее. В последний заявленный день укажи дату окончания включительно; не утверждай фактическое открытие без подтверждения. Не требуй сведений, отсутствующих в источнике. Сохраняй критичные сроки, участки и доступ к домам; подробные второстепенные объезды можно оставить в оригинале. Не требуй дословного перевода всех деталей.
 Проверь streets: каждая однозначно локализованная улица из текста должна быть представлена,
 немецкое написание и муниципалитет должны соответствовать источнику, без частных адресов.
 Не требуй ссылок на улицы с неоднозначным местоположением.
@@ -219,13 +219,46 @@ def fresh(date, today, days=4):
     return date is not None and 0 <= (today - date).days <= days
 
 
-def active_road_notice(text, today):
+def road_notice_interval(text):
     # A dated closure interval is evidence for review; the article keeps its dateline.
     match = re.search(r"\bvom\s+(\d{1,2})\.\s+bis\s+(?:einschließlich\s+)?(\d{1,2})\.\s+([A-Za-zÄÖÜäöü]+)\s+(20\d{2})\b", text, re.I)
     if not match or not re.search(r"voll\s*gesperrt|Vollsperrung", text, re.I):
-        return False
+        return None
     start, end = (parse_date(f"{match[i]}. {match[3]} {match[4]}") for i in (1, 2))
-    return bool(start and end and start <= today <= end)
+    return (start, end) if start and end and start <= end else None
+
+
+def active_road_notice(text, today):
+    period = road_notice_interval(text)
+    return bool(period and period[0] <= today <= period[1])
+
+
+def official_road_period(article):
+    if article.get("kind") != "road_authority":
+        return None
+    return road_notice_interval(article.get("text", ""))
+
+
+def road_expiry(article, post):
+    period = official_road_period(article)
+    if post.get("topic") != "roads" or not period:
+        return None
+    return dt.datetime.combine(period[1] + dt.timedelta(days=1), dt.time(), TZ).timestamp()
+
+
+def road_temporal_issue(post, article, today):
+    period = official_road_period(article)
+    if post.get("topic") != "roads" or not period:
+        return None
+    start, end = period
+    if today > end:
+        return "Заявленный период перекрытия завершился; не публикуй без нового подтверждения."
+    if start < today <= end:
+        lead = post["title"] + " " + next((p for p in post["paragraphs"]
+                    if not p.strip().startswith("Адрес:")), "")
+        if re.search(r"\b(?:вводится|вводят|введут|перекроют|закроют|планируется\s+(?:полное\s+)?перекрытие|предстоит\s+перекрытие|будет\s+(?:полностью\s+|временно\s+)?(?:перекрыта|перекрыт|перекрыто|закрыта|закрыт|закрыто))\b", lead, re.I):
+            return "Начало перекрытия уже прошло. Опиши действующее по графику ограничение, а не его введение; укажи абсолютную дату окончания."
+    return None
 
 
 def article_path(kind, url):
@@ -683,6 +716,9 @@ def local_issues(post, article):
         return ["Неизвестная рубрика"]
     text = "\n\n".join([title, *paragraphs])
     issues = []
+    temporal = road_temporal_issue(post, article, now_local().date())
+    if temporal:
+        issues.append(temporal)
     if not 120 <= len(text) <= (1150 if post["topic"] in ("roads", "transport") else 850):
         issues.append("Неудачный объём")
     if re.search(r"https?://|<[^>]+>|\*\*|[\U0001F300-\U0001FAFF]", text):
@@ -717,6 +753,16 @@ def prepare_local(ai, article, state):
     feedback = []
     for attempt in range(2):
         instruction_write = WRITE
+        period = official_road_period(article)
+        today = dt.date.fromisoformat(data["today"])
+        if period and period[0] < today <= period[1]:
+            instruction_write += (
+                "\nПроверенный заявленный период полного перекрытия: "
+                + period[0].isoformat() + " — " + period[1].isoformat()
+                + " включительно. Начало уже прошло. "
+                + ("Сегодня последний заявленный день. " if today == period[1] else "")
+                + "Первый абзац: действующее по графику перекрытие и абсолютная дата окончания. "
+                  "Не пиши «вводится», «перекроют» или «будет перекрыта».")
         if attempt:
             instruction_write += "\nПерепиши материал заново, опираясь только на оригинал и замечания. Удали второстепенные неподтверждённые числа, даты, адреса и детали; не заменяй их догадками. Если отсутствует подтверждение ключевого срока, места или факта, необходимого для смысла новости, верни ok=false. Приведи точную цитату о месте и доказательства каждого оставленного факта. Не сокращай необходимые проверенные инструкции о безопасности."
         post = ai.ask(instruction_write, {**data, "feedback": feedback}, temperature=.1 if attempt else .3)
@@ -766,11 +812,52 @@ def literal_contains(text, value):
     return bool(re.search(r"(?<!\w)" + re.escape(value) + r"(?!\w)", text, re.IGNORECASE))
 
 
+def official_road_address(post, article):
+    """Recover a single public road-work locator from an explicit address line.
+
+    German adjective inflection (Obere / Oberen) is allowed, but not a
+    guessed street, house number, municipality or an address range.
+    """
+    if post.get("topic") != "roads" or article.get("kind") != "road_authority":
+        return None
+    place = post.get("place")
+    if place not in PLACES:
+        return None
+    paragraphs = [p.strip()[len("Адрес:"):].strip() for p in post["paragraphs"]
+                  if p.strip().startswith("Адрес:")]
+    if len(paragraphs) != 1:
+        return None
+    address = re.sub(r",\s*" + re.escape(place) + r"$", "", paragraphs[0], flags=re.I)
+    match = re.fullmatch(r"([A-Za-zÄÖÜäöüßẞ][A-Za-zÄÖÜäöüßẞ .’'\-]{2,79})\s+(\d{1,4}[A-Za-z]?)", address)
+    if not match:
+        return None
+    name, number = match.groups()
+    words = name.split(" ", 1)
+    variants = [name]
+    if len(words) == 2 and words[0].casefold() in {
+            "obere", "untere", "neue", "alte", "innere", "äußere", "lange", "kurze", "große", "kleine"}:
+        variants.append(words[0] + "n " + words[1])
+    pattern = r"(?<!\w)(?:" + "|".join(re.escape(v) for v in variants) + r")\s+"
+    source = clean(article["title"] + " " + article["text"])
+    number_pattern = pattern + r"(\d{1,4}[A-Za-z]?)(?![\w])"
+    numbers = {m[1].casefold() for m in re.finditer(number_pattern, source, re.I)}
+    # Reject ranges, different numbers and locations lacking a direct town match.
+    if numbers != {number.casefold()}:
+        return None
+    if re.search(number_pattern + r"\s*(?:[-–—/]|bis\b|und\s+\d)", source, re.I):
+        return None
+    if not re.search(pattern + re.escape(number) + r"(?!\w)\s+in\s+" + re.escape(place) + r"(?!\w)", source, re.I):
+        return None
+    url = "https://www.google.com/maps/search/?" + urlencode({
+        "api": 1, "query": f"{name} {number}, {place}, Bayern, Deutschland"})
+    return name, address, url
+
+
 def street_links(post, article):
     """Use only source-backed street names; never trust generated URLs."""
     entries = post.get("streets", [])
     if not isinstance(entries, list):
-        return {}
+        entries = []
     source = clean(article["title"] + " " + article["text"])
     published = post["title"] + "\n" + "\n".join(post["paragraphs"])
     names = {}
@@ -818,6 +905,13 @@ def street_links(post, article):
         links[name] = url
         if address != name:
             links[address] = url
+    recovered = official_road_address(post, article)
+    if recovered:
+        name, address, url = recovered
+        # If a street-only link was already generated, use the same verified
+        # precise road locator in both the text and the map button.
+        links[name] = url
+        links[address] = url
     return links
 
 
