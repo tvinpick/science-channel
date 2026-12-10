@@ -169,7 +169,7 @@
    "review_message_id": 92
   }
  },
- "tg_offset": 462189240,
+ "tg_offset": 462189241,
  "events": [
   "Straßensperrungen und Umleitungen auf der Grünewaldstraße und in St. Georgen in Bayreuth im Dezember 2026",
   "Ограничения телефонной связи в ведомствах на Wilhelm-Pitz-Straße в Байройте 11 декабря 2026 года из-за работ на трансформаторе",
@@ -208,12 +208,29 @@
   "5550eb293973d94eb225a9dd28f101f20c28a9c8d9f2770f665fa5f317289be7": "2026-12-09T15:27:11.596194+00:00",
   "d13b51c146cc600cb489d5e89e20265fe5d882219155f290d5f1a9b4f23fe90e": "2026-12-09T15:27:11.596194+00:00"
  },
- "tg_offset_at": 1796841818.4406147,
+ "tg_offset_at": 1796886429.08726,
  "shared_updates": {},
  "published_messages": {
   "eeecd1c88eca42428d250fed": {
    "link": "https://t.me/Bayreuth24/38",
    "message_id": 38
   }
- }
+ },
+ "approval_inbox": [
+  {
+   "callback_query": {
+    "from": {
+     "id": "6288446772"
+    },
+    "data": "pub:6929e5cd6a6e48af8e436704",
+    "id": "8561929155459233522",
+    "message": {
+     "chat": {
+      "id": 6288446772
+     },
+     "message_id": 92
+    }
+   }
+  }
+ ]
 }
