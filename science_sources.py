@@ -174,6 +174,8 @@ def known_fingerprints(state):
 
 
 def remember(state, draft, published=False):
+    if draft.get("topic") in ("digest_night", "digest_day"):
+        return  # Do not poison ordinary-news duplicate detection with a roundup.
     fingerprint = draft.get("article_fingerprint")
     if fingerprint and fingerprint not in state.setdefault("article_fingerprints", []):
         state["article_fingerprints"].append(fingerprint)

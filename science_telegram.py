@@ -166,6 +166,8 @@ def draft_expired(draft, now=None):
     if draft.get("topic") == "weather":
         tz = ZoneInfo("Europe/Berlin")
         return dt.datetime.fromtimestamp(created, tz).date() != dt.datetime.fromtimestamp(now, tz).date()
+    if draft.get("topic") in ("digest_night", "digest_day"):
+        return now - created >= 12 * 3600
     return now - created >= 48 * 3600
 
 
@@ -187,7 +189,7 @@ def process_approvals(tg, state, admin, channel, shared=None, poll_timeout=0):
         for rid, item in list(state.get("shared_updates", {}).items()):
             sync(rid, item["status"], item.get("link", ""))
     def shared_id(pid, draft):
-        if draft.get("topic") in ("weather", "alert"):
+        if draft.get("topic") in ("weather", "alert", "digest_night", "digest_day"):
             return ""
         return draft.get("shared_id", pid) if draft.get("edition") == "bayreuth24" else ""
     if not admin:
@@ -261,7 +263,11 @@ def process_approvals(tg, state, admin, channel, shared=None, poll_timeout=0):
                     draft.pop("delivery_uncertain", None)
                     raise
                 links = previous_buttons(public_buttons(draft["text"], draft.get("link", "")), draft["text"])
-                result = tg.send(channel, draft["text"], image=draft.get("image", ""), buttons=links or None)
+                if draft.get("topic") in ("digest_night", "digest_day"):
+                    # Digests must be a single image with caption, never text-only.
+                    result = tg.photo(channel, draft["text"], draft["image"], links or None)
+                else:
+                    result = tg.send(channel, draft["text"], image=draft.get("image", ""), buttons=links or None)
                 link = telegram_link(result)
                 if not link:
                     raise RuntimeError("Telegram publication link missing")

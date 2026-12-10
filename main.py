@@ -258,6 +258,19 @@ def main():
             return 0
         # A warning is sent separately to the editor. It must not block
         # the ordinary news search or starve a manual news-only test.
+    # Use the existing editor cadence; only the main editor can send a digest.
+    # The scout contributes its audited records through SharedHistory.
+    if not preview and not review_smoke and shared is not None:
+        try:
+            from bayreuth_live_traffic import observe_traffic
+            observe_traffic(state)
+        except Exception as exc:
+            log("Autobahn: мониторинг отложен: " + type(exc).__name__)
+        try:
+            from bayreuth_digest import send_due
+            send_due(tg, state, admin, shared)
+        except Exception as exc:
+            log("Сводка отложена: " + type(exc).__name__)
     if not env("GEMINI_API_KEY") and not env("OPENROUTER_API_KEY"):
         raise ValueError("Missing Gemini key")
     if shared is None:
