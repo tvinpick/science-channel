@@ -145,7 +145,7 @@ WRITE = """Ты журналист «Байройт 24». Напиши коро�
 "place_quote":"...","topic":"roads","event":"...","claims":[{"claim":"...","quote":"..."}],
 "streets":[{"name":"...","place":"Bayreuth","quote":"..."}],
 "service_ids":[{"id":0,"label":"..."}],"public_phone":null}
-или {"ok":false}. topic только из списка."""
+или {"ok":false,"reason":"geo|stale|duplicate|unsupported|irrelevant"}. topic только из списка."""
 AUDIT = """Ты строгий независимый редактор «Байройт 24». Проверь каждое утверждение по исходному
 немецкому сообщению, включая даты, часы, номера маршрутов, названия улиц, место события.
 Проверь, что география реальна, а не адрес полиции или ведомства, и событие в зоне охвата.
@@ -217,6 +217,15 @@ def parse_date(s):
 
 def fresh(date, today, days=4):
     return date is not None and 0 <= (today - date).days <= days
+
+
+def active_road_notice(text, today):
+    # A dated closure interval is evidence for review; the article keeps its dateline.
+    match = re.search(r"\bvom\s+(\d{1,2})\.\s+bis\s+(?:einschließlich\s+)?(\d{1,2})\.\s+([A-Za-zÄÖÜäöü]+)\s+(20\d{2})\b", text, re.I)
+    if not match or not re.search(r"voll\s*gesperrt|Vollsperrung", text, re.I):
+        return False
+    start, end = (parse_date(f"{match[i]}. {match[3]} {match[4]}") for i in (1, 2))
+    return bool(start and end and start <= today <= end)
 
 
 def article_path(kind, url):
@@ -345,8 +354,8 @@ def list_candidates(state):
                     if len(ptext) <= 1400 and parse_date(ptext):
                         card = ptext
                         break
-                date = parse_date(card)
-                if date and not fresh(date, today) and link not in state.get("shared_revisit", []):
+                date = (parse_date(title) if kind == "utility" and re.match(r"^\d{2}\.\d{2}\.20\d{2}\b", title) else parse_date(card))
+                if date and not fresh(date, today, 30 if kind == "road_authority" else 4) and link not in state.get("shared_revisit", []):
                     stats.count("list_date")
                     continue
                 if kind == "weidenberg" and date is None:
@@ -450,6 +459,8 @@ def get_article(item):
         return None
     soup = BeautifulSoup(r.text, "html.parser")
     h1 = soup.find("h1")
+    if item["kind"] == "road_authority" and h1 and "pressemitteilung" in h1.get_text(strip=True).lower():
+        h1 = h1.find_next("h2") or h1
     title = clean(h1.get_text(" ", strip=True)) if h1 else item["title"]
     text = clean(trafilatura.extract(r.text, include_comments=False, include_tables=False) or "")
     if len(text) < 220:
@@ -503,6 +514,9 @@ def get_article(item):
                 break
     recent = fresh(published, now_local().date()) or (published is not None and
         modified is not None and modified >= published and fresh(modified, now_local().date()))
+    if (not recent and item["kind"] == "road_authority" and fresh(published, now_local().date(), 30)
+            and active_road_notice(text, now_local().date())):
+        recent = True
     if not recent or len(text) < 220:
         if published is None:
             stats.count("article_missing_date")
@@ -625,6 +639,14 @@ def choose(ai, candidates, state):
         for item in reserve[:8 - len(selected)]:
             selected.append(item)
             log(f"Резерв городской услуги: {item['title'][:140]} — {item['url']}")
+    # When the shortlist misses a road closure, examine the official original.
+    # An expired notice is rejected before drafting or calling the reviewer.
+    selected_urls = {item.get("url") for item in selected}
+    road = next((item for item in candidates if item.get("kind") == "road_authority"
+                 and item.get("url") and item["url"] not in selected_urls
+                 and re.search(r"vollsperrung|voll gesperrt", item.get("title", ""), re.I)), None)
+    if road and len(selected) < 8:
+        selected.append(dict(road, selection_priority=priority_rank("", "normal")))
     stats.shortlist("завершён", len(selected))
     return selected
 
@@ -690,7 +712,10 @@ def prepare_local(ai, article, state):
         if type(post.get("ok")) is not bool:
             raise GeminiUnavailable("Автор: отсутствует логический признак ok")
         if post.get("ok") is not True:
-            stats.count("write_reject")
+            reason = post.get("reason")
+            labels = {"geo": "география", "stale": "утрата актуальности", "duplicate": "повтор",
+                      "unsupported": "недостаточно подтверждений", "irrelevant": "вне тематики"}
+            stats.count("write_reject", detail=labels.get(reason) if isinstance(reason, str) else None)
             return None
         feedback = local_issues(post, article)
         if feedback:

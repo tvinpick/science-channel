@@ -517,6 +517,7 @@ class AuditSafetyTests(unittest.TestCase):
         with patch("bayreuth_reserve.requests.post", return_value=reply) as send, patch("bayreuth_reserve.reserve_attempt"):
             self.assertEqual(router.ask("select", {"candidates": []}), {"picks": []})
             self.assertEqual(send.call_args.kwargs["json"]["reasoning"], {"effort": "minimal"})
+            reply.json.return_value["model"] = "nvidia/nemotron-3.5-super-vl:free"
             reply.json.return_value["choices"][0]["message"]["content"] = '{"verdict":"fix"}'
             self.assertEqual(router.ask("audit", {"article": {}, "post": {}})["verdict"], "fix")
             self.assertEqual(send.call_args.kwargs["json"]["model"], "nvidia/nemotron-3.5-super-vl:free")
@@ -1139,3 +1140,28 @@ class ScoutHandoffPriority(unittest.TestCase):
         with patch("bayreuth_news.history", return_value={}):
             result = choose(ai, items, state)
         self.assertEqual([x["title"] for x in result], ["Accident", "City"])
+
+class AuditRouteTests(unittest.TestCase):
+    def test_primary_writer_cannot_review_own_draft(self):
+        from science_editor import Gemini
+        ai = Gemini(allow_reserve=True)
+        with patch.object(ai, "ask_gemini", return_value={"ok": True}) as writer, patch.object(ai.reserve, "ask", return_value={"verdict": "fix"}) as review:
+            ai.ask("write", {"article": {}})
+            self.assertEqual(ai.ask("audit", {"article": {}, "post": {}})["verdict"], "fix")
+            self.assertEqual(writer.call_count, 1)
+            review.assert_called_once()
+
+    def test_road_notice_with_current_service_interval(self):
+        from bayreuth_news import active_road_notice
+        original = "vom 8. bis 10. Dezember 2026 unter Vollsperrung"
+        self.assertTrue(active_road_notice(original, dt.date(2026, 12, 10)))
+        self.assertFalse(active_road_notice(original, dt.date(2026, 12, 11)))
+        self.assertFalse(active_road_notice("Bayreuth, den 03.12.26", dt.date(2026, 12, 10)))
+
+    def test_road_reserve_after_empty_shortlist(self):
+        from bayreuth_news import choose
+        ai = Mock()
+        ai.ask.return_value = {"picks":[]}
+        row = {"kind":"road_authority", "title":"Vollsperrung in Weidenberg", "url":"https://www.stbabt.bayern.de/service/medien/pressemitteilungen/2026/92/index.html"}
+        with patch("bayreuth_news.history", return_value={}):
+            self.assertEqual([x["url"] for x in choose(ai, [row], {"urls": [], "pending": {}})], [row["url"]])

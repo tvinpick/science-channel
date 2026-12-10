@@ -220,7 +220,7 @@ def main():
         elif not review_smoke:
             log("Общая история недоступна: одобрения отложены")
     if approvals_only:
-        return 0
+        return 0 if shared is not None else 1
     if review_smoke and marker.startswith("review-smoke:"):
         result = tg.call("sendMessage", chat_id=admin,
                          text="Байройт 24 — служебная проверка доставки. Это не новость; в канал не отправляется.")
@@ -262,14 +262,14 @@ def main():
         raise ValueError("Missing Gemini key")
     if shared is None:
         log("Общая история недоступна: новости отложены")
-        return 0
+        return 1
     try:
         if not preview:
             shared.recover_editor(state)
         scan = scan_state(state, shared.read())
     except SharedUnavailable as exc:
         log(str(exc))
-        return 0
+        return 1
     snapshot = shared.sha
     stats.begin()
     candidates = list_candidates(scan)
