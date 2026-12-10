@@ -225,7 +225,8 @@ def process_approvals(tg, state, admin, channel, shared=None, poll_timeout=0):
     log(f"Одобрения: получено {len(updates)} ({'webhook' if queue else 'polling'})")
     for update in updates:
         q = update.get("callback_query", {})
-        if str(q.get("from", {}).get("id")) != str(admin):
+        if (str(q.get("from", {}).get("id")) != str(admin) or
+                str(q.get("message", {}).get("chat", {}).get("id")) != str(admin)):
             continue
         action, _, pid = str(q.get("data", "")).partition(":")
         draft = state["pending"].get(pid)

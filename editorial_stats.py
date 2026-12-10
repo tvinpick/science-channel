@@ -21,7 +21,7 @@ REASONS = {
     "article_missing_date": "Дата оригинала не подтверждена",
     "article_short": "Недостаточно текста оригинала",
     "article_duplicate": "Повтор URL или отпечатка оригинала",
-    "write_reject": "Автор отклонил материал без уточнения",
+    "write_reject": "Отказ автора",
     "audit_duplicate": "Редактор: повтор",
     "audit_geo": "Редактор: локальность не подтверждена",
     "audit_stale": "Редактор: событие неактуально",
@@ -52,11 +52,11 @@ def reject_detail(reason):
         if entry not in REJECTIONS and len(REJECTIONS) < 8:
             REJECTIONS.append(entry)
 
-def count(key, n=1):
+def count(key, n=1, detail=None):
     if ACTIVE:
         COUNTS[key] += n
         if key.startswith(("article_", "audit_")) or key in ("write_reject", "shared_reject", "low_priority", "ai_error"):
-            reject_detail(REASONS.get(key, key))
+            reject_detail(("Причина автора: " + detail) if detail else REASONS.get(key, key))
 
 def shortlist(status, selected=0):
     global SHORTLIST

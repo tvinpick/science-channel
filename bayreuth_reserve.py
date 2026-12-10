@@ -128,10 +128,13 @@ class FreeRouter:
                     if audit and result.get("verdict") not in ("pass", "reject", "fix"):
                         raise ValueError("Invalid audit")
                     actual_model = route.removesuffix(":free").lower()
-                    if audit and self.writer_model and actual_model in ("unknown", self.writer_model):
+                    if audit and (actual_model in ("", "unknown", "openrouter/free") or
+                                  actual_model.split("/")[-1] == (self.writer_model or "").split("/")[-1]):
                         raise ReviewerUnavailable
                     if stage == "draft":
-                        self.writer_model = actual_model if actual_model != "unknown" else payload["model"].removesuffix(":free").lower()
+                        if actual_model in ("", "unknown", "openrouter/free"):
+                            raise ValueError("Unknown draft model")
+                        self.writer_model = actual_model
                     log("OpenRouter: бесплатный JSON-ответ получен")
                     return result
             except ReserveUnavailable:

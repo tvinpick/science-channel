@@ -4,14 +4,14 @@ import subprocess
 import sys
 import time
 
-from bayreuth_news import list_candidates, choose, get_article, prepare_local, render_local, priority_rank
+from bayreuth_news import list_candidates, choose, get_article, prepare_local, priority_rank, publication_text
 from bayreuth_covers import cover_for
 from bayreuth_cards import news_card, card_spec, render_card
 from bayreuth_alerts import check_alerts
 from bayreuth_weather import send_forecast
 from science_editor import Gemini, GeminiUnavailable
 import editorial_stats as stats
-from bayreuth_shared import SharedHistory, SharedUnavailable, scan_state, decorate_update, previous_buttons
+from bayreuth_shared import SharedHistory, SharedUnavailable, scan_state, previous_buttons
 from science_sources import (ROOT, draft_id, env, known_urls, load_state, log,
                              remember, save_state, summarize_run, article_fingerprint, known_fingerprints,
                              enable_state_checkpoints, checkpoint_state)
@@ -220,7 +220,7 @@ def main():
         elif not review_smoke:
             log("Общая история недоступна: одобрения отложены")
     if approvals_only:
-        return 0
+        return 0 if shared is not None else 1
     if review_smoke and marker.startswith("review-smoke:"):
         result = tg.call("sendMessage", chat_id=admin,
                          text="Байройт 24 — служебная проверка доставки. Это не новость; в канал не отправляется.")
@@ -262,14 +262,14 @@ def main():
         raise ValueError("Missing Gemini key")
     if shared is None:
         log("Общая история недоступна: новости отложены")
-        return 0
+        return 1
     try:
         if not preview:
             shared.recover_editor(state)
         scan = scan_state(state, shared.read())
     except SharedUnavailable as exc:
         log(str(exc))
-        return 0
+        return 1
     snapshot = shared.sha
     stats.begin()
     candidates = list_candidates(scan)
@@ -333,10 +333,7 @@ def main():
         rank, article, post = best
         log(f"Выбран приоритет {rank}: {post['place']}")
         try:
-            text = decorate_update(render_local(post, article), post)
-            importance = post.get("importance", "normal")
-            if importance in ("urgent", "major"):
-                text = ("🔴 <b>СРОЧНО</b>" if importance == "urgent" else "🟡 <b>ВАЖНО</b>") + "\n\n" + text
+            text = publication_text(post, article)
             image = news_card(post, cover_for(post))
             links = previous_buttons(public_buttons(text, article["url"]), text)
             if preview:

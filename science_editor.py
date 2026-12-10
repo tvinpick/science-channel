@@ -36,9 +36,13 @@ class Gemini:
         return client
 
     def ask(self, instruction, data, temperature=.2):
-        if not self.use_reserve:
+        independent_review = self.reserve is not None and "post" in data
+        if not self.use_reserve and not independent_review:
             try:
-                return self.ask_gemini(instruction, data, temperature)
+                response = self.ask_gemini(instruction, data, temperature)
+                if self.reserve is not None and "article" in data:
+                    self.reserve.writer_model = "google/" + self.models[0]
+                return response
             except GeminiUnavailable as exc:
                 if self.reserve is None or not self.reserve.key:
                     raise
@@ -88,7 +92,10 @@ class Gemini:
                             time.sleep(3)
                             continue
                         break
-                    parts = r.json()["candidates"][0]["content"]["parts"]
+                    candidate = r.json()["candidates"][0]
+                    if candidate.get("finishReason", "STOP") != "STOP":
+                        raise ValueError("Incomplete Gemini response")
+                    parts = candidate["content"]["parts"]
                     raw = "".join(p.get("text", "") for p in parts if not p.get("thought"))
                     result = json.loads(raw)
                     if isinstance(result, dict):
