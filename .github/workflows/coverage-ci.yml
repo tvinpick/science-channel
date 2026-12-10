@@ -78,3 +78,14 @@ jobs:
               raise AssertionError("Regional headline did not lead to local case")
           print("Regional control: priority discovery works without AI")
           PY
+      - name: Verify live Wiesentbote RSS (no AI or Telegram)
+        run: |
+          python - <<'PY'
+          import feedparser
+          import requests
+          import bayreuth_news as news
+          content = news.fetch_media_feed(timeout=(5,15))
+          feed = feedparser.parse(content)
+          rows = news.media_feed_rows(content, news.now_local().date(), set())
+          print(f"Live regional feed: {len(feed.entries)} entries, {len(rows)} fresh local leads")
+          PY

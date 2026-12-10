@@ -1416,3 +1416,26 @@ class CriticalCoverageTests(unittest.TestCase):
         ice = {**self.row, "url": "https://example.org/ice", "title": "Winterglätte in Bindlach",
                "summary": "", "date": "2026-12-10"}
         self.assertEqual(first_critical([ice, fatal], PLACES)[0]["url"], fatal["url"])
+
+
+class LocalMediaRSSTests(unittest.TestCase):
+    def test_media_feed_requires_local_fresh_dated_allowed_link(self):
+        import datetime as dt
+        from bayreuth_news import media_feed_rows, article_path
+        base = "https://www.wiesentbote.de/2026/12/10/"
+        def item(title, url, date):
+            return f"<item><title>{title}</title><link>{url}</link><pubDate>{date}</pubDate><description>Hinweise zur Lage.</description></item>"
+        date = "Thu, 10 Dec 2026 12:00:00 GMT"
+        content = ("<rss version='2.0'><channel><title>Regional</title>" +
+                   item("Zugunfall in Bayreuth", base+"zug/", date) +
+                   item("Zugunfall in Bayreuth", base+"zug/", date) +
+                   item("Zugunfall in München", base+"fern/", date) +
+                   item("Zugunfall in Bayreuth", "https://example.org/2026/12/10/zug/", date) +
+                   item("Zugunfall in Bayreuth", base+"alt/", "Thu, 03 Dec 2026 12:00:00 GMT") +
+                   "</channel></rss>").encode()
+        rows = media_feed_rows(content, dt.date(2026, 12, 10), set())
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["kind"], "media_rss")
+        self.assertEqual(rows[0]["date"], "2026-12-10")
+        self.assertFalse(article_path("media_rss", "https://www.wiesentbote.de.example.org/2026/12/10/zug/"))
+        self.assertEqual(media_feed_rows(content, dt.date(2026, 12, 10), {rows[0]["url"]}), [])
