@@ -1,0 +1,58 @@
+name: Critical news coverage CI
+on:
+  push:
+    branches: [fix/critical-news-coverage]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Offline regression suite (no production secrets)
+        run: |
+          test_dir=$(mktemp -d)
+          git archive HEAD | tar -x -C "$test_dir"
+          (cd "$test_dir" && python -m unittest -q scheduler.test_slot test_bayreuth_news)
+          git diff --exit-code -- state/
+      - name: Verify live federal source and historic control release (no AI or Telegram)
+        run: |
+          python - <<'PY'
+          import datetime as dt
+          import requests
+          from bs4 import BeautifulSoup
+          from bayreuth_news import PLACES, clean, canonical_url, parse_date, page_html, get_article
+          from bayreuth_coverage import FEDERAL_LIST, FEDERAL_LOCAL, FEDERAL_SOURCE, federal_rows, federal_article
+          from science_sources import UA
+          from urllib.parse import urljoin
+          from unittest.mock import patch
+          import bayreuth_news as news
+          for url in (FEDERAL_LIST, FEDERAL_LOCAL):
+              response = requests.get(url, headers={"User-Agent": UA}, timeout=(5, 15))
+              response.raise_for_status()
+              markup = page_html(response)
+              soup = BeautifulSoup(markup, "html.parser")
+              links = {canonical_url(urljoin(url, a["href"])) for a in soup.select("a[href]")}
+              valid = sum(federal_article(u) for u in links)
+              if not valid:
+                  raise AssertionError("No federal release links at " + url)
+              rows = federal_rows(markup, url, news.now_local().date(), PLACES, clean, canonical_url, parse_date, set())
+              print(f"Live source {url}: {valid} federal release links, {len(rows)} recent local leads")
+          # Real historical case, date deliberately frozen, never published.
+          control = {"url":"https://www.presseportal.de/blaulicht/pm/64017/6234219",
+                     "title":"Kollision von zwei Personenzügen am Hauptbahnhof Bayreuth",
+                     "source":FEDERAL_SOURCE, "kind":"federal_police", "date":""}
+          with patch.object(news, "now_local", return_value=dt.datetime(2026,3,12,12,tzinfo=news.TZ)):
+              article = get_article(control)
+          if not article or article["date"] != "2026-03-12" or "Bayreuth" not in article["text"]:
+              raise AssertionError("Could not verify historical federal control release")
+          print("Historical control: date, location and article extracted correctly")
+          PY
