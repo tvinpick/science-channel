@@ -215,11 +215,23 @@ def render_digest_card(spec):
         draw.text((42, 451), "—  нет подтверждённых сообщений в материалах редакции", fill="#d2dfeb", font=font(22))
     else:
         cells = [("Происшествия", "siren"), ("Транспорт", "transport"), ("Город", "city"), ("Погода", "weather")]
+        counts = spec.get("digest_counts")
         for i, (label, name) in enumerate(cells):
             x = 42 + i * 232
-            draw.rounded_rectangle((x, 294, x + 220, 424), radius=13, fill="#20354b", outline=accent, width=3)
-            draw_icon(draw, name, x+82, 306, 56, bright)
-            draw.text((x+110-draw.textlength(label, font=font(22, True))/2, 379), label, fill="#ffffff", font=font(22, True))
+            value = counts.get(label, 0) if isinstance(counts, dict) else None
+            dim = value == 0
+            draw.rounded_rectangle((x, 294, x + 220, 424), radius=13, fill="#20354b",
+                                   outline="#5a4630" if dim else accent, width=3)
+            if value is None:
+                draw_icon(draw, name, x+82, 306, 56, bright)
+            else:
+                # Иконка слева, число справа: сколько новостей этой темы вышло за день.
+                draw_icon(draw, name, x+24, 310, 52, "#7d6a55" if dim else bright)
+                num = str(value)
+                draw.text((x+196-draw.textlength(num, font=font(46, True)), 304), num,
+                          fill="#8a7a68" if dim else "#ffffff", font=font(46, True))
+            draw.text((x+110-draw.textlength(label, font=font(22, True))/2, 379), label,
+                      fill="#9a8c7c" if dim else "#ffffff", font=font(22, True))
         draw.text((42, 451), ellipsis(draw, spec.get("detail", ""), font(22), 916), fill="#d2dfeb", font=font(22))
     stream = io.BytesIO()
     im.save(stream, format="PNG", optimize=True)

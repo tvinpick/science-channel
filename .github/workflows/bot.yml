@@ -6,7 +6,7 @@ on:
       mode:
         description: "news = поиск новостей, buttons = только кнопки, morning = прогноз, evening = итоги и отчёт, test = проверка с отправкой в личку без кнопок"
         type: choice
-        options: [news, buttons, morning, evening, test]
+        options: [news, buttons, morning, evening, test, digest-test]
         default: news
   schedule:
     # Запасной таймер GitHub (часто опаздывает или пропускает). Основной — Cloudflare Worker.
@@ -46,7 +46,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: python -m bot.run "${{ inputs.mode || 'news' }}"
       - name: Сохранить состояние
-        if: always() && inputs.mode != 'test'
+        if: always() && inputs.mode != 'test' && inputs.mode != 'digest-test'
         run: |
           git config user.name "channel-bot"
           git config user.email "channel-bot@users.noreply.github.com"

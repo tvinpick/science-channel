@@ -26,6 +26,10 @@ def main(mode):
     if mode == "buttons":
         tg.process_buttons()
         return
+    if mode == "digest-test":
+        tg.process_buttons()
+        evening(tg, state, test=True)
+        return
     if not dry:
         tg.process_buttons()
         safe(check_alerts, tg, state)
@@ -344,25 +348,60 @@ def morning(tg, state):
     log("Прогноз погоды в предложку")
 
 
-def evening(tg, state):
-    day = local_now().date()
-    key = day.isoformat()
-    if state["flags"].get("evening") == key:
-        return
-    state["flags"]["evening"] = key
+GROUPS = {"police": "Происшествия", "fire": "Происшествия", "alerts": "Происшествия",
+          "roads": "Транспорт", "transport": "Транспорт", "weather": "Погода"}
+EMOJI_CAT = {"🚓": "police", "🚒": "fire", "🚧": "roads", "🚌": "transport", "🌦": "weather", "⚠": "alerts"}
+
+
+def plural(n, one, few, many):
+    n10, n100 = n % 10, n % 100
+    return one if n10 == 1 and n100 != 11 else few if 2 <= n10 <= 4 and not 12 <= n100 <= 14 else many
+
+
+def digest(state, day):
+    """Пост «Итоги дня» из опубликованного: список ссылок и карточка с числами по темам."""
+    from bot.cards import card_spec, render_card
     start = dt.datetime.combine(day, dt.time(0, 0), TZ).timestamp()
     published = [p for p in load_published() if p.get("ts", 0) >= start]
-    if published:
-        from bot.cards import card_spec, render_card
-        lines = [f"🌙 <b>Итоги дня в Байройте — {day:%d.%m.%Y}</b>", ""]
-        for p in published[:12]:
-            title = html.unescape(p["title"]).lstrip("❗️🔄 ").strip()
-            title = title.split(" ", 1)[1] if title[:1] in "🚧🚌🎭🚓🚒🔧🏛🎓🏥🏡🌦📰" and " " in title else title
-            lines.append(f'• <a href="{html.escape(p["link"], quote=True)}">{html.escape(title[:110])}</a>')
-        lines += ["", "#Байройт24 #ИтогиДня"]
-        spec = card_spec("digest_day", "normal", "Итоги дня", f"{day:%d.%m.%Y} · Байройт и район", "",
-                         f"{len(published)} новостей за день")
-        tg.draft(short_id("digest", key), "\n".join(lines)[:1020], render_card(spec), [])
+    if not published:
+        return None, None, published
+    cats = {e["id"]: e.get("category") for e in state["events"]}
+    counts = {"Происшествия": 0, "Транспорт": 0, "Город": 0, "Погода": 0}
+    lines = [f"🌇 <b>Итоги дня в Байройте — {day:%d.%m.%Y}</b>", ""]
+    for p in published[:15]:
+        raw = html.unescape(p["title"]).strip()
+        clean_title = raw.replace("❗️", "").replace("🔄", "").replace("Обновление.", "").strip()
+        emoji = clean_title[:1]
+        cat = cats.get(p["id"]) or EMOJI_CAT.get(emoji) or ("weather" if "Погода" in raw else "city")
+        counts[GROUPS.get(cat, "Город")] += 1
+        if emoji in "🚧🚌🎭🚓🚒🔧🏛🎓🏥🏡🌦📰⚠" and " " in clean_title:
+            emoji, text = clean_title.split(" ", 1)
+        else:
+            emoji, text = "•", clean_title
+        lines.append(f'{emoji} <a href="{html.escape(p["link"], quote=True)}">{html.escape(text.strip()[:110])}</a>')
+    lines += ["", "#Байройт24 #ИтогиДня"]
+    n = len(published)
+    spec = card_spec("digest_day", "normal", "Итоги дня", f"{day:%d.%m.%Y} · Байройт и район", "",
+                     f"{n} {plural(n, 'новость', 'новости', 'новостей')} за день")
+    spec["digest_counts"] = counts
+    return "\n".join(lines)[:1020], render_card(spec), published
+
+
+def evening(tg, state, test=False):
+    day = local_now().date()
+    key = day.isoformat()
+    if not test and state["flags"].get("evening") == key:
+        return
+    text, png, published = digest(state, day)
+    if test:
+        if text is None:
+            tg.note("🧪 Итоги дня: сегодня в канале ещё ничего не опубликовано.")
+        else:
+            tg.draft("digest-test", "🧪 ТЕСТ — не публиковать\n\n" + text, png, [], approve=False)
+        return
+    state["flags"]["evening"] = key
+    if text is not None:
+        tg.draft(short_id("digest", key), text, png, [])
     report(tg, state, published)
 
 
@@ -399,6 +438,6 @@ def report(tg, state, published):
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else env("RUN_MODE", "news")
-    if mode not in ("news", "buttons", "morning", "evening", "test", "preview"):
+    if mode not in ("news", "buttons", "morning", "evening", "test", "preview", "digest-test"):
         raise SystemExit("Неизвестный режим " + mode)
     main(mode)
