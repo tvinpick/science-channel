@@ -143,7 +143,15 @@ def public_buttons(text, source):
         buttons.append({"text": "Первоисточник", "url": source})
     maps = list(dict.fromkeys(a["href"] for a in BeautifulSoup(text, "html.parser").select("a[href]")
                              if a["href"].startswith("https://www.google.com/maps/search/?")))
-    if len(maps) == 1:
+    # Prefer the unique verified address line over secondary detour links.
+    address_maps = set()
+    for part in text.split("\n\n"):
+        parsed = BeautifulSoup(part, "html.parser")
+        if parsed.get_text().strip().startswith("📍 "):
+            address_maps.update(a["href"] for a in parsed.select("a[href]") if a["href"] in maps)
+    if len(address_maps) == 1:
+        buttons.append({"text": "На карте", "url": next(iter(address_maps))})
+    elif len(maps) == 1:
         buttons.append({"text": "На карте", "url": maps[0]})
     return [buttons] if buttons else []
 
@@ -160,6 +168,9 @@ def draft_expired(draft, now=None):
         return True
     if draft.get("delivery_uncertain"):
         return False  # Never discard an unresolved public delivery.
+    if draft.get("topic") == "roads" and isinstance(draft.get("road_expires"), (int, float)):
+        if draft["road_expires"] <= now:
+            return True
     if draft.get("topic") == "alert":
         expires = draft.get("alert_expires")
         return not isinstance(expires, (int, float)) or expires <= now
