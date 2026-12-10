@@ -123,6 +123,8 @@ def ellipsis(draw, value, face, width):
 def render_card(spec):
     if not is_card(spec):
         raise ValueError("Invalid card")
+    if spec.get("topic") in ("digest_night", "digest_day"):
+        return render_digest_card(spec)
     width, height = 1000, 500
     im = Image.new("RGB", (width, height), "#172637")
     draw = ImageDraw.Draw(im)
@@ -173,6 +175,52 @@ def render_card(spec):
     else:
         draw.text((42, 426), TOPICS.get(topic, "МЕСТНЫЕ НОВОСТИ"),
                   font=font(24, True), fill="#9eb4c9")
+    stream = io.BytesIO()
+    im.save(stream, format="PNG", optimize=True)
+    return stream.getvalue()
+
+def render_digest_card(spec):
+    """Same 1000x500 brand system, with a different lower editorial grid."""
+    night = spec["topic"] == "digest_night"
+    accent = "#244a85" if night else "#a4611b"
+    bright = "#a9c8f3" if night else "#edb85e"
+    im = Image.new("RGB", (1000, 500), "#172637")
+    draw = ImageDraw.Draw(im)
+    draw.rectangle((0, 0, 1000, 105), fill=accent)
+    draw.text((42, 30), "БАЙРОЙТ 24", fill="#ffffff", font=font(34, True))
+    tag = "НОЧНАЯ СВОДКА" if night else "ВЕЧЕРНЯЯ СВОДКА"
+    tag_font = font(27, True)
+    draw.text((958 - draw.textlength(tag, font=tag_font), 37), tag, fill="#ffffff", font=tag_font)
+    draw.rectangle((42, 135, 49, 261), fill=accent)
+    face = font(54, True)
+    draw.text((70, 141), ellipsis(draw, spec["title"], face, 735), fill="#ffffff", font=face)
+    small = font(29)
+    draw.text((70, 217), ellipsis(draw, spec.get("place", ""), small, 740), fill="#d2dfeb", font=small)
+    if night:
+        draw.ellipse((842, 137, 948, 243), fill=bright)
+        draw.ellipse((874, 122, 964, 214), fill="#172637")
+    else:
+        draw.ellipse((870, 142, 927, 199), fill=bright)
+        draw.line((841, 212, 957, 212), fill=bright, width=5)
+        draw.line((858, 229, 940, 229), fill=bright, width=4)
+    if night:
+        counts = spec.get("digest_counts", {})
+        cells = [("ДТП", counts.get("ДТП")), ("Пожары", counts.get("Пожары")),
+                 ("Полиция", counts.get("Полиция")), ("Ограничения", counts.get("Ограничения движения"))]
+        for i, (label, value) in enumerate(cells):
+            x = 42 + i * 232
+            draw.rounded_rectangle((x, 294, x + 220, 424), radius=13, fill="#20354b", outline=accent, width=3)
+            draw.text((x+15, 308), label, fill="#d2dfeb", font=font(23, True))
+            draw.text((x+15, 344), str(value) if value else "—", fill=bright, font=font(43, True))
+        draw.text((42, 451), "—  нет подтверждённых сообщений в материалах редакции", fill="#d2dfeb", font=font(22))
+    else:
+        cells = [("Происшествия", "siren"), ("Транспорт", "transport"), ("Город", "city"), ("Погода", "weather")]
+        for i, (label, name) in enumerate(cells):
+            x = 42 + i * 232
+            draw.rounded_rectangle((x, 294, x + 220, 424), radius=13, fill="#20354b", outline=accent, width=3)
+            draw_icon(draw, name, x+82, 306, 56, bright)
+            draw.text((x+110-draw.textlength(label, font=font(22, True))/2, 379), label, fill="#ffffff", font=font(22, True))
+        draw.text((42, 451), ellipsis(draw, spec.get("detail", ""), font(22), 916), fill="#d2dfeb", font=font(22))
     stream = io.BytesIO()
     im.save(stream, format="PNG", optimize=True)
     return stream.getvalue()
