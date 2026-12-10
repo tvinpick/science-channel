@@ -12,7 +12,8 @@
   "https://warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.DWD.PVW.1796827440000.9a39ccf0-b8a8-4ca7-8abb-cc5a1294fa4f.MUL",
   "https://www.bayreuth.de/neue-heimat-fuer-gefaehrdeten-edwardsfasan",
   "https://www.landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/arbeiten-an-der-stromversorgung-erforderlich",
-  "https://www.stadtwerke-bayreuth.de/meldung/fahrplanwechsel-am-13-dezember-2026"
+  "https://www.stadtwerke-bayreuth.de/meldung/fahrplanwechsel-am-13-dezember-2026",
+  "https://www.stbabt.bayern.de/service/medien/pressemitteilungen/2026/92/index.html"
  ],
  "titles": [
   "Sperrungen und Umleitungen im Stadtgebiet",
@@ -25,7 +26,8 @@
   "„Ratgeber für alleinerziehende Familien“ neu aufgelegt",
   "Neue Heimat für gefährdeten Edwardsfasan",
   "Arbeiten an der Stromversorgung erforderlich",
-  "Fahrplanwechsel am 13. Dezember 2026"
+  "Fahrplanwechsel am 13. Dezember 2026",
+  "Staatsstraße 2463: Sicherungsmaßnahmen in Weidenberg - Vollsperrung in der Oberen Marktstraße"
  ],
  "topics": [
   "city",
@@ -154,6 +156,29 @@
    "shared_id": "c20abb7042ed4c76a61ea7c9",
    "review_delivery": "sent",
    "review_message_id": 95
+  },
+  "db7b657b3764408fb909b616": {
+   "edition": "bayreuth24",
+   "text": "🚧 <b>Полное перекрытие дороги на Staatsstraße 2463 в Вайденберге</b>\n\nС 8 по <b>10 декабря 2026 года</b> в Вайденберге вводится полное перекрытие Staatsstraße 2463 для проведения необходимых мер безопасности на дорожном основании.\n\n📍 Obere Marktstraße 2, Weidenberg\n\nОграничение действует в районе дома № 2 включая <b>10 декабря 2026 года</b>. Транспорт направляется в объезд по федеральной дороге B 22 от Зейботхенройта до Шпайхерсдорфа, далее по окружной дороге BT 42 через Трезау и Кирхенпингартен, а также по Staatsstraße 2177 до Вайденберга и в обратном направлении.\n\n<b>Полезная информация:</b>\n• <a href=\"https://www.stbabt.bayern.de/\">Staatliches Bauamt Bayreuth</a>\n\nИсточник (03.12.2026): <a href=\"https://www.stbabt.bayern.de/service/medien/pressemitteilungen/2026/92/index.html\">Staatliches Bauamt Bayreuth</a>\n\n#Байройт24 #Дороги",
+   "link": "https://www.stbabt.bayern.de/service/medien/pressemitteilungen/2026/92/index.html",
+   "title": "Staatsstraße 2463: Sicherungsmaßnahmen in Weidenberg - Vollsperrung in der Oberen Marktstraße",
+   "event": "Полное перекрытие Staatsstraße 2463 в районе дома № 2 на Obere Marktstraße в Вайденберге с 8 по 10 декабря 2026 года для проведения мер безопасности",
+   "image": {
+    "card": 1,
+    "topic": "roads",
+    "importance": "normal",
+    "title": "Полное перекрытие дороги на Staatsstraße 2463 в Вайденберге",
+    "place": "Weidenberg",
+    "fallback": "cover:roads",
+    "detail": ""
+   },
+   "source": "Staatliches Bauamt Bayreuth",
+   "topic": "roads",
+   "importance": "normal",
+   "created": 1796907140.101601,
+   "article_fingerprint": "fb087a82db41173b2841df2214aaeba1f3c991a05b82d85786e4adc652b91036",
+   "shared_id": "db7b657b3764408fb909b616",
+   "review_delivery": "uncertain"
   }
  },
  "tg_offset": 462189242,
@@ -170,7 +195,8 @@
   "alert:1bb84628446927e2a51e1b9a",
   "Появление пары эдвардсовых фазанов в тирпарке Röhrensee в Байройте в декабре 2026 года в рамках программы сохранения редких видов",
   "Полное закрытие термы Обернзее 14 и 15 декабря 2026 года из-за ремонтных работ на электрооборудовании",
-  "Изменение расписания автобусов в Байройте с 13 декабря 2026 года"
+  "Изменение расписания автобусов в Байройте с 13 декабря 2026 года",
+  "Полное перекрытие Staatsstraße 2463 в районе дома № 2 на Obere Marktstraße в Вайденберге с 8 по 10 декабря 2026 года для проведения мер безопасности"
  ],
  "article_fingerprints": [
   "d09e4558d48880ee37ed63f25e42334b6e8ac667e4d6df1f1d9cb1d2240d2187",
@@ -182,7 +208,8 @@
   "3ea6fa261142f7517513a03603b4806156d41f1a79c4d6ad47afaeae08369510",
   "767f7426e5f63655167f17d0ce6c2af776d077573ef675ae66df4932aa632684",
   "2956e353ad9e1a4df01145e9bcc925e8b3c674c490b01b75293dc76588748a59",
-  "4a9eb8dcfad1e08624cc9f43f8751cbb97cd3b5be8bec2aa86152bc8ff70ab28"
+  "4a9eb8dcfad1e08624cc9f43f8751cbb97cd3b5be8bec2aa86152bc8ff70ab28",
+  "fb087a82db41173b2841df2214aaeba1f3c991a05b82d85786e4adc652b91036"
  ],
  "legacy_science_pending": {},
  "alert_seen": {
@@ -217,7 +244,7 @@
  },
  "digest_traffic": {},
  "digest_traffic_scan": {
-  "at": 1796906638.416994,
+  "at": 1796907077.821708,
   "ok": 4,
   "expected": 4
  }
