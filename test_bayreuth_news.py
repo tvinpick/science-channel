@@ -1,6 +1,7 @@
 """Offline tests for local news filtering, editorial rules and safe migration."""
 import datetime as dt
 import unittest
+from test_bayreuth_digest import TestDigests
 from unittest.mock import Mock, patch
 from bs4 import BeautifulSoup
 from bayreuth_services import collect_services, selected_services, public_phone, render_services

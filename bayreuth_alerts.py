@@ -361,6 +361,23 @@ def group_alerts(alerts):
 def check_alerts(tg, state, admin, preview, approval_mode=False):
     """First-stage monitor: alerts go to the administrator, never to the public channel."""
     alerts, complete = scan_alerts()
+    if not preview:
+        # Store only validated public notices, not incident or dispatch counts.
+        stamp = dt.datetime.now(dt.timezone.utc).timestamp()
+        archive = {k:v for k,v in state.get("digest_nina", {}).items()
+                   if isinstance(v, dict) and v.get("last", 0) >= stamp-3*86400}
+        for alert in alerts:
+            if alert.get("kind") != "alert":
+                continue
+            key = alert["id"]
+            prior = archive.get(key, {})
+            archive[key] = {"url": alert["url"], "last": stamp,
+                            "sent": alert["sent"].timestamp(),
+                            "samples": [x for x in prior.get("samples", [])
+                                        if x >= stamp-3*86400][-120:] + [stamp]}
+        state["digest_nina"] = dict(sorted(archive.items(), key=lambda p:p[1]["last"])[-300:])
+        state["digest_nina_scan"] = {"at": stamp, "complete": bool(complete)}
+        save_state(state)
     seen = state.get("alert_seen", {})
     if not isinstance(seen, dict):
         raise ValueError("Invalid alert history")
