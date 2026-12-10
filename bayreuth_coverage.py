@@ -122,7 +122,10 @@ def retain_signals(candidates, state, known, places, valid_path, now):
     by_url = {r.get("url"): r for r in candidates}
     for key, row in queue.items():
         by_url[key] = {**row, **by_url.get(key, {})}
-    return list(by_url.values())
+    # Retry a failed lead later; a persistently malformed article must not
+    # consume the entire quota on every run. A new scout handoff takes precedence.
+    return [r for r in by_url.values() if not r.get("coverage_attempt") or
+            ts - r["coverage_attempt"] >= 90 * 60 or r.get("scout_handoff")]
 
 def note_attempt(state, candidate, now):
     row = state.get("coverage_queue", {}).get(candidate.get("url"))
