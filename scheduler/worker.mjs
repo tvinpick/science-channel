@@ -20,7 +20,13 @@ export async function tick(timestamp, env, send = fetch) {
   for (let attempt = 0; attempt < 2; attempt++) {
     let response;
     try { response = await send(url, {...request, signal: AbortSignal.timeout(8000)}); }
-    catch (error) { if (attempt) throw error; continue; }
+    catch (error) {
+      // Do not log request headers, tokens or response bodies.
+      console.warn("timer dispatch network failure", {repo:bot.repo, slot:minute, attempt:attempt+1});
+      if (attempt) throw error;
+      continue;
+    }
+    console.log("timer dispatch response", {repo:bot.repo, slot:minute, attempt:attempt+1, status:response.status ?? "ok"});
     if (response.ok) return;
     if (attempt || response.status < 500) throw new Error(bot.repo + ": HTTP " + response.status);
   }
