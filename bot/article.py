@@ -46,7 +46,7 @@ def resolve_gnews(url):
 
 def fetch(url):
     """Вернуть {url, text, published, paywall}. Текст может быть коротким (платный доступ)."""
-    r = get(url, timeout=(6, 20))
+    r = get(url, timeout=(5, 12))
     raw = r.text
     text, published = "", None
     if trafilatura is not None:

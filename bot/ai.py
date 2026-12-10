@@ -77,6 +77,7 @@ class Editor:
         self.max_calls = 8
         self.dead = set()
         self.used = ""
+        self.deadline = time.monotonic() + 480  # не больше 8 минут на ИИ за запуск
 
     def describe(self):
         g = ", ".join(self.gemini_models) if self.gemini_key and self.gemini_models else "выключен"
@@ -94,6 +95,8 @@ class Editor:
             for attempt in range(3):
                 if self.calls >= self.max_calls + 4:
                     raise Unavailable("лимит запросов ИИ на запуск")
+                if time.monotonic() > self.deadline:
+                    raise Unavailable("лимит времени ИИ на запуск")
                 self.calls += 1
                 try:
                     raw = (self._gemini if provider == "gemini" else self._router)(model, text)
