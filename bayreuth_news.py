@@ -69,7 +69,7 @@ STYLES = {
 }
 DATE_RE = re.compile(r"(?<!\d)(\d{1,2})\.(\d{1,2})\.(20\d{2})(?!\d)")
 RESEARCH = """Ты редактор местных новостей «Байройт 24» для русскоязычных жителей Германии.
-Выбираешь до 4 оригиналов для чтения. Обычная местная новость подходит, если житель
+Выбираешь до 8 оригиналов для чтения. Обычная местная новость подходит, если житель
 сможет ею воспользоваться: записать ребёнка, узнать об изменении маршрута или часов
 приёма, посетить местное мероприятие. Серьёзные последствия для многих жителей
 для категории normal не требуются. Краткое описание может не содержать всех деталей:
@@ -90,7 +90,7 @@ urgent — подтверждённая непосредственная опа�
 не считать major автоматически. normal — всё остальное.
 Не повышай приоритет только из-за слова «полиция», «пожар» или источника.
 Если доступны полезные новости города и окрестностей, включи хотя бы одну городскую
-новость в четвёрку, кроме случая, когда все четыре — действительно urgent.
+новость в список, кроме случая, когда все выбранные — действительно urgent.
 Не заполняй список малозначимыми материалами. Место события определяй по содержанию.
 Если место пока неясно, place оставь пустым. При равном приоритете выбирай более
 актуальные и практически полезные события.
@@ -605,11 +605,15 @@ def choose(ai, candidates, state):
                 if importance not in IMPORTANCE:
                     importance = "normal"
                 selected.append({**candidates[i], "selection_priority": priority_rank(place, importance)})
-    selected = sorted(selected, key=lambda x: x["selection_priority"])[:4]
-    if not selected:
-        selected = service_originals(candidates, state)
-        for item in selected:
-            log(f"Дополнительная проверка городской услуги: {item['title'][:140]} — {item['url']}")
+    selected = sorted(selected, key=lambda x: x["selection_priority"])[:8]
+    # If the AI shortlist is sparse, add up to two independently selected
+    # fresh municipal service candidates; all still require the full audit.
+    if len(selected) < 8:
+        selected_urls = {item.get("url") for item in selected}
+        reserve = service_originals([item for item in candidates if item.get("url") not in selected_urls], state)
+        for item in reserve[:8 - len(selected)]:
+            selected.append(item)
+            log(f"Резерв городской услуги: {item['title'][:140]} — {item['url']}")
     stats.shortlist("завершён", len(selected))
     return selected
 
@@ -651,6 +655,7 @@ def local_issues(post, article):
         missing -= {year for _, _, year in RU_DATE.findall(text)}
     if missing:
         issues.append("Числа требуют проверки")
+        log("Неподтверждённые числовые токены: " + ", ".join(sorted(missing)[:10]))
     if not supported_quotes(post.get("claims"), article["text"], minimum=1):
         issues.append("Нет дословных подтверждений")
     if similar_title(title, paragraphs[0]):
@@ -666,8 +671,11 @@ def prepare_local(ai, article, state):
     data = {"article": article, "today": now_local().date().isoformat(), "places": PLACES,
             "topics": list(STYLES), "history": history(state)}
     feedback = []
-    for _ in range(2):
-        post = ai.ask(WRITE, {**data, "feedback": feedback}, temperature=.3)
+    for attempt in range(2):
+        instruction_write = WRITE
+        if attempt:
+            instruction_write += "\nПерепиши материал заново, опираясь только на оригинал и замечания. Удали второстепенные неподтверждённые числа, даты, адреса и детали; не заменяй их догадками. Если отсутствует подтверждение ключевого срока, места или факта, необходимого для смысла новости, верни ok=false. Приведи точную цитату о месте и доказательства каждого оставленного факта. Не сокращай необходимые проверенные инструкции о безопасности."
+        post = ai.ask(instruction_write, {**data, "feedback": feedback}, temperature=.1 if attempt else .3)
         if type(post.get("ok")) is not bool:
             raise GeminiUnavailable("Автор: отсутствует логический признак ok")
         if post.get("ok") is not True:
@@ -699,6 +707,7 @@ def prepare_local(ai, article, state):
             return post
         feedback = audit.get("issues") or ["Не получено однозначное одобрение"]
     stats.count("validation_reject")
+    stats.reject_detail("; ".join(str(issue) for issue in feedback[:5]))
     return None
 
 
