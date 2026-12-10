@@ -16,7 +16,8 @@ from science_sources import UA, clean, canonical_url, history, known_urls, log, 
 from science_editor import GeminiUnavailable, supported_quotes, number_tokens
 import editorial_stats as stats
 from bayreuth_coverage import (FEDERAL_LIST, FEDERAL_LOCAL, FEDERAL_SOURCE,
-                               federal_rows, federal_article, priority_signal, first_critical)
+                               federal_rows, federal_article, priority_signal, first_critical,
+                               enrich_regional_signals)
 from bayreuth_services import collect_services, render_services
 
 TZ = ZoneInfo("Europe/Berlin")
@@ -484,6 +485,7 @@ def list_candidates(state):
             item["scout_handoff"] = True
     # Keep every source represented; the previous global 60-item cut could
     # silently discard all newly added sources.
+    items = enrich_regional_signals(items, PLACES, lambda row: get_article(row, track=False, timeout=(4, 8)), log)
     stats.count("candidates", len(items))
     return items
 
@@ -507,12 +509,13 @@ def dateline(soup, kind):
     return None
 
 
-def get_article(item):
-    r = requests.get(item["url"], headers={"User-Agent": UA}, timeout=(5, 20))
+def get_article(item, track=True, timeout=(5, 20)):
+    count = stats.count if track else lambda *args, **kwargs: None
+    r = requests.get(item["url"], headers={"User-Agent": UA}, timeout=timeout)
     r.raise_for_status()
     url = canonical_url(r.url)
     if not article_path(item["kind"], url):
-        stats.count("article_url")
+        count("article_url")
         return None
     markup = page_html(r)
     soup = BeautifulSoup(markup, "html.parser")
@@ -593,14 +596,14 @@ def get_article(item):
         recent = True
     if not recent or len(text) < 220:
         if published is None:
-            stats.count("article_missing_date")
+            count("article_missing_date")
         elif not recent:
-            stats.count("article_date")
+            count("article_date")
         else:
-            stats.count("article_short")
+            count("article_short")
         log("Отклонено: нет свежей даты или достаточно текста")
         return None
-    stats.count("loaded")
+    count("loaded")
     return {**item, "url": url, "title": title, "text": text[:20000], "date": published.isoformat(),
             "modified": modified.isoformat() if modified else "",
             "services": collect_services(soup, url, title, text[:20000], item["kind"])}
