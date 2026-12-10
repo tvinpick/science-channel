@@ -8,12 +8,12 @@ FEDERAL_LIST = "https://www.presseportal.de/blaulicht/nr/64017"
 FEDERAL_LOCAL = "https://www.presseportal.de/blaulicht/r/Bayreuth"
 FEDERAL_SOURCE = "Bundespolizeidirektion München (Presseportal)"
 CRITICAL = re.compile(
-    r"personenschaden|bahnunfall|zugunfall|(?:vom|von einem|durch einen)\s+zug\s+(?:erfasst|überrollt)|"
+    r"personenschaden|bahnunfall|zugunfall|kollision\s+von\s+.*?zügen|(?:vom|von einem|durch einen)\s+zug\s+(?:erfasst|überrollt)|"
     r"zug\s+(?:erfasst|überrollt)|(?:personen?|mensch(?:en)?)\s+(?:im|auf dem)\s+gleis(?:bereich)?|"
     r"tödlich|lebensgefährlich|schwerverletz|schwer\s+verletzt|tötungsdelikt|totschlag|"
     r"großbrand|dachstuhlbrand|wohnungsbrand|vollbrand|großeinsatz|explosion|"
     r"entführ|vermisst|evakuier|abkochgebot|trinkwasserwarnung|bombenfund|"
-    r"schwer(?:er|en|es)\s+(?:verkehrs)?unfall|(?:lkw|sattelzug)\w*\s+(?:umgekippt|umgestürzt)|"
+    r"schwer(?:er|en|es)\s+(?:verkehrs)?unfall|(?:lkw|sattelzug)\w*\s+(?:umgekippt|umgestürzt|kippt|stürzt)|"
     r"winterglätte|glättebedingte[nr]?\s+unfäll", re.I)
 EXERCISE = re.compile(r"\b(?:übung|großübung|einsatzübung|training|simulation|übungsszenario)\b", re.I)
 # Geography is a reason to inspect the article, not proof of the event location.
@@ -26,10 +26,18 @@ def priority_signal(row, places):
     raw = title + " " + summary
     return bool(CRITICAL.search(raw) and local_hint(raw, places) and not EXERCISE.search(title))
 
+IMMEDIATE = re.compile(
+    r"personenschaden|bahnunfall|zugunfall|zug\s+(?:erfasst|überrollt)|"
+    r"kollision\s+von\s+.*?zügen|tödlich|lebensgefährlich|tötungsdelikt|totschlag|"
+    r"entführ|vermisst|großbrand|explosion|bombenfund|trinkwasserwarnung|abkochgebot", re.I)
+
+def signal_level(row):
+    return 2 if IMMEDIATE.search(str(row.get("title", "")) + " " + str(row.get("summary", ""))) else 1
+
 def first_critical(candidates, places):
     """Bounded first pass, without asking an AI to decide which leads to read."""
     rows = [r for r in candidates if priority_signal(r, places)]
-    rows.sort(key=lambda r: (not r.get("coverage_attempt"), r.get("date", ""), -r.get("coverage_attempt", 0)), reverse=True)
+    rows.sort(key=lambda r: (not r.get("coverage_attempt"), signal_level(r), r.get("date", ""), -r.get("coverage_attempt", 0)), reverse=True)
     return [dict(r, selection_priority=0) for r in rows[:8]]
 
 def federal_article(url):
