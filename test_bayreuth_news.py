@@ -1373,3 +1373,11 @@ class CriticalCoverageTests(unittest.TestCase):
         feed = ('<rss version="2.0"><channel><title>Polizei</title>'+ordinary+critical+'</channel></rss>').encode()
         rows = police_feed_rows(feed, "Polizei", "https://www.polizei.bayern.de/rss/polizeiprasidium-oberfranken.xml", self.now.date(), set())
         self.assertIn("112676", rows[0]["url"])
+
+    def test_fatal_railway_lead_precedes_regional_ice_report(self):
+        from bayreuth_coverage import first_critical
+        from bayreuth_news import PLACES
+        ice = {**self.row, "url": "https://www.polizei.bayern.de/aktuelles/pressemitteilungen/112676/index.html",
+               "title": "Winterglätte sorgt für zahlreiche Verkehrsunfälle in Oberfranken",
+               "summary": "Bei Bindlach auf der A9", "date": "2026-12-10"}
+        self.assertEqual(first_critical([ice, self.row], PLACES)[0]["url"], self.url)
