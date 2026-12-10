@@ -41,7 +41,11 @@ CITY_PLACES = frozenset({
 })
 IMPORTANCE = ("urgent", "major", "normal")
 
+MEDIA_FEED = "https://www.wiesentbote.de/kommune/landkreis-bayreuth/feed/"
+MEDIA_NAME = "Der Neue Wiesentbote"
+
 SOURCES = (
+    (MEDIA_NAME, MEDIA_FEED, "media_rss"),
     (FEDERAL_SOURCE, FEDERAL_LOCAL, "federal_police"),
     (FEDERAL_SOURCE, FEDERAL_LIST, "federal_police"),
     ("Stadt Bayreuth", "https://www.bayreuth.de/rathaus-buergerservice/rathaus-aktuell/", "city"),
@@ -270,6 +274,8 @@ def article_path(kind, url):
     p = urlsplit(url)
     host = p.hostname or ""
     path = p.path
+    if kind == "media_rss":
+        return p.scheme == "https" and p.netloc in ("www.wiesentbote.de", "wiesentbote.de") and bool(re.fullmatch(r"/20\d{2}/\d{2}/\d{2}/[^/]+/?", path))
     if kind == "federal_police":
         return federal_article(url)
     if kind == "city":
@@ -364,6 +370,36 @@ def police_feed_rows(content, name, feed_url, today, seen):
     return sorted(found.values(), key=local_priority, reverse=True)[:30]
 
 
+def media_feed_rows(content, today, seen):
+    """Use only the explicitly offered RSS, not automated article scraping."""
+    feed = feedparser.parse(content)
+    if not feed.version or (feed.bozo and not feed.entries):
+        raise ValueError("Invalid Wiesentbote RSS")
+    found = {}
+    for entry in feed.entries[:80]:
+        url = canonical_url(urljoin(MEDIA_FEED, entry.get("link", "")))
+        if not article_path("media_rss", url) or url in seen or url in found:
+            continue
+        stamp = entry.get("published_parsed")
+        if not stamp:
+            continue
+        try:
+            day = dt.datetime(*stamp[:6], tzinfo=dt.timezone.utc).astimezone(TZ).date()
+        except (ValueError, TypeError):
+            continue
+        if not fresh(day, today):
+            continue
+        title = clean(BeautifulSoup(entry.get("title", ""), "html.parser").get_text(" ", strip=True))
+        summary = clean(BeautifulSoup(entry.get("summary", ""), "html.parser").get_text(" ", strip=True))
+        if len(title) < 8:
+            continue
+        if not any(re.search(r"(?<!\w)" + re.escape(place) + r"(?!\w)", title + " " + summary, re.I) for place in PLACES):
+            continue
+        found[url] = {"url": url, "source": MEDIA_NAME, "kind": "media_rss",
+                      "title": title[:350], "summary": summary[:700], "date": day.isoformat()}
+    log(f"{MEDIA_NAME}: RSS entries={len(feed.entries)}, fresh local={len(found)}")
+    return sorted(found.values(), key=lambda row: (priority_signal(row, PLACES), row["date"]), reverse=True)[:30]
+
 def page_html(response):
     # requests defaults text/html without an HTTP charset to ISO-8859-1.
     # Respect the HTML declaration, including when the server omits the header.
@@ -387,6 +423,11 @@ def list_candidates(state):
                 items.extend(rows)
                 seen.update(x["url"] for x in rows)
                 log(f"{name}: {len(rows)} локальных кандидатов — {url}")
+                continue
+            if kind == "media_rss":
+                rows = media_feed_rows(res.content, today, seen)
+                items.extend(rows)
+                seen.update(x["url"] for x in rows)
                 continue
             if kind == "police_rss":
                 rows = police_feed_rows(res.content, name, url, today, seen)
@@ -511,6 +552,19 @@ def dateline(soup, kind):
 
 def get_article(item, track=True, timeout=(5, 20)):
     count = stats.count if track else lambda *args, **kwargs: None
+    if item["kind"] == "media_rss":
+        # Re-read the live syndicated excerpt, including for scout handoffs.
+        # Never pass off a media report as an official police confirmation.
+        r = requests.get(MEDIA_FEED, headers={"User-Agent": UA}, timeout=timeout)
+        r.raise_for_status()
+        row = next((x for x in media_feed_rows(r.content, now_local().date(), set())
+                    if x["url"] == item["url"]), None)
+        if not row or len(row["summary"]) < 220:
+            count("article_short")
+            log("Wiesentbote: insufficient current RSS evidence, no draft")
+            return None
+        count("loaded")
+        return {**item, **row, "text": row["summary"], "services": [], "modified": ""}
     r = requests.get(item["url"], headers={"User-Agent": UA}, timeout=timeout)
     r.raise_for_status()
     url = canonical_url(r.url)
