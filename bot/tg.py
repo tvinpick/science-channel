@@ -16,15 +16,15 @@ class Telegram:
         self.admin = env("ADMIN_CHAT_ID")
         self.channel = env("TELEGRAM_CHANNEL_ID", "@Bayreuth24")
 
-    def call(self, method, files=None, timeout=30, **payload):
+    def call(self, method, files=None, http_timeout=30, **payload):
         url = f"https://api.telegram.org/bot{self.token}/{method}"
         for attempt in range(3):
             try:
                 if files:
                     data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else str(v)) for k, v in payload.items()}
-                    r = requests.post(url, data=data, files=files, timeout=(6, timeout))
+                    r = requests.post(url, data=data, files=files, timeout=(6, http_timeout))
                 else:
-                    r = requests.post(url, json=payload, timeout=(6, timeout))
+                    r = requests.post(url, json=payload, timeout=(6, http_timeout))
             except requests.RequestException:
                 if attempt == 2:
                     raise

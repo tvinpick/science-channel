@@ -313,3 +313,46 @@ class Guards(unittest.TestCase):
         self.assertEqual(events.rule_importance("Feuerwehr lädt zum Tag der offenen Tür"), "normal")
         self.assertEqual(events.rule_importance("Schließlich gibt es Glühwein"), "normal")
         self.assertEqual(events.rule_importance("Dachstuhlbrand in Pegnitz"), "major")
+
+
+class Buttons(unittest.TestCase):
+    def test_publish_button_copies_draft_to_channel(self):
+        import tempfile
+        from bot import tg as tgmod
+        calls = []
+
+        class R:
+            def __init__(self, result):
+                self.status_code, self.headers, self._r = 200, {"content-type": "application/json"}, result
+
+            def json(self):
+                return {"ok": True, "result": self._r}
+
+        msg = {"chat": {"id": 42}, "message_id": 5, "caption": "🚧 Заголовок",
+               "reply_markup": {"inline_keyboard": [[{"text": "✅ В канал", "callback_data": "pub:abc"}],
+                                                    [{"text": "Первоисточник", "url": "https://x.de"}]]}}
+
+        def fake_post(url, json=None, data=None, files=None, timeout=None):
+            method = url.rsplit("/", 1)[-1]
+            self.assertGreater(timeout[1], 0)
+            calls.append((method, json))
+            if method == "getWebhookInfo":
+                return R({"url": ""})
+            if method == "getUpdates":
+                return R([{"update_id": 7, "callback_query": {"id": "q", "from": {"id": 42}, "data": "pub:abc", "message": msg}}])
+            if method == "copyMessage":
+                return R({"message_id": 99})
+            return R(True)
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict("os.environ", {"TELEGRAM_BOT_TOKEN": "t", "ADMIN_CHAT_ID": "42"}), \
+                mock.patch.object(tgmod, "PUBLISHED", pathlib.Path(d) / "published.json"), \
+                mock.patch.object(tgmod.requests, "post", side_effect=fake_post):
+            bot = tgmod.Telegram()
+            self.assertEqual(bot.process_buttons(), 1)
+            copy = next(p for m, p in calls if m == "copyMessage")
+            self.assertEqual(copy["reply_markup"]["inline_keyboard"], [[{"text": "Первоисточник", "url": "https://x.de"}]])
+            self.assertEqual(tgmod.load_published()[0]["link"], "https://t.me/Bayreuth24/99")
+            self.assertEqual(bot._offset(), 8)
+            calls.clear()
+            bot.handle({"id": "q2", "from": {"id": 42}, "data": "pub:abc", "message": msg})
+            self.assertNotIn("copyMessage", [m for m, _ in calls])
