@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 from bayreuth_icons import draw_icon, icon_for
 
 TOPICS = {
+    "digest_night": "НОЧНАЯ СВОДКА", "digest_day": "ИТОГИ ДНЯ",
     "roads": "ДОРОГИ", "transport": "ТРАНСПОРТ", "events": "АФИША",
     "weather": "ПОГОДА", "police": "ПОЛИЦИЯ", "fire": "ПРОИСШЕСТВИЯ",
     "utilities": "ГОРОДСКИЕ СЛУЖБЫ", "city": "ГОРОД", "alerts": "ПРЕДУПРЕЖДЕНИЕ",
@@ -19,7 +20,8 @@ COLORS = {
     "major": ("#eab52d", "ВАЖНО"),
     "normal": ("#245582", ""),
 }
-NORMAL_COLORS = {"roads": "#a4611b", "events": "#297052", "transport": "#285b96",
+NORMAL_COLORS = {"digest_night": "#244a85", "digest_day": "#a4611b",
+                 "roads": "#a4611b", "events": "#297052", "transport": "#285b96",
                  "weather": "#426e9a", "alerts": "#245582", "police": "#536579",
                  "fire": "#92532c", "utilities": "#785439", "waste": "#785439",
                  "schools": "#60568b", "health": "#327572", "city": "#245582",
@@ -136,7 +138,17 @@ def render_card(spec):
     tag_font = font(27, True)
     draw.text((958 - draw.textlength(tag, font=tag_font), 37), tag, fill=ink, font=tag_font)
     draw.rectangle((42, 145, 49, 340), fill=accent)
-    draw_icon(draw, icon_for(topic, importance), 812, 177, 142, accent)
+    if topic == "digest_night":
+        # A true crescent, using the existing background for the cutout.
+        draw.ellipse((812, 177, 954, 319), fill="#a9c8f3")
+        draw.ellipse((847, 156, 967, 282), fill="#172637")
+    elif topic == "digest_day":
+        draw.ellipse((853, 193, 913, 253), fill="#edb85e")
+        draw.line((818, 268, 948, 268), fill="#edb85e", width=5)
+        draw.line((835, 288, 931, 288), fill="#edb85e", width=4)
+        draw.line((858, 308, 908, 308), fill="#edb85e", width=4)
+    else:
+        draw_icon(draw, icon_for(topic, importance), 812, 177, 142, accent)
     title_width = 710
     title = str(spec.get("title", ""))[:400]
     for size in (58, 54, 50, 46, 42, 38, 34):
