@@ -1,0 +1,130 @@
+"""Priority signals are search leads, never confirmed facts or publication approval."""
+import datetime as dt
+import re
+from urllib.parse import urlsplit, urljoin
+from bs4 import BeautifulSoup
+
+FEDERAL_LIST = "https://www.presseportal.de/blaulicht/nr/64017"
+FEDERAL_LOCAL = "https://www.presseportal.de/blaulicht/r/Bayreuth"
+FEDERAL_SOURCE = "Bundespolizeidirektion München (Presseportal)"
+CRITICAL = re.compile(
+    r"personenschaden|bahnunfall|zugunfall|(?:vom|von einem|durch einen)\s+zug\s+(?:erfasst|überrollt)|"
+    r"zug\s+(?:erfasst|überrollt)|(?:personen?|mensch(?:en)?)\s+(?:im|auf dem)\s+gleis(?:bereich)?|"
+    r"tödlich|lebensgefährlich|schwerverletz|schwer\s+verletzt|tötungsdelikt|totschlag|"
+    r"großbrand|dachstuhlbrand|wohnungsbrand|vollbrand|großeinsatz|explosion|"
+    r"entführ|vermisst|evakuier|abkochgebot|trinkwasserwarnung|bombenfund|"
+    r"schwer(?:er|en|es)\s+(?:verkehrs)?unfall|(?:lkw|sattelzug)\w*\s+(?:umgekippt|umgestürzt)|"
+    r"winterglätte|glättebedingte[nr]?\s+unfäll", re.I)
+EXERCISE = re.compile(r"\b(?:übung|großübung|einsatzübung|training|simulation|übungsszenario)\b", re.I)
+# Geography is a reason to inspect the article, not proof of the event location.
+def local_hint(text, places):
+    return any(re.search(r"(?<!\w)" + re.escape(p) + r"(?!\w)", text, re.I) for p in places)
+
+def priority_signal(row, places):
+    title = str(row.get("title", ""))
+    summary = str(row.get("summary", ""))
+    raw = title + " " + summary
+    return bool(CRITICAL.search(raw) and local_hint(raw, places) and not EXERCISE.search(title))
+
+def first_critical(candidates, places):
+    """Bounded first pass, without asking an AI to decide which leads to read."""
+    rows = [r for r in candidates if priority_signal(r, places)]
+    rows.sort(key=lambda r: (r.get("date", ""), -r.get("coverage_attempt", 0)), reverse=True)
+    return [dict(r, selection_priority=0) for r in rows[:8]]
+
+def federal_article(url):
+    p = urlsplit(url)
+    return (p.scheme == "https" and p.netloc in ("www.presseportal.de", "presseportal.de")
+            and bool(re.fullmatch(r"/blaulicht/pm/64017/\d+/?", p.path)))
+
+def federal_rows(markup, list_url, today, places, clean, canonical_url, parse_date, seen):
+    """Read published federal press-release links only, not media/paywalls."""
+    soup = BeautifulSoup(markup, "html.parser")
+    result = {}
+    for h in soup.select("h2, h3"):
+        a = h.find("a", href=True)
+        if a is None:
+            continue
+        url = canonical_url(urljoin(list_url, a["href"]))
+        if url in seen or url in result or not federal_article(url):
+            continue
+        title = clean(h.get_text(" ", strip=True))
+        if len(title) < 12:
+            continue
+        card = title
+        day = None
+        for parent in list(h.parents)[:5]:
+            # Never collect the text of multiple cards or page navigation.
+            if len(parent.select("h2, h3")) != 1:
+                break
+            value = clean(parent.get_text(" ", strip=True))
+            if len(value) > 2500:
+                break
+            card = value
+            times = parent.select("time[datetime]")
+            if len(times) == 1:
+                try:
+                    day = dt.date.fromisoformat(times[0]["datetime"][:10])
+                except ValueError:
+                    pass
+            if day is None:
+                # A listing publication stamp must precede the headline.
+                before = value.split(title, 1)[0]
+                stamp = re.search(r"\b\d{1,2}\.\d{1,2}\.20\d{2}\b", before)
+                if stamp:
+                    day = parse_date(stamp[0])
+        if day is not None and not 0 <= (today - day).days <= 4:
+            continue
+        if not local_hint(card, places):
+            continue
+        result[url] = {"url": url, "source": FEDERAL_SOURCE, "kind": "federal_police",
+                       "title": title[:350], "summary": card[:700],
+                       "date": day.isoformat() if day else ""}
+    return sorted(result.values(), key=lambda r: (priority_signal(r, places), r["date"]), reverse=True)[:20]
+
+def retain_signals(candidates, state, known, places, valid_path, now):
+    """Persist only unverified local priority leads across failed editorial runs.
+
+    Keep fresh candidates available even if a listing rotates. Do not retain
+    news that already has an approval/publication record. No article bodies.
+    """
+    day = now.date()
+    ts = now.timestamp()
+    old = state.get("coverage_queue", {})
+    if not isinstance(old, dict):
+        old = {}
+    queue = {}
+    for key, row in old.items():
+        if not isinstance(row, dict) or key in known or key != row.get("url"):
+            continue
+        try:
+            if not valid_path(row["kind"], key) or not priority_signal(row, places):
+                continue
+            if not 0 <= ts - row["coverage_first"] < 48 * 3600:
+                continue
+            if row.get("date") and not 0 <= (day - dt.date.fromisoformat(row["date"])).days <= 4:
+                continue
+            queue[key] = row
+        except (ValueError, KeyError, TypeError):
+            continue
+    for row in candidates:
+        url = row.get("url")
+        if not url or url in known or not priority_signal(row, places) or not valid_path(row.get("kind"), url):
+            continue
+        prior = queue.get(url, {})
+        safe = {k: row.get(k, "") for k in ("url", "source", "kind", "title", "summary", "date")}
+        safe["coverage_first"] = prior.get("coverage_first", ts)
+        safe["coverage_attempt"] = prior.get("coverage_attempt", 0)
+        queue[url] = safe
+    queue = dict(sorted(queue.items(), key=lambda item: (item[1]["date"], item[1]["coverage_first"]), reverse=True)[:100])
+    state["coverage_queue"] = queue
+    # Current listings supply flags such as scout_handoff; preserve them.
+    by_url = {r.get("url"): r for r in candidates}
+    for key, row in queue.items():
+        by_url[key] = {**row, **by_url.get(key, {})}
+    return list(by_url.values())
+
+def note_attempt(state, candidate, now):
+    row = state.get("coverage_queue", {}).get(candidate.get("url"))
+    if row:
+        row["coverage_attempt"] = now.timestamp()
