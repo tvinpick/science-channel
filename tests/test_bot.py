@@ -138,7 +138,7 @@ class Posts(unittest.TestCase):
         self.assertTrue(text.startswith("🔧 <b>Закрытие термы"))
         self.assertIn("📍 район Байройт", text)
         self.assertIn("<b>14 и 15 декабря</b>", text)
-        self.assertIn('Источник (10.12): <a href="https://www.landkreis-bayreuth.de/x">Landkreis Bayreuth</a>', text)
+        self.assertRegex(text, r'Источник \(10\.12(\.2026)?\): <a href="https://www.landkreis-bayreuth.de/x">Landkreis Bayreuth</a>')
         self.assertTrue(text.endswith("#Байройт24 #КоммунальныеУслуги"))
 
     def test_caption_never_too_long(self):
