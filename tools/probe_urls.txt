@@ -1,1 +1,4 @@
-rbi_js https://www.bayreuth-tourismus.de/wp-content/themes/bmtg/js/rbi-events/rbiEvents.umd.min.js?ver=20220415
+rbi_ev https://api.region-bayreuth.de/event-management/events/search?page=0&size=50&sort=eventDateTimes.date:asc&districts=908d5a67-bed7-4658-ae58-6ae6a7f2f776&districts=f058da00-304c-4586-b907-b1f73fde8677&districts=d67fe93d-15fe-4fe5-a2eb-d65541cc5479&districts=c084fa11-5586-4add-ae7b-aeab6c03c78e&from=2026-12-11&to=2026-12-14
+rbi_ev_all https://api.region-bayreuth.de/event-management/events/search?page=0&size=50&sort=eventDateTimes.date:asc&from=2026-12-11&to=2026-12-14
+rbi_dist https://api.region-bayreuth.de/meta-management/districts
+rbi_cat https://api.region-bayreuth.de/meta-management/event-categories
