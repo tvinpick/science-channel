@@ -1790,6 +1790,63 @@
     "stark"
    ],
    "ts": 1796971277.8225174
+  },
+  {
+   "category": "city",
+   "id": "0b2233659343",
+   "importance": "normal",
+   "msg": 147,
+   "place": "Байройт",
+   "status": "proposed",
+   "story_tag": "",
+   "title_de": "Stadtmission mit Sozialpreis ausgezeichnet",
+   "title_ru": "Stadtmission в Байройте получила городской социальный приз",
+   "tokens": [
+    "ausgezeichnet",
+    "sozialpreis",
+    "stadtmission"
+   ],
+   "track": false,
+   "ts": 1796971885.6571417,
+   "update_of": "",
+   "urls": [
+    "https://www.bayreuth.de/stadtmission-mit-sozialpreis-ausgezeichnet/"
+   ]
+  },
+  {
+   "category": "police",
+   "id": "67963be92871",
+   "importance": "normal",
+   "msg": 148,
+   "place": "Шпайхерсдорф",
+   "status": "proposed",
+   "story_tag": "",
+   "title_de": "Bei Speichersdorf Auto rutscht mit Fahrerin in Teich Von Redaktion Eine Autofahrerin landet am Donnerstag in Speichersdorf mit ihrem Wagen in einem Teich. Die Feuerwehr befreit die Frau, die unverletzt bleibt.",
+   "title_ru": "В Шпайхерсдорфе автомобиль с водительницей съехал в пруд",
+   "tokens": [
+    "auto",
+    "autofahrerin",
+    "befreit",
+    "bleibt",
+    "donnerstag",
+    "fahrerin",
+    "feuerwehr",
+    "frau",
+    "ihrem",
+    "landet",
+    "redaktion",
+    "rutscht",
+    "speichersdorf",
+    "teich",
+    "unverletzt",
+    "wagen"
+   ],
+   "track": false,
+   "ts": 1796971886.327915,
+   "update_of": "",
+   "urls": [
+    "https://www.kurier.de/inhalt.bei-speichersdorf-auto-rutscht-mit-fahrerin-in-teich.9ae36a75-4979-4836-8093-f6a28e020a54.html"
+   ]
   }
  ],
  "flags": {
@@ -1801,132 +1858,132 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1796971267.6527302,
+   "ok": 1796971870.1768646,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1796971269.9885435,
+   "ok": 1796971872.7328212,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1796971270.8789093,
+   "ok": 1796971873.7803512,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1796971271.9428382,
+   "ok": 1796971875.0062876,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1796971248.180737,
+   "ok": 1796971850.612876,
    "zero": 0
   },
   "Google News: Bayreuth": {
-   "err": 0,
+   "err": 1,
    "ok": 1796971247.9022543,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1796971249.1193867,
+   "ok": 1796971851.5810215,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1796971248.75341,
+   "ok": 1796971851.2307947,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1796971248.4804468,
+   "ok": 1796971850.978484,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1796971265.558796,
+   "ok": 1796971867.9890542,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1796971269.0970209,
+   "ok": 1796971871.7138648,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1796971257.9062502,
+   "ok": 1796971861.810555,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
    "err": 0,
-   "ok": 1796971256.3014297,
+   "ok": 1796971859.9386146,
    "zero": 0
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1796971250.5253022,
+   "ok": 1796971853.0678945,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1796971263.5151198,
+   "ok": 1796971865.925164,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1796971273.8394952,
+   "ok": 1796971876.9044485,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1796971252.5870824,
+   "ok": 1796971855.1018517,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1796971272.834776,
+   "ok": 1796971875.9685566,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1796971274.8390107,
+   "ok": 1796971878.1093173,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1796971276.011228,
+   "ok": 1796971879.397615,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1796971261.4373674,
+   "ok": 1796971863.354558,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1796971262.456669,
+   "ok": 1796971864.3671224,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1796971255.062074,
+   "ok": 1796971858.5254793,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1796971253.2973304,
+   "ok": 1796971855.9500902,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1796971254.00036,
+   "ok": 1796971856.9518168,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1796971266.2164755,
+   "ok": 1796971868.724065,
    "zero": 0
   }
  },
@@ -1945,6 +2002,7 @@
   "bayreuth.de/ratgeber-fuer-alleinerziehende-familien-neu-aufgelegt-3": 1796923369.424631,
   "bayreuth.de/sperrungen-und-umleitungen-im-stadtgebiet-4": 1796923369.4245598,
   "bayreuth.de/stadt-ehrt-persoenlichkeiten-des-sports": 1796923400.101189,
+  "bayreuth.de/stadtmission-mit-sozialpreis-ausgezeichnet": 1796971879.3976712,
   "bayreuth.de/statistisches-jahrbuch-2025-ist-online": 1796923400.101189,
   "br.de/nachrichten/bayern/bayreuth-mann-ruft-nazi-parolen-und-bricht-teenager-die-nase,vc4u9go": 1796923400.101189,
   "br.de/nachrichten/bayern/betrugsmasche-quishing-auch-in-bayern-120-000-euro-schaden,vcdc4tk": 1796923400.101189,
@@ -2194,6 +2252,7 @@
   "kurier.de/inhalt.auszeichnungen-game-awards-preise-fuer-gta-6-und-blick-auf-neue-spiele.507e817a-4324-4878-906e-1f4710febd9e.html": 1796966459.639022,
   "kurier.de/inhalt.autobauer-vw-aufseher-vertagen-entscheidung-ueber-us-werk-von-audi.fd2b8a45-0a2b-40f3-8eb2-6b5457b02ca3.html": 1796923400.101189,
   "kurier.de/inhalt.bad-alexandersbad-drohende-pleite-nochmals-abgewendet.a02be480-4343-4bd8-b226-5be5caec2d67.html": 1796923400.101189,
+  "kurier.de/inhalt.bei-speichersdorf-auto-rutscht-mit-fahrerin-in-teich.9ae36a75-4979-4836-8093-f6a28e020a54.html": 1796971879.3976712,
   "kurier.de/inhalt.beschwerde-ueber-nanny-nicky-hilton-loest-mit-hummersalat-anekdote-debatte-aus.72ea208a-7c99-42b8-a3e0-a9a17faf4485.html": 1796936467.0002873,
   "kurier.de/inhalt.bilanz-der-polizei-fast-100-glaetteunfaelle-am-mittwoch-in-oberfranken.1b7efef0-16be-4bd3-bf18-d86c70ec6bed.html": 1796923400.101189,
   "kurier.de/inhalt.bund-foerdert-denkmalschutz-200000-euro-fuer-nemmersdorfs-kirche.8244e603-b38b-4e1a-b7b6-8a400dba69cd.html": 1796923400.101189,
@@ -2222,6 +2281,7 @@
   "kurier.de/inhalt.kalenderblatt-was-geschah-am-11-dezember.c5346952-4bc8-4875-a98e-4d89dc862c77.html": 1796945467.4662688,
   "kurier.de/inhalt.kinderpornografisches-material-herzogin-meghans-vater-plaediert-auf-nicht-schuldig.464069bd-98c5-4841-ac9e-56da7d068989.html": 1796952071.9597964,
   "kurier.de/inhalt.kino-romanze-heated-rivalry-film-fuer-weihnachten-2027-angekuendigt.26a40b9e-60a5-4905-ba4e-e89a520eb168.html": 1796964073.7747564,
+  "kurier.de/inhalt.klimaschutz-umweltminister-schneider-fuer-ausnahmen-beim-emissionshandel.a9b2b1ad-b360-4ccb-bd02-05539315a314.html": 1796971879.3976712,
   "kurier.de/inhalt.kompromiss-mercedes-chefs-verzichten-auf-bis-zu-20-prozent-jahresbonus.3f528622-79ef-44f5-a594-bd110633dd95.html": 1796931073.520181,
   "kurier.de/inhalt.kriminalitaet-dhl-meldet-illegalen-zugriff-auf-interne-systeme.5b951517-ef00-4687-9893-4e3ba1f1eb37.html": 1796927109.923557,
   "kurier.de/inhalt.kulmbach-einschraenkungen-in-der-eku-strasse-bleiben-laenger.12579120-9cc8-41ea-bfd6-07b1e1f6e1e6.html": 1796923400.101189,
@@ -2267,6 +2327,7 @@
   "kurier.de/inhalt.warnung-vor-fehlendem-schutz-rki-standardimpfungen-fuer-kinder-oft-zu-spaet-abgeschlossen.e0596508-09de-472b-8fee-f64f042174f0.html": 1796962266.4653533,
   "kurier.de/inhalt.wegen-reparatur-therme-obernsees-schliesst-fuer-zwei-tage.2aa494f6-8032-470e-8ded-c52441bb73ca.html": 1796923400.101189,
   "kurier.de/inhalt.weihnachtsgeschenke-fast-jeder-dritte-will-weniger-fuer-weihnachten-ausgeben.646c79bb-e0ce-4b69-aaa5-43df2579137b.html": 1796960471.5942388,
+  "kurier.de/inhalt.wetterprognose-schnee-regen-glaette-wo-der-winter-deutschland-trifft.cc6ddc53-5d84-4e13-9634-809f079a2602.html": 1796971879.3976712,
   "kurier.de/inhalt.zollstreit-trump-werden-pause-im-handelsstreit-mit-china-verlaengern.e2c71b21-1cb0-4992-80b6-0b454f1ce1ac.html": 1796923400.101189,
   "landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/arbeiten-an-der-stromversorgung-erforderlich": 1796923369.4246411,
   "landkreis-bayreuth.de/der-landkreis/pressemitteilungen/detail/attraktive-preise-warten": 1796923400.101189,
@@ -2857,7 +2918,7 @@
    }
   },
   "2026-12-11": {
-   "runs": 33,
+   "runs": 34,
    "skipped": [
     {
      "reason": "мелкие спортивные результаты / выездной матч",
@@ -2937,42 +2998,43 @@
      "errors": 0,
      "found": 23,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 19,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Google News: \"Landkreis Bayreuth\"": {
      "errors": 0,
      "found": 11,
      "new": 1,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Google News: Bayreuth": {
-     "errors": 0,
+     "errors": 1,
      "found": 84,
+     "last_error": "HTTPError",
      "new": 14,
-     "runs": 31,
+     "runs": 32,
      "sent": 1
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
@@ -2980,28 +3042,28 @@
      "found": 34,
      "last_error": "HTTPError",
      "new": 1,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
      "errors": 0,
      "found": 29,
      "new": 1,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
@@ -3009,91 +3071,91 @@
      "found": 4,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Nordbayerischer Kurier · /": {
      "errors": 0,
      "found": 40,
-     "new": 3,
-     "runs": 31,
-     "sent": 1
+     "new": 4,
+     "runs": 32,
+     "sent": 2
     },
     "Polizei Oberfranken": {
      "errors": 0,
      "found": 19,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
-     "new": 0,
-     "runs": 31,
-     "sent": 0
+     "new": 1,
+     "runs": 32,
+     "sent": 1
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 9,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 7,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Wiesentbote Bayreuth": {
@@ -3101,32 +3163,32 @@
      "found": 30,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 31,
+     "runs": 32,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 19,
+    "clusters": 21,
     "dup_rules": 1,
-    "sent": 2,
-    "sent_normal": 2,
-    "signals_new": 64,
+    "sent": 4,
+    "sent_normal": 4,
+    "signals_new": 68,
     "skip_editorial": 8,
-    "skip_geo": 40,
+    "skip_geo": 42,
     "skip_old": 13
    }
   }
