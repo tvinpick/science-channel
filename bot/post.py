@@ -33,6 +33,9 @@ def link_address(paragraphs, place, address, maps):
     if not maps:
         return paragraphs, place
     href = html.escape(maps, quote=True)
+    if not STREET.search(address) and not re.search(r"\d", address):
+        # Это просто населённый пункт или учреждение: ссылкой становится строка «📍», а не слово в тексте.
+        return paragraphs, f'<a href="{href}">{place}</a>'
     candidates = [address.strip()] + [m.group(0) for m in STREET.finditer(address)]
     for cand in [c for c in candidates if len(c) >= 4]:
         esc = html.escape(cand, quote=False)

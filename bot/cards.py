@@ -153,16 +153,18 @@ def render_card(spec):
         draw_icon(draw, icon_for(topic, importance), 812, 177, 142, accent)
     title_width = 710
     title = str(spec.get("title", ""))[:400]
+    # Самый крупный шрифт, при котором заголовок помещается: до 3 строк обычным интервалом
+    # или до 4 строк чуть плотнее (длинные немецкие названия не должны делать текст мелким).
     for size in (58, 54, 50, 46, 42, 38, 34):
         face = font(size, True)
         lines = fit_lines(draw, title, face, title_width)
-        if len(lines) <= 3 and (size + 12) * len(lines) <= 202:
+        spacing = size + 12 if len(lines) <= 3 else size + 4
+        if len(lines) <= 4 and spacing * len(lines) <= 202:
             break
-    if len(lines) > 3:
-        lines = lines[:3]
+    if len(lines) > 4:
+        lines = lines[:4]
         lines[-1] = ellipsis(draw, lines[-1] + "…", face, title_width)
-    spacing = size + 12
-    start = 147 + max(0, (190 - spacing * len(lines)) // 2)
+    start = 147 + (190 - spacing * len(lines)) // 2
     for i, line in enumerate(lines):
         draw.text((70, start + i * spacing), line, fill="#ffffff", font=face)
     small = font(28)
