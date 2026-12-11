@@ -74,6 +74,14 @@ importance не выше "major".
 "address":"","event_date":"","valid_until":"","track":false,"story_tag":""}]}"""
 
 
+# Иногда модель вставляет букву из чужого алфавита («автомобиل» с арабской «ل»): такой ответ не берём.
+FOREIGN = re.compile("[\u0590-\u06ff\u0700-\u08ff\u0900-\u0e7f\u10a0-\u10ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
+
+
+def foreign_chars(text):
+    return sorted(set(FOREIGN.findall(text or "")))
+
+
 class Unavailable(RuntimeError):
     pass
 
@@ -104,9 +112,10 @@ class Editor:
                 continue
             for attempt in range(2):
                 try:
-                    if provider == "gemini":
-                        return self._gemini(model, text, instruction)
-                    return self._router(model, text, instruction)
+                    out = (self._gemini if provider == "gemini" else self._router)(model, text, instruction)
+                    if foreign_chars(out):
+                        raise ValueError("чужие символы в ответе")
+                    return out
                 except Retry as exc:
                     last = f"{model}: {exc}"
                     time.sleep(exc.wait)
@@ -140,6 +149,9 @@ class Editor:
                     rows = result.get("items") if isinstance(result, dict) else None
                     if not isinstance(rows, list):
                         raise ValueError("нет items")
+                    bad = foreign_chars(json.dumps(rows, ensure_ascii=False))
+                    if bad:
+                        raise ValueError("чужие символы в ответе: " + "".join(bad))
                     self.used = model
                     log(f"ИИ {model}: обработано {len(rows)} из {len(items)}")
                     return {str(r.get("id")): r for r in rows if isinstance(r, dict)}

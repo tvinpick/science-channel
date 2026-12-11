@@ -550,3 +550,17 @@ class Editorial(unittest.TestCase):
     def test_closure_not_major_by_rules(self):
         self.assertEqual(events.rule_importance("Amt für Ernährung am 15. Dezember geschlossen"), "normal")
         self.assertEqual(events.rule_importance("Galeria Bayreuth vor dem Aus"), "major")
+
+
+class AiGuards(unittest.TestCase):
+    def test_foreign_letters_rejected_and_retried(self):
+        import json
+        from bot import ai
+        ed = ai.Editor()
+        ed.gemini_key, ed.gemini_models, ed.router_key, ed.router_models = "k", ["m1", "m2"], "", []
+        answers = iter([json.dumps({"items": [{"id": "c0", "title": "уберите автомобиل"}]}),
+                        json.dumps({"items": [{"id": "c0", "title": "уберите автомобиль"}]})])
+        with mock.patch.object(ed, "_gemini", side_effect=lambda *a, **k: next(answers)):
+            out = ed.edit([{"id": "c0"}], {})
+        self.assertEqual(out["c0"]["title"], "уберите автомобиль")
+        self.assertEqual(ai.foreign_chars("Königsallee, Café, Gemeinsam"), [])
