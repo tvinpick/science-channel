@@ -87,6 +87,25 @@ class Editor:
         self.used = ""
         self.deadline = time.monotonic() + 480  # не больше 8 минут на ИИ за запуск
 
+    def raw(self, instruction, text):
+        """Свободный запрос (рубрики): та же цепочка моделей, ответ — строка JSON."""
+        last = "нет доступных моделей"
+        for provider, model in [("gemini", m) for m in self.gemini_models] + [("router", m) for m in self.router_models]:
+            if (provider == "gemini" and not self.gemini_key) or (provider == "router" and not self.router_key):
+                continue
+            for attempt in range(2):
+                try:
+                    if provider == "gemini":
+                        return self._gemini(model, text, instruction)
+                    return self._router(model, text, instruction)
+                except Retry as exc:
+                    last = f"{model}: {exc}"
+                    time.sleep(exc.wait)
+                except Exception as exc:  # noqa: BLE001
+                    last = f"{model}: {type(exc).__name__}"
+                    break
+        raise Unavailable(last)
+
     def describe(self):
         g = ", ".join(self.gemini_models) if self.gemini_key and self.gemini_models else "выключен"
         r = ", ".join(self.router_models) if self.router_key else "нет ключа"
@@ -130,11 +149,11 @@ class Editor:
                         break  # повреждённый ответ: одна повторная попытка на той же модели
         raise Unavailable(last)
 
-    def _gemini(self, model, text):
+    def _gemini(self, model, text, instruction=INSTRUCTION):
         r = requests.post(
             f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
             headers={"x-goog-api-key": self.gemini_key},
-            json={"system_instruction": {"parts": [{"text": INSTRUCTION}]},
+            json={"system_instruction": {"parts": [{"text": instruction}]},
                   "contents": [{"role": "user", "parts": [{"text": text}]}],
                   "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2,
                                        "maxOutputTokens": 8192}},
@@ -155,13 +174,13 @@ class Editor:
             raise ValueError("ответ оборван: " + str(cand.get("finishReason")))
         return "".join(p.get("text", "") for p in cand["content"]["parts"] if not p.get("thought"))
 
-    def _router(self, model, text):
+    def _router(self, model, text, instruction=INSTRUCTION):
         r = requests.post(
             "https://openrouter.ai/api/v1/chat/completions",
             headers={"Authorization": "Bearer " + self.router_key, "X-Title": "Bayreuth24"},
             json={"model": model, "temperature": 0.2, "max_tokens": 12000,
                   "reasoning": {"effort": "low", "exclude": True},
-                  "messages": [{"role": "system", "content": INSTRUCTION},
+                  "messages": [{"role": "system", "content": instruction},
                                {"role": "user", "content": text}]},
             timeout=(6, 75))
         if r.status_code in (500, 502, 503):

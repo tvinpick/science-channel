@@ -31,6 +31,10 @@ def main(mode):
         tg.process_buttons()
         evening(tg, state, test=True)
         return
+    if mode == "rubrics-test":
+        safe(afisha, tg, state, True)
+        safe(fuel, tg, state, True)
+        return
     if not dry:
         tg.process_buttons()
         safe(check_alerts, tg, state)
@@ -45,6 +49,8 @@ def main(mode):
         safe(morning, tg, state)
     if mode == "evening" or (mode == "news" and now.time() >= dt.time(20, 0)):
         safe(evening, tg, state)
+    if mode == "news" and dt.time(17, 0) <= now.time() < dt.time(21, 0):
+        safe(fuel, tg, state)
     if not dry:
         tg.process_buttons()
         store.save(state)
@@ -382,6 +388,50 @@ def morning(tg, state):
     tg.draft(short_id("weather", day), text, png, post.public_buttons("https://open-meteo.com/"))
     state["flags"]["weather"] = day
     log("Прогноз погоды в предложку")
+    if local_now().weekday() == 4:
+        safe(afisha, tg, state)
+
+
+def afisha(tg, state, test=False):
+    """Пятница утром: афиша на пятницу–воскресенье."""
+    from bot import extras
+    today = local_now().date()
+    if not test and state["flags"].get("afisha") == today.isoformat():
+        return
+    start, end = extras.weekend(today)
+    text, png = extras.afisha_post(extras.load_events(start, end), start, end)
+    if text is None:
+        log("Афиша: событий не найдено")
+        return
+    if test:
+        tg.draft("afisha-test", "🧪 ТЕСТ — не публиковать\n\n" + text, png, [], approve=False)
+        return
+    tg.draft(short_id("afisha", today.isoformat()), text, png,
+             post.public_buttons("https://www.bayreuth-tourismus.de/eventkalender/"))
+    state["flags"]["afisha"] = today.isoformat()
+    log("Афиша выходных в предложку")
+
+
+def fuel(tg, state, test=False):
+    """Вечером: самые дешёвые АЗС Байройта (нужен бесплатный ключ Tankerkönig)."""
+    from bot import extras
+    key = env("TANKERKOENIG_API_KEY")
+    today = local_now().date().isoformat()
+    if not key:
+        if test:
+            tg.note("🧪 Цены на топливо: нет ключа TANKERKOENIG_API_KEY в секретах GitHub.")
+        return
+    if not test and state["flags"].get("fuel") == today:
+        return
+    text, png = extras.fuel_post(extras.fuel_prices(key))
+    if text is None:
+        return
+    if test:
+        tg.draft("fuel-test", "🧪 ТЕСТ — не публиковать\n\n" + text, png, [], approve=False)
+        return
+    tg.draft(short_id("fuel", today), text, png, [])
+    state["flags"]["fuel"] = today
+    log("Цены на топливо в предложку")
 
 
 GROUPS = {"police": "Происшествия", "fire": "Происшествия", "alerts": "Происшествия",
@@ -474,6 +524,6 @@ def report(tg, state, published):
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else env("RUN_MODE", "news")
-    if mode not in ("news", "buttons", "morning", "evening", "test", "preview", "digest-test"):
+    if mode not in ("news", "buttons", "morning", "evening", "test", "preview", "digest-test", "rubrics-test"):
         raise SystemExit("Неизвестный режим " + mode)
     main(mode)

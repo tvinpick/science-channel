@@ -432,3 +432,55 @@ class Stories(unittest.TestCase):
 
 def time_ago(days):
     return dt.datetime.now().timestamp() - days * 86400
+
+
+class Rubrics(unittest.TestCase):
+    def rows(self):
+        import json
+        return json.loads(raw("events_weekend"))["values"]
+
+    def test_afisha_filters_courses_and_cancelled(self):
+        from bot import extras
+        titles = [e["title"] for e in extras.candidates(self.rows())]
+        self.assertIn("Krampus und Hexenlauf", titles)
+        self.assertFalse(any("ENTFÄLLT" in t or "Kursstart" in t or "Fitnesskurs" in t for t in titles))
+        self.assertEqual(len(titles), len(set(titles)))
+
+    def test_afisha_post_with_and_without_ai(self):
+        import json
+        from bot import extras
+        from bot.ai import Unavailable
+
+        class Down:
+            def raw(self, *_):
+                raise Unavailable("503")
+
+        start, end = dt.date(2026, 12, 11), dt.date(2026, 12, 13)
+        text, png = extras.afisha_post(self.rows(), start, end, editor=Down())
+        self.assertIn("Афиша выходных: 11–13 декабря", text)
+        self.assertIn("<b>Пятница, 11 декабря</b>", text)
+        self.assertIn("region-bayreuth.de/veranstaltung/", text)
+        self.assertLessEqual(post.visible(text), post.CAPTION_LIMIT)
+        self.assertTrue(png.startswith(b"\x89PNG"))
+        ev = extras.candidates(self.rows())
+        krampus = next(e for e in ev if e["title"] == "Krampus und Hexenlauf")
+
+        class Ed:
+            def raw(self, *_):
+                return json.dumps({"items": [{"id": krampus["id"], "title_ru": "Шествие крампусов и ведьм",
+                                              "note": "зимнее шествие"}] * 1 + [{"id": e["id"], "title_ru": e["title"], "note": ""} for e in ev[:3]]})
+
+        text, _ = extras.afisha_post(self.rows(), start, end, editor=Ed())
+        self.assertIn(">Шествие крампусов и ведьм</a> (зимнее шествие, Stadtparkett Bayreuth) · бесплатно", text)
+
+    def test_fuel_post(self):
+        from bot import extras
+        st = [{"brand": b, "street": "Nürnberger Str.", "houseNumber": str(i), "postCode": 95448, "place": "Bayreuth",
+               "isOpen": True, "e5": 1.8 - i / 100, "e10": 1.74 - i / 100, "diesel": 1.66 - i / 100, "dist": i}
+              for i, b in enumerate(["ARAL", "JET", "Shell", "Total"])]
+        text, png = extras.fuel_post(st, now=dt.datetime(2026, 12, 11, 17, 5, tzinfo=TZ))
+        self.assertIn("цены на 17:05", text)
+        self.assertIn("1,630 € — Total", text)
+        self.assertIn("google.com/maps", text)
+        self.assertLessEqual(post.visible(text), post.CAPTION_LIMIT)
+        self.assertIsNone(extras.fuel_post(st[:2])[0])
