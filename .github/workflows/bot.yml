@@ -6,7 +6,7 @@ on:
       mode:
         description: "news = поиск новостей, buttons = только кнопки, morning = прогноз, evening = итоги и отчёт, test = проверка с отправкой в личку без кнопок"
         type: choice
-        options: [news, buttons, morning, evening, test, digest-test, rubrics-test]
+        options: [news, buttons, morning, evening, test, digest-test, rubrics-test, alerts-resend]
         default: news
   schedule:
     # Запасной таймер GitHub (часто опаздывает или пропускает). Основной — Cloudflare Worker.

@@ -484,3 +484,40 @@ class Rubrics(unittest.TestCase):
         self.assertIn("google.com/maps", text)
         self.assertLessEqual(post.visible(text), post.CAPTION_LIMIT)
         self.assertIsNone(extras.fuel_post(st[:2])[0])
+
+
+class AlertsRu(unittest.TestCase):
+    alert = {"headline": "Hochwasserwarnung vor Ausuferungen und Überschwemmungen", "severity": "minor",
+             "url": "https://warnung.bund.de/meldungen/x", "source": "Wasserwirtschaftsamt Weiden",
+             "description": "Es kommt zu Ausuferungen am Roten Main.", "instruction": "Meiden Sie Ufer.",
+             "areas": ["Landkreis Bayreuth"]}
+
+    def test_without_ai_title_is_russian(self):
+        from bot import alerts_ru
+        from bot.ai import Unavailable
+
+        class Down:
+            def raw(self, *_):
+                raise Unavailable("x")
+
+        text, title = alerts_ru.render([self.alert], editor=Down(),
+                                       severity={"minor": ("Информация об опасности", 3)})
+        self.assertEqual(title, "Угроза паводка: Возможны подтопления")
+        self.assertTrue(text.startswith("⚠️ <b>Угроза паводка"))
+        self.assertIn("Оригинал: <i>Hochwasserwarnung", text)
+
+    def test_with_ai(self):
+        import json
+        from bot import alerts_ru
+
+        class Ed:
+            def raw(self, *_):
+                return json.dumps({"title": "Угроза паводка: возможны подтопления",
+                                   "what": "Реки могут выйти из берегов, в том числе Roter Main.",
+                                   "advice": ["Держитесь подальше от берегов"]})
+
+        text, title = alerts_ru.render([self.alert], editor=Ed(), severity={"minor": ("Информация об опасности", 3)},
+                                       region_text=lambda a: "район Байройт", short_period=lambda a: "до 11.12, 21:00")
+        self.assertIn("<b>Что делать:</b>\n• Держитесь подальше от берегов", text)
+        self.assertIn('🟡 Информация об опасности · 📍 <a href="https://warnung.bund.de/meldungen/x">район Байройт</a>', text)
+        self.assertLessEqual(post.visible(text), post.CAPTION_LIMIT)

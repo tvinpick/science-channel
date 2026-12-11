@@ -31,6 +31,10 @@ def main(mode):
         tg.process_buttons()
         evening(tg, state, test=True)
         return
+    if mode == "alerts-resend":
+        safe(check_alerts, tg, state, True)
+        store.save(state)
+        return
     if mode == "rubrics-test":
         safe(afisha, tg, state, True)
         safe(fuel, tg, state, True)
@@ -350,18 +354,21 @@ def restore_queue(state, stats):
 
 # ---------- предупреждения NINA/DWD ----------
 
-def check_alerts(tg, state):
-    from bot.alerts import SEVERITY, group_alerts, hazard, render_group, scan_alerts, semantic_key
-    from bot.cards import alert_card, render_card
+def check_alerts(tg, state, resend=False):
+    from bot import alerts_ru
+    from bot.alerts import SEVERITY, group_alerts, region_text, scan_alerts, semantic_key, short_period
+    from bot.cards import card_spec, render_card
     alerts, _complete = scan_alerts()
     memory = state["alerts"]
     now = time.time()
     memory["signatures"] = {k: v for k, v in memory.get("signatures", {}).items() if v > now - 30 * 86400}
     fresh = [a for a in alerts if a.get("kind") == "alert"
-             and semantic_key(a) not in memory["signatures"] and a["expires"].timestamp() > now]
+             and (resend or semantic_key(a) not in memory["signatures"]) and a["expires"].timestamp() > now]
     for group in group_alerts(fresh):
-        text, _ = render_group(group)
-        png = render_card(alert_card(group, "", hazard, SEVERITY))
+        text, title = alerts_ru.render(group, severity=SEVERITY, region_text=region_text, short_period=short_period)
+        rank = min(SEVERITY[a["severity"]][1] for a in group)
+        png = render_card(card_spec("alerts", "urgent" if rank <= 1 else "major" if rank == 2 else "normal",
+                                    title, "Байройт и район · точная зона по ссылке", "", "Официальное предупреждение"))
         did = short_id(*sorted(semantic_key(a) for a in group))
         tg.draft(did, text, png, post.public_buttons(group[0]["url"]))
         for a in group:
@@ -524,6 +531,6 @@ def report(tg, state, published):
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else env("RUN_MODE", "news")
-    if mode not in ("news", "buttons", "morning", "evening", "test", "preview", "digest-test", "rubrics-test"):
+    if mode not in ("news", "buttons", "morning", "evening", "test", "preview", "digest-test", "rubrics-test", "alerts-resend"):
         raise SystemExit("Неизвестный режим " + mode)
     main(mode)
