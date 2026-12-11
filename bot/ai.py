@@ -118,9 +118,14 @@ class Editor:
                     return out
                 except Retry as exc:
                     last = f"{model}: {exc}"
+                    print("ИИ (рубрика)", last, flush=True)
                     time.sleep(exc.wait)
+                except ValueError as exc:
+                    last = f"{model}: {exc}"
+                    print("ИИ (рубрика)", last, flush=True)
                 except Exception as exc:  # noqa: BLE001
-                    last = f"{model}: {type(exc).__name__}"
+                    last = f"{model}: {type(exc).__name__} {str(exc)[:120]}"
+                    print("ИИ (рубрика)", last, flush=True)
                     break
         raise Unavailable(last)
 

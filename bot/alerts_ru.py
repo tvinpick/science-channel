@@ -47,11 +47,13 @@ def russian(alert, editor=None):
             "source": alert.get("source", "")}
     try:
         out = parse_json((editor or Editor()).raw(PROMPT, json.dumps(data, ensure_ascii=False)))
+        if not (isinstance(out, dict) and out.get("title")):
+            print("Предупреждение: ИИ вернул ответ без заголовка", flush=True)
         if isinstance(out, dict) and out.get("title"):
             advice = [str(a)[:160] for a in out.get("advice", []) if str(a).strip()][:3]
             return {"title": str(out["title"])[:70], "what": str(out.get("what") or "")[:500], "advice": advice, "ai": True}
-    except (Unavailable, ValueError, AttributeError):
-        pass
+    except (Unavailable, ValueError, AttributeError) as exc:
+        print("Предупреждение без ИИ, по словарю:", type(exc).__name__, str(exc)[:200], flush=True)
     return {"title": fallback_title(alert["headline"]), "what": "", "advice": [], "ai": False}
 
 
