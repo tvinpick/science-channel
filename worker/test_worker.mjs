@@ -53,3 +53,41 @@ calls.length = 0;
 await onCallback(env, { id: "q3", from: { id: 13 }, data: "pub:zzz", message: msg });
 assert.ok(!calls.some(c => c.url.endsWith("/copyMessage")), "stranger cannot publish");
 console.log("worker tests: ok");
+
+// ---- предложка ----
+import { onMessage } from "./worker.js";
+calls.length = 0;
+let copyId = 500;
+globalThis.fetch = async (url, opts = {}) => {
+  calls.push({ url: String(url), body: opts.body });
+  const method = String(url).split("/").pop();
+  const result = method === "copyMessage" ? { message_id: copyId++ } : method === "sendMessage" ? { message_id: 900 } : true;
+  return Response.json({ ok: true, result });
+};
+const reader = { chat: { id: 777, type: "private" }, from: { id: 777, first_name: "Анна", username: "anna" }, message_id: 3, text: "Авария на Königsallee" };
+await onMessage(env, reader);
+const sent = calls.map(c => [c.url.split("/").pop(), JSON.parse(c.body || "{}")]);
+assert.ok(sent[0][1].text.includes("Предложка") && sent[0][1].text.includes("@anna"));
+assert.equal(sent[1][0], "copyMessage");
+assert.equal(sent[1][1].reply_markup.inline_keyboard[0][0].callback_data, "tip:777:3");
+assert.ok(sent.some(([m, b]) => m === "sendMessage" && b.chat_id === 777), "reader gets thanks");
+assert.equal(await env.KV.get("tipmsg:500"), "777");
+// ответ редактора уходит читателю
+calls.length = 0;
+await onMessage(env, { chat: { id: 42, type: "private" }, message_id: 10, text: "Спасибо, где именно?", reply_to_message: { message_id: 500 } });
+const relay = calls.find(c => c.url.endsWith("/copyMessage"));
+assert.equal(JSON.parse(relay.body).chat_id, "777");
+// публикация предложки в канал
+calls.length = 0;
+await onCallback(env, { id: "q9", from: { id: 42 }, data: "tip:777:3", message: { chat: { id: 42 }, message_id: 500, text: "Авария на Königsallee" } });
+const pub = calls.find(c => c.url.endsWith("/sendMessage"));
+assert.equal(JSON.parse(pub.body).chat_id, "@Bayreuth24");
+assert.ok(JSON.parse(pub.body).text.includes("#ОтЧитателей"));
+calls.length = 0;
+await onCallback(env, { id: "q10", from: { id: 42 }, data: "tip:777:3", message: { chat: { id: 42 }, message_id: 500, text: "x" } });
+assert.ok(!calls.some(c => c.url.endsWith("/sendMessage")), "no double publish");
+// альбом: заголовок один раз
+calls.length = 0;
+for (const id of [20, 21]) await onMessage(env, { chat: { id: 888, type: "private" }, from: { id: 888 }, message_id: id, media_group_id: "g1", photo: [{}] });
+assert.equal(calls.filter(c => c.url.endsWith("/sendMessage") && JSON.parse(c.body).text.includes("Предложка")).length, 1);
+console.log("tips tests: ok");

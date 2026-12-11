@@ -2,6 +2,7 @@
 // 1) Каждые 10 минут проверяет ленты новостей и запускает редакцию на GitHub только когда есть новое
 //    (и не реже раза в 2 часа), а также утренний прогноз и вечерние итоги по времени Берлина.
 // 2) Мгновенно обрабатывает кнопки «В канал» / «Отклонить» в личке бота.
+// 3) Предложка: читатели пишут боту, сообщения приходят редактору; ответ редактора уходит читателю.
 // Секреты (Settings → Variables and Secrets): TELEGRAM_BOT_TOKEN, ADMIN_CHAT_ID, GITHUB_TOKEN, WEBHOOK_SECRET.
 // Переменные: REPO (tvinpick/science-channel), CHANNEL (@Bayreuth24). Привязка KV: KV.
 
@@ -122,6 +123,78 @@ async function recordPublished(env, row) {
   }
 }
 
+function esc(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+const TIP_FOOTER = "\n\n📨 Прислал читатель\n#Байройт24 #ОтЧитателей";
+
+export async function onMessage(env, m) {
+  if (!m.chat || m.chat.type !== "private") return;
+  const admin = String(env.ADMIN_CHAT_ID);
+  // Редактор отвечает (Reply) на сообщение читателя — ответ уходит читателю от имени бота.
+  if (String(m.chat.id) === admin) {
+    const target = m.reply_to_message && (await env.KV.get("tipmsg:" + m.reply_to_message.message_id));
+    if (!target) return;
+    await tg(env, "copyMessage", { chat_id: target, from_chat_id: m.chat.id, message_id: m.message_id });
+    await tg(env, "sendMessage", { chat_id: admin, text: "✅ Ответ отправлен читателю",
+                                   reply_parameters: { message_id: m.message_id } });
+    return;
+  }
+  const user = m.from || {};
+  if (m.text && m.text.startsWith("/start")) {
+    await tg(env, "sendMessage", { chat_id: m.chat.id, parse_mode: "HTML", text:
+      "Привет! 👋 Это бот канала «Байройт 24» — новости Байройта и района на русском.\n\n" +
+      "📸 Видели что-то важное — аварию, перекрытие, пожар, интересное событие? Пришлите сюда фото, видео " +
+      "или пару слов: <b>что, где и когда</b>. Редакция посмотрит, самое важное попадёт в канал.\n\n" +
+      "Ваше имя в канале не публикуется." });
+    return;
+  }
+  // Защита от спама: не больше 30 сообщений в час от одного человека.
+  const rateKey = "rate:" + user.id + ":" + Math.floor(Date.now() / 3600e3);
+  const count = Number((await env.KV.get(rateKey)) || 0) + 1;
+  await env.KV.put(rateKey, String(count), { expirationTtl: 7200 });
+  if (count > 30) return;
+  const album = m.media_group_id && (await env.KV.get("album:" + m.media_group_id));
+  if (!album) {
+    const who = [user.first_name, user.last_name].filter(Boolean).join(" ") || "без имени";
+    const nick = user.username ? " @" + user.username : "";
+    await tg(env, "sendMessage", { chat_id: admin, parse_mode: "HTML", text:
+      `📨 <b>Предложка</b> от ${esc(who)}${esc(nick)} (id ${user.id})\nЧтобы ответить — нажми «Ответить» на сообщении ниже.` });
+    if (m.media_group_id) await env.KV.put("album:" + m.media_group_id, "1", { expirationTtl: 3600 });
+  }
+  const copy = await tg(env, "copyMessage", { chat_id: admin, from_chat_id: m.chat.id, message_id: m.message_id,
+    reply_markup: { inline_keyboard: [[{ text: "📢 В канал", callback_data: "tip:" + m.chat.id + ":" + m.message_id },
+                                       { text: "✖️ Скрыть", callback_data: "tipx:0" }]] } });
+  await env.KV.put("tipmsg:" + copy.message_id, String(m.chat.id), { expirationTtl: 30 * 86400 });
+  const ackKey = "ack:" + user.id;
+  if (!(await env.KV.get(ackKey))) {
+    await tg(env, "sendMessage", { chat_id: m.chat.id, text: "Спасибо! Сообщение передано редакции «Байройт 24» 🙌" });
+    await env.KV.put(ackKey, "1", { expirationTtl: 600 });
+  }
+}
+
+async function publishTip(env, q, msg, data) {
+  // Копия сообщения читателя в канал с подписью «Прислал читатель».
+  if (await env.KV.get("tippub:" + data)) {
+    await tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Уже в канале" });
+    return;
+  }
+  const channel = env.CHANNEL || "@Bayreuth24";
+  let res;
+  if (msg.text) {
+    res = await tg(env, "sendMessage", { chat_id: channel, text: msg.text + TIP_FOOTER });
+  } else {
+    res = await tg(env, "copyMessage", { chat_id: channel, from_chat_id: msg.chat.id, message_id: msg.message_id,
+                                         caption: ((msg.caption || "").trim() + TIP_FOOTER).trim() });
+  }
+  const link = `https://t.me/${channel.replace("@", "")}/${res.message_id}`;
+  await env.KV.put("tippub:" + data, link, { expirationTtl: 30 * 86400 });
+  await tg(env, "editMessageReplyMarkup", { chat_id: msg.chat.id, message_id: msg.message_id,
+    reply_markup: { inline_keyboard: [[{ text: "✅ Опубликовано — открыть", url: link }]] } });
+  await tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Опубликовано" });
+}
+
 export async function onCallback(env, q) {
   const msg = q.message || {};
   const data = q.data || "";
@@ -130,6 +203,13 @@ export async function onCallback(env, q) {
     return;
   }
   const [action, id] = data.split(/:(.*)/s);
+  if (action === "tip") return publishTip(env, q, msg, data);
+  if (action === "tipx") {
+    await tg(env, "editMessageReplyMarkup", { chat_id: msg.chat.id, message_id: msg.message_id,
+                                              reply_markup: { inline_keyboard: [] } });
+    await tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Скрыто" });
+    return;
+  }
   const markup = (msg.reply_markup && msg.reply_markup.inline_keyboard) || [];
   const publicRows = markup.filter(row => row.every(b => b.url));
   if (action === "pub") {
@@ -176,7 +256,10 @@ export default {
     if (url.pathname === "/telegram" && request.method === "POST") {
       if (request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) return new Response("no", { status: 403 });
       const update = await request.json();
-      if (update.callback_query) await onCallback(env, update.callback_query);
+      try {
+        if (update.callback_query) await onCallback(env, update.callback_query);
+        if (update.message) await onMessage(env, update.message);
+      } catch (e) { console.log("update failed", String(e)); }
       return new Response("ok");
     }
     if (url.searchParams.get("key") !== env.WEBHOOK_SECRET) return new Response("Байройт 24", { status: 404 });
@@ -185,7 +268,7 @@ export default {
       const res = off
         ? await tg(env, "deleteWebhook", { drop_pending_updates: false })
         : await tg(env, "setWebhook", { url: `${url.origin}/telegram`, secret_token: env.WEBHOOK_SECRET,
-                                         allowed_updates: ["callback_query"], drop_pending_updates: false });
+                                         allowed_updates: ["callback_query", "message"], drop_pending_updates: false });
       return Response.json({ ok: true, webhook: off ? "выключен" : "включён", result: res });
     }
     if (url.pathname === "/run") {
@@ -194,7 +277,8 @@ export default {
     }
     if (url.pathname === "/status") {
       const info = await tg(env, "getWebhookInfo", {});
-      return Response.json({ last_news: new Date(Number((await env.KV.get("last_news")) || 0)).toISOString(),
+      const me = await tg(env, "getMe", {});
+      return Response.json({ bot: "@" + me.username, last_news: new Date(Number((await env.KV.get("last_news")) || 0)).toISOString(),
                              webhook: info.url ? "включён" : "выключен", pending: info.pending_update_count,
                              last_error: info.last_error_message || null });
     }
