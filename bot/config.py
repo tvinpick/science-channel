@@ -124,7 +124,7 @@ MAJOR = re.compile(
     r"schwer verletzt|schwerverletzt|lebensgefahr|zugunfall|personenschaden|vermisst|"
     r"todlich|tot aufgefunden|leiche|uberfall|"
     r"\bbrand\b|\bfeuer\b|in flammen|vollbrand|\w+brand\b|massenkarambolage|unfall.{0,30}(a9|a70|b2|b22|b85|b303)|"
-    r"glatteis|blitzeis|unwetter|orkan|streik|insolvenz|schliessung|schliesst|geschlossen|vor dem aus|"
+    r"glatteis|blitzeis|unwetter|orkan|streik|insolvenz|vor dem aus|"
     r"fahrplanwechsel|umleitung|zugausfall|bahnstrecke|schienenersatz", re.I)
 # То, что точно не надо предлагать.
 SKIP = re.compile(

@@ -55,8 +55,16 @@ def story_hashtag(tag):
     return "#" + tag[:30] if len(tag) >= 3 and not tag.isdigit() else ""
 
 
+def drop_current_year(text, year):
+    """«15 декабря 2026 года» → «15 декабря» для текущего года."""
+    return re.sub(r"(\d{1,2}\s+[а-яё]+)\s+" + str(year) + r"(?:\s+года|\s+г\.)?", r"\1", text)
+
+
 def compose(item, source_name, source_url, published, update_link="", address="", maps=""):
     """Собрать подпись; укорачивать по абзацам, чтобы карточка всегда оставалась."""
+    year = dt.datetime.now(TZ).year
+    item = dict(item, title=drop_current_year(item["title"], year),
+                paragraphs=[drop_current_year(p, year) for p in item["paragraphs"]])
     cat = item["category"]
     title = item["title"].strip().rstrip(".")
     head = f"{EMOJI.get(cat, '📰')} <b>{html.escape(title)}</b>"

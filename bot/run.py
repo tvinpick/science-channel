@@ -8,7 +8,7 @@ import traceback
 from bot import article, config, events, post, sources, store
 from bot.ai import Editor, Unavailable
 from bot.tg import Telegram, load_published
-from bot.util import TZ, env, local_now, log, short_id
+from bot.util import TZ, env, fold, local_now, log, short_id
 
 BATCH = 8
 MAX_CLUSTERS = 24
@@ -241,6 +241,9 @@ def handle(tg, state, stats, c, p, art, r, model, dry):
           "title_de": title_de, "urls": [x["url"] for x in c["leads"]][:6], "status": "skipped"}
     decision = r.get("decision")
     importance = r.get("importance") if r.get("importance") in events.RANK else "normal"
+    # Гибель на путях — не «срочно» для читателей (сдержанность, как в Pressekodex).
+    if importance == "urgent" and not config.URGENT.search(fold(title_de + " " + art["text"][:600])):
+        importance = "major"
     # ИИ не может занизить важность, найденную правилами.
     if events.RANK[c["importance"]] < events.RANK[importance]:
         importance = c["importance"] if decision == "publish" else importance

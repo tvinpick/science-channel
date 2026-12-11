@@ -535,3 +535,18 @@ class Weather(unittest.TestCase):
         text = render_forecast(data, dt.datetime(2026, 12, 11, 6, 30, tzinfo=TZ))
         self.assertIn("Временами небольшой дождь. <b>+1°…+3°C</b>", text)
         self.assertIn("Ночью до +7°C, днём прохладнее.", text)
+
+
+class Editorial(unittest.TestCase):
+    def test_current_year_removed(self):
+        item = {"title": "Терма закрыта 14 декабря 2026 года", "category": "city", "importance": "normal",
+                "place": "Байройт", "paragraphs": ["С 1 января 2027 года и до 15 декабря 2026 г. всё."]}
+        year = dt.datetime.now(TZ).year
+        text = post.compose(dict(item, title=f"Терма закрыта 14 декабря {year} года",
+                                 paragraphs=[f"До 15 декабря {year} г. и с 1 января {year + 1} года."]), "S", "https://x.de", None)
+        self.assertIn("Терма закрыта 14 декабря</b>", text)
+        self.assertIn(f"До 15 декабря и с 1 января {year + 1} года.", text)
+
+    def test_closure_not_major_by_rules(self):
+        self.assertEqual(events.rule_importance("Amt für Ernährung am 15. Dezember geschlossen"), "normal")
+        self.assertEqual(events.rule_importance("Galeria Bayreuth vor dem Aus"), "major")
