@@ -370,3 +370,65 @@ class Buttons(unittest.TestCase):
             calls.clear()
             bot.handle({"id": "q2", "from": {"id": 42}, "data": "pub:abc", "message": msg})
             self.assertNotIn("copyMessage", [m for m, _ in calls])
+
+
+class Stories(unittest.TestCase):
+    def run_update(self, prev_published):
+        from bot import run
+        state = store.empty()
+        state["flags"]["started"] = "x"
+        old = time_ago(days=4)
+        state["events"].append({"id": "gal1", "ts": old, "status": "proposed", "title_ru": "Galeria под угрозой",
+                                "title_de": "Galeria Bayreuth vor dem Aus", "tokens": ["galeria", "dem"],
+                                "story_tag": "GaleriaBayreuth", "track": True})
+        published = [{"id": "gal1", "title": "🏛 Galeria под угрозой", "link": "https://t.me/Bayreuth24/40", "ts": old}] \
+            if prev_published else []
+        stats = store.Stats(state)
+        when = dt.datetime.now(TZ) - dt.timedelta(hours=1)
+        leads = [sources.lead("Google News", "gnews", "https://news.google.com/rss/articles/G2",
+                              "Galeria Bayreuth: Schließung zum 31. Januar besiegelt", "", when, True,
+                              publisher="Kurier", channel="g")]
+        art = {"url": "https://www.kurier.de/g2", "text": "Die Galeria-Filiale in Bayreuth schließt am 31. Januar. " * 6,
+               "published": when, "paywall": False, "host": "kurier.de"}
+        seen_ctx = {}
+
+        class Ed:
+            used = "fake"
+
+            def describe(self):
+                return "fake"
+
+            def edit(self, items, ctx):
+                seen_ctx.update(ctx)
+                return {it["id"]: {"decision": "publish", "is_update": True, "duplicate_of": "gal1",
+                                   "newsworthiness": 4, "importance": "major", "category": "city",
+                                   "place": "Байройт", "title": "Galeria в Байройте закроется 31 января",
+                                   "paragraphs": ["Филиал закроется **31 января**."], "track": True,
+                                   "story_tag": "Galeria"} for it in items}
+
+        tg = FakeTG()
+        with mock.patch("bot.run.load_published", return_value=published), \
+                mock.patch.object(sources, "collect", return_value=leads), \
+                mock.patch("bot.article.original", return_value=art), mock.patch.object(run, "Editor", Ed):
+            run.sync_archive(state)
+            run.run_news(tg, state, stats, dry=False)
+        return tg, seen_ctx
+
+    def test_update_links_previous_post_and_keeps_story_tag(self):
+        tg, ctx = self.run_update(prev_published=True)
+        text = tg.drafts[0][1]
+        self.assertTrue(text.startswith("🔄 <b>Обновление.</b>"))
+        self.assertIn('⬅️ <a href="https://t.me/Bayreuth24/40">Предыдущая новость по теме</a>', text)
+        self.assertTrue(text.endswith("#Байройт24 #Город #GaleriaBayreuth"))
+        self.assertTrue(any(x.get("published") and x["id"] == "gal1" for x in ctx["possible_duplicates_all"]))
+
+    def test_update_of_unpublished_story_is_plain_news(self):
+        tg, _ = self.run_update(prev_published=False)
+        text = tg.drafts[0][1]
+        self.assertFalse(text.startswith("🔄"))
+        self.assertNotIn("Предыдущая новость", text)
+        self.assertIn("#Galeria", text)
+
+
+def time_ago(days):
+    return dt.datetime.now().timestamp() - days * 86400

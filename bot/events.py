@@ -115,7 +115,8 @@ def triage(leads, state, stats, fresh_start_hours=None):
             s = similarity(c["tokens"], set(e.get("tokens", [])))
             if s > score:
                 best, score = e, s
-        if best is not None and score >= 0.75:
+        extra = c["tokens"] - set(best.get("tokens", [])) if best is not None else set()
+        if best is not None and score >= 0.75 and len(extra) < 2:
             best.setdefault("urls", []).extend(r["url"] for r in c["leads"][:3])
             best["urls"] = best["urls"][-10:]
             stats.stage("dup_rules")

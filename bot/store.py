@@ -9,12 +9,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PATH = ROOT / "state" / "bot.json"
 KEEP_SEEN_DAYS = 14
 KEEP_EVENTS_DAYS = 10
+KEEP_STORY_DAYS = 35  # опубликованные истории помним дольше, чтобы связывать продолжения
 KEEP_STATS_DAYS = 14
 
 
 def empty():
     return {"version": 1, "seen": {}, "events": [], "queue": [], "flags": {}, "stats": {},
-            "alerts": {"seen": {}, "signatures": {}}, "tg_offset": 0, "health": {}}
+            "alerts": {"seen": {}, "signatures": {}}, "tg_offset": 0, "health": {}, "archive": []}
 
 
 def load():
@@ -39,7 +40,9 @@ def load():
 def save(state):
     cut = time.time()
     state["seen"] = {k: v for k, v in state["seen"].items() if v > cut - KEEP_SEEN_DAYS * 86400}
-    state["events"] = [e for e in state["events"] if e.get("ts", 0) > cut - KEEP_EVENTS_DAYS * 86400][-600:]
+    state["events"] = [e for e in state["events"]
+                       if e.get("ts", 0) > cut - (KEEP_STORY_DAYS if e.get("status") == "proposed" else KEEP_EVENTS_DAYS) * 86400][-1500:]
+    state["archive"] = [a for a in state.get("archive", []) if a.get("ts", 0) > cut - KEEP_STORY_DAYS * 86400][-400:]
     days = sorted(state["stats"])
     for day in days[:-KEEP_STATS_DAYS]:
         state["stats"].pop(day, None)

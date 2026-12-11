@@ -21,6 +21,7 @@ def main(mode):
     if not tg.token or not tg.admin:
         raise SystemExit("Нет TELEGRAM_BOT_TOKEN или ADMIN_CHAT_ID")
     state = store.load()
+    sync_archive(state)
     stats = store.Stats(state)
     stats.data["runs"] += 1
     if mode == "buttons":
@@ -171,12 +172,35 @@ def best_original(c):
     return best
 
 
+def sync_archive(state):
+    """Опубликованные посты (их пишет и Cloudflare-обработчик кнопок) — в архив историй на 35 дней."""
+    archive = {a["id"]: a for a in state.setdefault("archive", [])}
+    events = {e["id"]: e for e in state["events"]}
+    for p in load_published():
+        if p["id"] in archive:
+            continue
+        ev = events.get(p["id"], {})
+        archive[p["id"]] = {"id": p["id"], "title": p.get("title", ""), "link": p["link"], "ts": p.get("ts", 0),
+                            "title_de": ev.get("title_de", ""), "story_tag": ev.get("story_tag", ""),
+                            "track": ev.get("track", False)}
+    state["archive"] = sorted(archive.values(), key=lambda a: a.get("ts", 0))
+
+
 def context(state):
     now = local_now()
     days = ("понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье")
+    published_ids = {a["id"] for a in state.get("archive", [])}
     recent = [{"id": e["id"], "title": e.get("title_ru") or e.get("title_de", ""), "title_de": e.get("title_de", ""),
-               "status": e.get("status")} for e in state["events"]
-              if e.get("ts", 0) > time.time() - 48 * 3600 and e.get("status") in ("proposed", "duplicate")][-40:]
+               "status": e.get("status"), "published": False} for e in state["events"]
+              if e.get("ts", 0) > time.time() - 48 * 3600 and e.get("status") in ("proposed", "duplicate")
+              and e["id"] not in published_ids][-30:]
+    # Опубликованное за месяц: всё за 3 дня и «отслеживаемые» истории старше.
+    for a in state.get("archive", [])[::-1]:
+        if a.get("ts", 0) > time.time() - 3 * 86400 or (a.get("track") and a.get("ts", 0) > time.time() - 30 * 86400):
+            recent.append({"id": a["id"], "title": a["title"], "title_de": a.get("title_de", ""), "published": True,
+                           "story_tag": a.get("story_tag", ""), "date": time.strftime("%Y-%m-%d", time.localtime(a["ts"]))})
+        if len(recent) >= 60:
+            break
     return {"today": now.date().isoformat(), "weekday": days[now.weekday()], "time": now.strftime("%H:%M"),
             "current_year": now.year, "possible_duplicates_all": recent}
 
@@ -241,12 +265,22 @@ def handle(tg, state, stats, c, p, art, r, model, dry):
     item = {"title": str(r["title"])[:110], "paragraphs": [str(x) for x in r["paragraphs"]][:3],
             "category": r.get("category") if r.get("category") in post.EMOJI else "city",
             "importance": importance, "place": str(r.get("place") or "")[:60],
-            "is_update": bool(r.get("is_update"))}
+            "is_update": bool(r.get("is_update")), "story_tag": str(r.get("story_tag") or "")}
     source_text = " ".join([p["title"], p.get("summary", ""), art["text"]])
     update_link = ""
     if item["is_update"]:
-        prev = next((x for x in load_published() if x["id"] == r.get("duplicate_of")), None)
-        update_link = prev["link"] if prev else ""
+        prev = next((x for x in state.get("archive", []) if x["id"] == r.get("duplicate_of")), None)
+        if prev is None:
+            # Прошлая новость не выходила в канал — для читателя это просто новость.
+            item["is_update"] = False
+        else:
+            update_link = prev["link"]
+            item["story_tag"] = prev.get("story_tag") or item["story_tag"]
+            if not prev.get("story_tag") and item["story_tag"]:
+                prev["story_tag"] = item["story_tag"]
+            prev["track"] = True
+    if not item["is_update"] and not r.get("track"):
+        item["story_tag"] = ""
     source_name = p.get("publisher") or p["source"]
     maps = post.map_url(r.get("address"), p.get("place") or "Bayreuth", source_text)
     text = post.compose(item, source_name, art["url"], published, update_link,
@@ -270,6 +304,8 @@ def handle(tg, state, stats, c, p, art, r, model, dry):
             lines.append("Также пишут: " + html.escape(", ".join(also)))
         lines.append(f"<i>ИИ: {html.escape(model)}</i>")
         tg.note("\n".join(lines), reply_to=msg["message_id"])
+    ev.update({"story_tag": item["story_tag"], "track": bool(r.get("track")) or item["is_update"],
+               "update_of": r.get("duplicate_of") if item["is_update"] else ""})
     ev.update({"status": "proposed", "title_ru": item["title"], "importance": importance,
                "category": item["category"], "place": item["place"], "msg": msg["message_id"]})
     state["events"].append(ev)

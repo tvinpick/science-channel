@@ -48,6 +48,13 @@ def link_address(paragraphs, place, address, maps):
     return paragraphs, f'{place}, <a href="{href}">{label}</a>'
 
 
+def story_hashtag(tag):
+    """Хештег истории: по нему в Telegram видны все посты темы. Только буквы и цифры."""
+    import re as _re
+    tag = _re.sub(r"[^0-9A-Za-zА-Яа-яЁёÄÖÜäöüß]", "", tag or "")
+    return "#" + tag[:30] if len(tag) >= 3 and not tag.isdigit() else ""
+
+
 def compose(item, source_name, source_url, published, update_link="", address="", maps=""):
     """Собрать подпись; укорачивать по абзацам, чтобы карточка всегда оставалась."""
     cat = item["category"]
@@ -61,8 +68,11 @@ def compose(item, source_name, source_url, published, update_link="", address=""
     stamp = (published or dt.datetime.now(TZ)).astimezone(TZ).strftime("%d.%m.%Y")
     src = f'Источник ({stamp}): <a href="{html.escape(source_url, quote=True)}">{html.escape(source_name)}</a>'
     if update_link:
-        src += f'\n<a href="{html.escape(update_link, quote=True)}">Предыдущая новость</a>'
+        src += f'\n⬅️ <a href="{html.escape(update_link, quote=True)}">Предыдущая новость по теме</a>'
     tags = "#Байройт24 " + TAGS.get(cat, "#Город")
+    story = story_hashtag(item.get("story_tag", ""))
+    if story and story.lower() not in tags.lower():
+        tags += " " + story
     paragraphs = [bold(p.strip()) for p in item["paragraphs"] if p and p.strip()]
     paragraphs, place = link_address(paragraphs, place, address or "", maps)
     while True:
