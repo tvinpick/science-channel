@@ -135,7 +135,10 @@ export async function onMessage(env, m) {
   // Редактор отвечает (Reply) на сообщение читателя — ответ уходит читателю от имени бота.
   if (String(m.chat.id) === admin) {
     const target = m.reply_to_message && (await env.KV.get("tipmsg:" + m.reply_to_message.message_id));
-    if (!target) return;
+    if (!target) {
+      if (m.reply_to_message && m.text) await editDraft(env, m);
+      return;
+    }
     await tg(env, "copyMessage", { chat_id: target, from_chat_id: m.chat.id, message_id: m.message_id });
     await tg(env, "sendMessage", { chat_id: admin, text: "✅ Ответ отправлен читателю",
                                    reply_parameters: { message_id: m.message_id } });
@@ -172,6 +175,46 @@ export async function onMessage(env, m) {
     await tg(env, "sendMessage", { chat_id: m.chat.id, text: "Спасибо! Сообщение передано редакции «Байройт 24» 🙌" });
     await env.KV.put(ackKey, "1", { expirationTtl: 600 });
   }
+}
+
+const links = ents => (ents || []).filter(e => e.type === "text_link" || e.type === "url").length;
+
+// Редактор отвечает (Reply) на черновик бота исправленным текстом — бот заменяет текст поста.
+// Если пост уже в канале, он исправляется и там.
+export async function editDraft(env, m) {
+  const admin = String(env.ADMIN_CHAT_ID);
+  const draft = m.reply_to_message;
+  const rows = (draft.reply_markup && draft.reply_markup.inline_keyboard) || [];
+  const isPhoto = Boolean(draft.photo || draft.video || draft.animation || draft.document);
+  const say = text => tg(env, "sendMessage", { chat_id: admin, text, reply_parameters: { message_id: m.message_id } });
+  if (isPhoto && m.text.length > 1024) {
+    await say(`⚠️ Текст длиннее 1024 знаков (${m.text.length}) — Telegram не даст поставить его под фото. Сократи и пришли ещё раз.`);
+    return;
+  }
+  const body = isPhoto ? { caption: m.text, caption_entities: m.entities || [] }
+                       : { text: m.text, entities: m.entities || [], link_preview_options: { is_disabled: true } };
+  const method = isPhoto ? "editMessageCaption" : "editMessageText";
+  try {
+    await tg(env, method, { chat_id: admin, message_id: draft.message_id, ...body, reply_markup: { inline_keyboard: rows } });
+  } catch (e) {
+    await say("⚠️ Не получилось исправить: " + String(e).slice(0, 200));
+    return;
+  }
+  let where = "Черновик исправлен — теперь можно жать «В канал».";
+  const channel = (env.CHANNEL || "@Bayreuth24").replace("@", "");
+  const pubButton = rows.flat().find(b => b.url && b.url.startsWith(`https://t.me/${channel}/`) && b.text.startsWith("✅"));
+  if (pubButton) {
+    const postId = Number(pubButton.url.split("/").pop());
+    const publicRows = rows.filter(row => row.every(b => b.url) && !row.includes(pubButton));
+    try {
+      await tg(env, method, { chat_id: "@" + channel, message_id: postId, ...body, reply_markup: { inline_keyboard: publicRows } });
+      where = "Пост исправлен и в канале.";
+    } catch (e) {
+      where = "Черновик исправлен, а в канале не вышло: " + String(e).slice(0, 150);
+    }
+  }
+  const lost = links(draft.caption_entities || draft.entities) - links(m.entities);
+  await say("✏️ " + where + (lost > 0 ? `\n⚠️ Пропали ссылки (${lost}). Чтобы их сохранить — скопируй текст поста (долгое нажатие → Копировать), исправь и вставь.` : ""));
 }
 
 async function publishTip(env, q, msg, data) {

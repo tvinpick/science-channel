@@ -1,6 +1,6 @@
 // node worker/test_worker.mjs — проверка таймера и кнопок без сети.
 import assert from "node:assert/strict";
-import { berlin, fingerprint, tick, onCallback } from "./worker.js";
+import { berlin, fingerprint, tick, onCallback, editDraft } from "./worker.js";
 
 class KV { constructor() { this.m = new Map(); }
   async get(k) { return this.m.has(k) ? this.m.get(k) : null; }
@@ -91,3 +91,33 @@ calls.length = 0;
 for (const id of [20, 21]) await onMessage(env, { chat: { id: 888, type: "private" }, from: { id: 888 }, message_id: id, media_group_id: "g1", photo: [{}] });
 assert.equal(calls.filter(c => c.url.endsWith("/sendMessage") && JSON.parse(c.body).text.includes("Предложка")).length, 1);
 console.log("tips tests: ok");
+
+// исправление черновика ответом
+calls.length = 0;
+const kb = [[{ text: "📢 В канал", callback_data: "pub:e1" }, { text: "✖️", callback_data: "rej:e1" }], [{ text: "🗺 Карта", url: "https://maps" }]];
+await onMessage(env, { chat: { id: 42, type: "private" }, message_id: 11, text: "Исправленный текст",
+  entities: [{ type: "text_link", offset: 0, length: 4, url: "https://x" }],
+  reply_to_message: { message_id: 600, photo: [{}], caption: "старый", caption_entities: [{ type: "text_link", offset: 0, length: 3, url: "https://x" }], reply_markup: { inline_keyboard: kb } } });
+let ed = calls.filter(c => c.url.endsWith("/editMessageCaption")).map(c => JSON.parse(c.body));
+assert.equal(ed.length, 1);
+assert.equal(ed[0].caption, "Исправленный текст");
+assert.equal(ed[0].caption_entities[0].url, "https://x");
+assert.deepEqual(ed[0].reply_markup.inline_keyboard, kb, "кнопки остаются");
+assert.ok(!calls.some(c => c.url.endsWith("/copyMessage")), "читателю ничего не уходит");
+// уже опубликован: правится и в канале, без потерянных ссылок — предупреждение
+calls.length = 0;
+const kb2 = [[{ text: "✅ Опубликовано — открыть", url: "https://t.me/Bayreuth24/123" }], [{ text: "🗺 Карта", url: "https://maps" }]];
+await editDraft(env, { message_id: 12, text: "Новый",
+  reply_to_message: { message_id: 601, photo: [{}], caption: "c", caption_entities: [{ type: "text_link", offset: 0, length: 1, url: "u" }], reply_markup: { inline_keyboard: kb2 } } });
+ed = calls.filter(c => c.url.endsWith("/editMessageCaption")).map(c => JSON.parse(c.body));
+assert.equal(ed.length, 2);
+assert.equal(ed[1].chat_id, "@Bayreuth24");
+assert.equal(ed[1].message_id, 123);
+assert.deepEqual(ed[1].reply_markup.inline_keyboard, [[{ text: "🗺 Карта", url: "https://maps" }]]);
+const note = calls.filter(c => c.url.endsWith("/sendMessage")).map(c => JSON.parse(c.body).text).pop();
+assert.ok(note.includes("в канале") && note.includes("Пропали ссылки"));
+// слишком длинный текст под фото
+calls.length = 0;
+await editDraft(env, { message_id: 13, text: "я".repeat(1100), reply_to_message: { message_id: 602, photo: [{}], reply_markup: { inline_keyboard: kb } } });
+assert.ok(!calls.some(c => c.url.endsWith("/editMessageCaption")));
+console.log("edit tests: ok");
