@@ -180,7 +180,9 @@ def proofread(editor, chunk, results):
     for cid, c, p, art in chunk:
         r = results.get(cid)
         if r and r.get("decision") == "publish" and r.get("title") and r.get("paragraphs"):
-            todo.append({"id": cid, "title_de": p["title"], "text_de": (art["text"] or p.get("summary", ""))[:2500],
+            published = art.get("published") or sources.parse_when(p.get("published"))
+            todo.append({"id": cid, "published": published.astimezone(TZ).strftime("%Y-%m-%d, %A") if published else "",
+                         "title_de": p["title"], "text_de": (art["text"] or p.get("summary", ""))[:2500],
                          "title": r["title"], "place": r.get("place", ""), "paragraphs": r["paragraphs"]})
     if not todo:
         return
