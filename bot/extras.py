@@ -97,8 +97,16 @@ def afisha_post(rows, start, end, editor=None):
         if e and e not in [c[0] for c in chosen]:
             chosen.append((e, str(p.get("title_ru") or e["title"])[:80], str(p.get("note") or "")[:70]))
     if len(chosen) < 3:
-        # Запасной вариант без ИИ: разовые события, по одному-два на день.
-        chosen = [(e, e["title"][:80], "") for e in events if not e["repeat"]][:8]
+        # Запасной вариант без ИИ: до трёх разовых событий на каждый день, без утренних выставок.
+        by_day = {}
+        for e in events:
+            if e["repeat"] or (e["time"] and e["time"] < "10:00"):
+                continue
+            by_day.setdefault(e["date"], []).append(e)
+        chosen = []
+        for day in sorted(by_day):
+            pool = sorted(by_day[day], key=lambda e: (e["venue"] == "", e["time"] < "14:00"))
+            chosen += [(e, e["title"][:80], "") for e in pool[:3]]
     chosen.sort(key=lambda c: (c[0]["date"], c[0]["time"]))
     lines = [f"🎭 <b>Афиша выходных: {start.day}–{end.day} {MONTHS[end.month - 1]}</b>", "",
              "📍 Байройт и район"]
