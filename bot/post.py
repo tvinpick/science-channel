@@ -76,7 +76,8 @@ def compose(item, source_name, source_url, published, update_link="", address=""
     if item.get("is_update"):
         head = "🔄 <b>Обновление.</b> " + head.replace("❗️ ", "")
     place = "📍 " + html.escape(item["place"] or "Байройт")
-    stamp = (published or dt.datetime.now(TZ)).astimezone(TZ).strftime("%d.%m.%Y")
+    when = (published or dt.datetime.now(TZ)).astimezone(TZ)
+    stamp = when.strftime("%d.%m" if when.year == dt.datetime.now(TZ).year else "%d.%m.%Y")
     src = f'Источник ({stamp}): <a href="{html.escape(source_url, quote=True)}">{html.escape(source_name)}</a>'
     if update_link:
         src += f'\n⬅️ <a href="{html.escape(update_link, quote=True)}">Предыдущая новость по теме</a>'
