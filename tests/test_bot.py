@@ -564,3 +564,24 @@ class AiGuards(unittest.TestCase):
             out = ed.edit([{"id": "c0"}], {})
         self.assertEqual(out["c0"]["title"], "уберите автомобиль")
         self.assertEqual(ai.foreign_chars("Königsallee, Café, Gemeinsam"), [])
+
+
+class Translit(unittest.TestCase):
+    def test_translit_detected(self):
+        from bot.ai import translit
+        self.assertTrue(translit("Ugroza pavodka: vozmozhny podtopleniya na reke Main u Mainleus"))
+        self.assertFalse(translit("Угроза паводка: уровень воды на реке Haidenaab у Pressath растёт"))
+        self.assertFalse(translit("Уберите автомобили из опасных зон"))
+
+    def test_alert_translit_goes_to_next_model(self):
+        import json
+        from bot import ai, alerts_ru
+        ed = ai.Editor()
+        ed.gemini_key, ed.gemini_models, ed.router_key, ed.router_models = "k", ["m1", "m2"], "", []
+        bad = json.dumps({"title": "Ugroza pavodka: vozmozhny podtopleniya", "what": "V sosednem rayone Kulmbach", "advice": []})
+        good = json.dumps({"title": "Угроза паводка", "what": "В соседнем районе Кульмбах растёт уровень воды", "advice": []})
+        answers = iter([bad, bad, good])
+        with mock.patch.object(ed, "_gemini", side_effect=lambda *a, **k: next(answers)):
+            ru = alerts_ru.russian({"headline": "Hochwasserwarnung"}, ed)
+        self.assertEqual(ru["title"], "Угроза паводка")
+        self.assertTrue(ru["ai"])

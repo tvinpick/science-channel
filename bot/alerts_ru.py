@@ -3,7 +3,7 @@ import html
 import json
 import re
 
-from bot.ai import Editor, Unavailable, parse_json
+from bot.ai import Editor, Unavailable, parse_json, translit
 
 # Словарь на случай, если ИИ недоступен: частые слова немецких предупреждений.
 WORDS = (
@@ -22,7 +22,8 @@ PROMPT = """Ты редактор русскоязычного канала «Б
 (NINA/DWD/служба водного хозяйства). Перескажи его по-русски для жителей Байройта и района. Только факты
 из текста, ничего не добавляй и не усиливай. Если в тексте названы места за пределами района Байройт
 (например, Mainleus или Ködnitz — это район Кульмбах), так и укажи: «в соседнем районе Кульмбах».
-Пиши только кириллицей и латиницей. Верни только JSON:
+Пиши по-русски обычной кириллицей; латиницей — только названия мест, рек и ведомств (Main, Mainleus).
+Никакого транслита и букв других алфавитов. Верни только JSON:
 {"title":"короткий понятный заголовок до 60 знаков, например «Угроза паводка: возможны подтопления»",
  "what":"1–2 предложения: что ожидается и где (реки, места — латиницей, как в оригинале)",
  "advice":["до 3 коротких советов из раздела рекомендаций (instruction); пустой список, если их нет"]}"""
@@ -45,8 +46,18 @@ def russian(alert, editor=None):
             "description": (alert.get("description") or "")[:1800],
             "instruction": (alert.get("instruction") or "")[:900], "areas": alert.get("areas", [])[:6],
             "source": alert.get("source", "")}
+    def check(answer):
+        try:
+            got = parse_json(answer)
+        except ValueError:
+            return "не JSON"
+        if not isinstance(got, dict) or not got.get("title"):
+            return "нет заголовка"
+        words = " ".join([str(got.get("title")), str(got.get("what") or "")] + [str(a) for a in got.get("advice") or []])
+        return "русский текст латиницей (транслит)" if translit(words) or not re.search("[а-яё]", str(got["title"]), re.I) else None
+
     try:
-        out = parse_json((editor or Editor()).raw(PROMPT, json.dumps(data, ensure_ascii=False)))
+        out = parse_json((editor or Editor()).raw(PROMPT, json.dumps(data, ensure_ascii=False), check))
         if not (isinstance(out, dict) and out.get("title")):
             print("Предупреждение: ИИ вернул ответ без заголовка", flush=True)
         if isinstance(out, dict) and out.get("title"):

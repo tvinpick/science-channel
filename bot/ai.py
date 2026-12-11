@@ -82,6 +82,23 @@ def foreign_chars(text):
     return sorted(set(FOREIGN.findall(text or "")))
 
 
+def translit(text):
+    """Русский текст, написанный латиницей («Ugroza pavodka»): кириллицы меньше 40 % букв."""
+    cyr = len(re.findall("[а-яё]", text or "", re.I))
+    lat = len(re.findall("[a-zäöüß]", text or "", re.I))
+    return cyr + lat >= 12 and cyr < 0.4 * (cyr + lat)
+
+
+def russian_rows(rows):
+    """Заголовок и абзацы новостей должны быть по-русски, а не транслитом."""
+    for r in rows:
+        if isinstance(r, dict) and (r.get("title") or r.get("paragraphs")):
+            body = str(r.get("title") or "") + " " + " ".join(map(str, r.get("paragraphs") or []))
+            if translit(body):
+                return False
+    return True
+
+
 class Unavailable(RuntimeError):
     pass
 
@@ -104,7 +121,7 @@ class Editor:
         self.used = ""
         self.deadline = time.monotonic() + 480  # не больше 8 минут на ИИ за запуск
 
-    def raw(self, instruction, text):
+    def raw(self, instruction, text, check=None):
         """Свободный запрос (рубрики): та же цепочка моделей, ответ — строка JSON."""
         last = "нет доступных моделей"
         for provider, model in [("gemini", m) for m in self.gemini_models] + [("router", m) for m in self.router_models]:
@@ -115,6 +132,9 @@ class Editor:
                     out = (self._gemini if provider == "gemini" else self._router)(model, text, instruction)
                     if foreign_chars(out):
                         raise ValueError("чужие символы в ответе")
+                    problem = check(out) if check else None
+                    if problem:
+                        raise ValueError(problem)
                     return out
                 except Retry as exc:
                     last = f"{model}: {exc}"
@@ -157,6 +177,8 @@ class Editor:
                     bad = foreign_chars(json.dumps(rows, ensure_ascii=False))
                     if bad:
                         raise ValueError("чужие символы в ответе: " + "".join(bad))
+                    if not russian_rows(rows):
+                        raise ValueError("русский текст латиницей (транслит)")
                     self.used = model
                     log(f"ИИ {model}: обработано {len(rows)} из {len(items)}")
                     return {str(r.get("id")): r for r in rows if isinstance(r, dict)}
