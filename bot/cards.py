@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 from bs4 import BeautifulSoup
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from bot.icons import draw_icon, icon_for
 
 TOPICS = {
@@ -22,7 +22,7 @@ COLORS = {
 }
 NORMAL_COLORS = {"digest_night": "#244a85", "digest_day": "#a4611b",
                  "roads": "#a4611b", "events": "#297052", "transport": "#285b96",
-                 "weather": "#426e9a", "alerts": "#245582", "police": "#536579",
+                 "weather": "#426e9a", "alerts": "#245582", "police": "#1846b8",
                  "fire": "#92532c", "utilities": "#785439", "waste": "#785439",
                  "schools": "#60568b", "health": "#327572", "city": "#245582",
                  "community": "#426655", "district": "#426655", "fuel": "#1f6f78"}
@@ -120,6 +120,34 @@ def ellipsis(draw, value, face, width):
     return value.rstrip() + "…"
 
 
+POLICE_LIGHT = "#3d8bff"
+
+
+def police_decor(im, accent):
+    """Полицейский стиль: клетчатая полоса под шапкой и синий «маячок» за значком."""
+    draw = ImageDraw.Draw(im)
+    for col in range(0, 1000 // 25 + 1):
+        for row in range(2):
+            fill = "#ffffff" if (col + row) % 2 == 0 else ("#0d2a75" if accent == "#1846b8" else "#1846b8")
+            draw.rectangle((col * 25, 105 + row * 12, col * 25 + 24, 105 + row * 12 + 11), fill=fill)
+    # Свечение считаем в уменьшенном размере и растягиваем — мягкий ореол без лишней работы.
+    glow = Image.new("L", (250, 125), 0)
+    ImageDraw.Draw(glow).ellipse((186, 28, 256, 98), fill=190)
+    glow = glow.filter(ImageFilter.GaussianBlur(12)).resize((1000, 500))
+    ImageDraw.Draw(glow).rectangle((0, 0, 1000, 129), fill=0)  # шапку и полосу не трогаем
+    im.paste(Image.new("RGB", im.size, POLICE_LIGHT), (0, 0), glow)
+    draw = ImageDraw.Draw(im)
+    # Заполненный щит с белой звездой.
+    import math
+    x, y, s = 812, 177, 1.42
+    pt = lambda a, b: (round(x + a * s), round(y + b * s))
+    shield = [pt(*q) for q in ((50, 8), (86, 23), (82, 57), (69, 76), (50, 92), (31, 76), (18, 57), (14, 23))]
+    draw.polygon(shield, fill="#1f5fe0", outline="#ffffff", width=5)
+    star = [pt(50 + (22 if i % 2 == 0 else 9) * math.cos(-math.pi / 2 + i * math.pi / 5),
+               48 + (22 if i % 2 == 0 else 9) * math.sin(-math.pi / 2 + i * math.pi / 5)) for i in range(10)]
+    draw.polygon(star, fill="#ffffff")
+
+
 def render_card(spec):
     if not is_card(spec):
         raise ValueError("Invalid card")
@@ -139,8 +167,12 @@ def render_card(spec):
     tag = ("СРОЧНО · ОБНОВЛЕНИЕ" if importance == "urgent" else "ОБНОВЛЕНИЕ") if spec.get("update") else level or TOPICS.get(topic, "НОВОСТИ")
     tag_font = font(27, True)
     draw.text((958 - draw.textlength(tag, font=tag_font), 37), tag, fill=ink, font=tag_font)
-    draw.rectangle((42, 145, 49, 340), fill=accent)
-    if topic == "digest_night":
+    police = topic == "police"
+    draw.rectangle((42, 145, 49, 340), fill=POLICE_LIGHT if police else accent)
+    if police:
+        police_decor(im, accent)
+        draw = ImageDraw.Draw(im)
+    elif topic == "digest_night":
         # A true crescent, using the existing background for the cutout.
         draw.ellipse((812, 177, 954, 319), fill="#a9c8f3")
         draw.ellipse((847, 156, 967, 282), fill="#172637")
@@ -176,7 +208,7 @@ def render_card(spec):
                   font=font(27, True), fill="#ffffff")
     else:
         draw.text((42, 426), TOPICS.get(topic, "МЕСТНЫЕ НОВОСТИ"),
-                  font=font(24, True), fill="#9eb4c9")
+                  font=font(24, True), fill="#8fb8ff" if police else "#9eb4c9")
     stream = io.BytesIO()
     im.save(stream, format="PNG", optimize=True)
     return stream.getvalue()
