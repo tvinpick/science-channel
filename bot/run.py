@@ -154,6 +154,7 @@ def run_news(tg, state, stats, dry):
                     c["raw_sent"] = True
             to_queue(state, [c for _, c, _, _ in prepared[start:]])
             return
+        proofread(editor, chunk, results)
         missing = []
         batch_ids = {}
         for cid, c, p, art in chunk:
@@ -171,6 +172,35 @@ def run_news(tg, state, stats, dry):
                 stats.stage("send_error")
                 missing.append(c)
         to_queue(state, missing)
+
+
+def proofread(editor, chunk, results):
+    """Корректор: вторая модель сверяет каждый черновик с оригиналом и исправляет факты."""
+    todo = []
+    for cid, c, p, art in chunk:
+        r = results.get(cid)
+        if r and r.get("decision") == "publish" and r.get("title") and r.get("paragraphs"):
+            todo.append({"id": cid, "title_de": p["title"], "text_de": (art["text"] or p.get("summary", ""))[:2500],
+                         "title": r["title"], "place": r.get("place", ""), "paragraphs": r["paragraphs"]})
+    if not todo:
+        return
+    try:
+        checked = editor.verify(todo)
+    except Exception as exc:  # noqa: BLE001 — корректор не должен ронять выпуск
+        log("Корректор недоступен: " + str(exc)[:150])
+        checked = {}
+    fixed = 0
+    for row in todo:
+        r = results[row["id"]]
+        got = checked.get(row["id"])
+        if got is None:
+            r["_unchecked"] = True
+            continue
+        if got.get("paragraphs"):
+            r.update(title=got["title"], paragraphs=got["paragraphs"], place=got.get("place") or r.get("place", ""))
+            fixed += 1
+        r["_fixes"] = got.get("fixes", [])
+    log(f"Корректор: проверено {len(checked)} из {len(todo)}, исправлено {fixed}")
 
 
 def best_original(c):
@@ -310,11 +340,15 @@ def handle(tg, state, stats, c, p, art, r, model, dry):
         warnings.append("Цифр нет в оригинале: " + ", ".join(odd) + ".")
     if post.unsupported_death(item, source_text):
         warnings.append("В посте говорится о гибели, а в оригинале этого нет — проверь формулировку.")
+    if r.get("_unchecked"):
+        warnings.append("Корректор не проверил этот пост — сверь место, даты и цифры с первоисточником.")
+    if r.get("_fixes"):
+        warnings.append("Корректор исправил: " + "; ".join(r["_fixes"]))
     if dry:
         text = "🧪 ТЕСТ — не публиковать\n\n" + text
     msg = tg.draft(ev["id"], text, png, post.public_buttons(art["url"], maps), approve=not dry)
     if warnings or len(c["leads"]) > 1:
-        lines = ["⚠️ " + w for w in warnings]
+        lines = [("🔎 " if w.startswith("Корректор исправил") else "⚠️ ") + html.escape(w) for w in warnings]
         also = sorted({(x.get("publisher") or x["source"]) for x in c["leads"] if x is not p})
         if also:
             lines.append("Также пишут: " + html.escape(", ".join(also)))

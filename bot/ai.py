@@ -107,6 +107,20 @@ class Unavailable(RuntimeError):
     pass
 
 
+VERIFY = """Ты выпускающий редактор русскоязычного канала «Байройт 24». Для каждого материала сравни русский
+черновик (title, place, paragraphs) с немецким оригиналом (title_de, text_de) и найди ошибки:
+- место: город или деревня перепутаны с похожим (Neuenmarkt — это Нойенмаркт в районе Кульмбах, а не
+  Neumarkt in der Oberpfalz), добавлены уточнения, которых нет в оригинале, место вне района Байройт не помечено;
+- даты, дни недели, время, числа, возраст, суммы, номера телефонов, названия улиц;
+- кто что сделал, кто пострадал, задержан ли кто-то, что произошло и чем закончилось;
+- неверный перевод терминов, искажение смысла, добавленные факты, которых нет в оригинале;
+- ошибки русского языка, обрывки фраз, транслит, буквы чужих алфавитов.
+Если ошибок нет — верни {"id":…, "ok":true}. Если есть — "ok":false, исправленные "title", "place",
+"paragraphs" (всё целиком, тем же стилем, меняй только ошибочное) и "fixes": короткий список, что исправлено.
+Пиши по-русски кириллицей; латиницей — только названия улиц, учреждений и мероприятий, как в оригинале.
+Верни только JSON: {"items":[{"id":"…","ok":true}, …]}"""
+
+
 class Editor:
     def __init__(self):
         self.gemini_key = env("GEMINI_API_KEY")
@@ -125,10 +139,12 @@ class Editor:
         self.used = ""
         self.deadline = time.monotonic() + 480  # не больше 8 минут на ИИ за запуск
 
-    def raw(self, instruction, text, check=None):
-        """Свободный запрос (рубрики): та же цепочка моделей, ответ — строка JSON."""
+    def raw(self, instruction, text, check=None, strong=False):
+        """Свободный запрос (рубрики): та же цепочка моделей, ответ — строка JSON.
+        strong=True — сначала более сильные модели (без «lite»): для проверки фактов."""
         last = "нет доступных моделей"
-        for provider, model in [("gemini", m) for m in self.gemini_models] + [("router", m) for m in self.router_models]:
+        gemini = sorted(self.gemini_models, key=lambda m: "lite" in m) if strong else self.gemini_models
+        for provider, model in [("gemini", m) for m in gemini] + [("router", m) for m in self.router_models]:
             if (provider == "gemini" and not self.gemini_key) or (provider == "router" and not self.router_key):
                 continue
             for attempt in range(2):
@@ -152,6 +168,32 @@ class Editor:
                     print("ИИ (рубрика)", last, flush=True)
                     break
         raise Unavailable(last)
+
+    def verify(self, items):
+        """Второй взгляд: сверить черновики с оригиналом. Возвращает {id: {"ok", "title", "place",
+        "paragraphs", "fixes"}}; исправления проходят те же проверки, что и обычный ответ."""
+        def check(answer):
+            try:
+                got = parse_json(answer)
+            except ValueError:
+                return "не JSON"
+            rows = got.get("items") if isinstance(got, dict) else None
+            if not isinstance(rows, list):
+                return "нет items"
+            if not russian_rows(rows):
+                return "русский текст латиницей (транслит)"
+            return None
+        out = parse_json(self.raw(VERIFY, json.dumps({"items": items}, ensure_ascii=False), check, strong=True))
+        result = {}
+        for row in out.get("items", []):
+            if not isinstance(row, dict) or str(row.get("id")) not in {i["id"] for i in items}:
+                continue
+            fixed = {"ok": row.get("ok") is not False, "fixes": [str(f)[:160] for f in row.get("fixes") or []][:5]}
+            paragraphs = [str(x) for x in row.get("paragraphs") or [] if str(x).strip()]
+            if not fixed["ok"] and row.get("title") and paragraphs:
+                fixed.update(title=str(row["title"]), place=str(row.get("place") or ""), paragraphs=paragraphs)
+            result[str(row["id"])] = fixed
+        return result
 
     def describe(self):
         g = ", ".join(self.gemini_models) if self.gemini_key and self.gemini_models else "выключен"

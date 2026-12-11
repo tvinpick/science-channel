@@ -218,6 +218,9 @@ class Pipeline(unittest.TestCase):
             def describe(self):
                 return "fake"
 
+            def verify(self, items):
+                return {it["id"]: {"ok": True, "fixes": []} for it in items}
+
             def edit(self, items, ctx):
                 out = {}
                 for it in items:
@@ -306,6 +309,9 @@ class Guards(unittest.TestCase):
 
             def describe(self):
                 return "fake"
+
+            def verify(self, items):
+                return {it["id"]: {"ok": True, "fixes": []} for it in items}
 
             def edit(self, items, ctx):
                 seen_items.extend(items)
@@ -397,6 +403,9 @@ class Stories(unittest.TestCase):
 
             def describe(self):
                 return "fake"
+
+            def verify(self, items):
+                return {it["id"]: {"ok": True, "fixes": []} for it in items}
 
             def edit(self, items, ctx):
                 seen_ctx.update(ctx)
@@ -585,3 +594,30 @@ class Translit(unittest.TestCase):
             ru = alerts_ru.russian({"headline": "Hochwasserwarnung"}, ed)
         self.assertEqual(ru["title"], "Угроза паводка")
         self.assertTrue(ru["ai"])
+
+
+class Proofread(unittest.TestCase):
+    def test_corrector_fixes_place_and_notes_it(self):
+        from bot import run
+
+        class Ed:
+            def verify(self, items):
+                return {"c0": {"ok": False, "title": "Свидетели в Нойенмаркте", "place": "Нойенмаркт (район Кульмбах)",
+                               "paragraphs": ["В Нойенмаркте…"], "fixes": ["Ноймаркт → Нойенмаркт"]}}
+        results = {"c0": {"decision": "publish", "title": "Свидетели в Ноймаркте", "place": "Ноймаркт",
+                          "paragraphs": ["В Ноймаркт-ин-дер-Оберпфальц…"]},
+                   "c1": {"decision": "skip"}}
+        chunk = [("c0", {}, {"title": "Zeugen in Neuenmarkt"}, {"text": "Neuenmarkt"}), ("c1", {}, {"title": "x"}, {"text": ""})]
+        run.proofread(Ed(), chunk, results)
+        self.assertEqual(results["c0"]["place"], "Нойенмаркт (район Кульмбах)")
+        self.assertEqual(results["c0"]["_fixes"], ["Ноймаркт → Нойенмаркт"])
+
+    def test_corrector_down_marks_unchecked(self):
+        from bot import run
+
+        class Ed:
+            def verify(self, items):
+                raise RuntimeError("503")
+        results = {"c0": {"decision": "publish", "title": "T", "paragraphs": ["p"]}}
+        run.proofread(Ed(), [("c0", {}, {"title": "x"}, {"text": "y"})], results)
+        self.assertTrue(results["c0"]["_unchecked"])
