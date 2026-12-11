@@ -105,8 +105,21 @@ def render_forecast(data, now, warnings=None):
     if low is None or high is None or low > high:
         raise ValueError("Invalid daily temperature")
     code = series_value(daily, "weather_code", i, 0, 99)
+    # Суточный максимум часто приходится на ночь (тёплый воздух в 0–3 часа), а не на день.
+    # В заголовке — диапазон с 7 до 22 часов, чтобы он совпадал с «утро/день/вечер».
+    waking = [series_value(hourly, "temperature_2m", j, -80, 65) for j, stamp in enumerate(htimes)
+              if isinstance(stamp, str) and stamp.startswith(day.isoformat() + "T") and 7 <= int(stamp[11:13]) <= 22]
+    waking = [t for t in waking if t is not None]
+    night_note = ""
+    if len(waking) >= 8:
+        if round(high) - round(max(waking)) >= 2:
+            night_note = f"Ночью до {fmt(high, '°C', True)}, днём прохладнее."
+        elif round(min(waking)) - round(low) >= 2:
+            night_note = f"Ночью до {fmt(low, '°C', True)}."
+        low, high = min(waking), max(waking)
     rows = [f"🌦 <b>Погода в Байройте — {day:%d.%m.%Y}</b>",
-            f"{CODES.get(code, 'Погодные условия не уточнены')}. <b>{fmt(low, '°', True)}…{fmt(high, '°C', True)}</b>"]
+            f"{CODES.get(code, 'Погодные условия не уточнены')}. <b>{fmt(low, '°', True)}…{fmt(high, '°C', True)}</b>"
+            + (f"\n{night_note}" if night_note else "")]
     periods = []
     gusts = []
     for label, hour in (("Утро", 8), ("День", 14), ("Вечер", 20)):

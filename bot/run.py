@@ -35,6 +35,9 @@ def main(mode):
         safe(check_alerts, tg, state, True)
         store.save(state)
         return
+    if mode == "weather-test":
+        safe(morning, tg, state, True)
+        return
     if mode == "rubrics-test":
         safe(afisha, tg, state, True)
         safe(fuel, tg, state, True)
@@ -378,9 +381,9 @@ def check_alerts(tg, state, resend=False):
 
 # ---------- утро и вечер ----------
 
-def morning(tg, state):
+def morning(tg, state, test=False):
     day = local_now().date().isoformat()
-    if state["flags"].get("weather") == day:
+    if state["flags"].get("weather") == day and not test:
         return
     from bot.alerts import scan_alerts
     from bot.cards import render_card, weather_card
@@ -392,6 +395,9 @@ def morning(tg, state):
         warnings = None
     text = render_forecast(load_forecast(local_now().date()), now, warnings)
     png = render_card(weather_card(text))
+    if test:
+        tg.draft("weather-test", text, png, post.public_buttons("https://open-meteo.com/"), approve=False)
+        return
     tg.draft(short_id("weather", day), text, png, post.public_buttons("https://open-meteo.com/"))
     state["flags"]["weather"] = day
     log("Прогноз погоды в предложку")
@@ -531,6 +537,6 @@ def report(tg, state, published):
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else env("RUN_MODE", "news")
-    if mode not in ("news", "buttons", "morning", "evening", "test", "preview", "digest-test", "rubrics-test", "alerts-resend"):
+    if mode not in ("news", "buttons", "morning", "evening", "test", "preview", "digest-test", "rubrics-test", "alerts-resend", "weather-test"):
         raise SystemExit("Неизвестный режим " + mode)
     main(mode)

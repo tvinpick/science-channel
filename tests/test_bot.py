@@ -521,3 +521,17 @@ class AlertsRu(unittest.TestCase):
         self.assertIn("<b>Что делать:</b>\n• Держитесь подальше от берегов", text)
         self.assertIn('🟡 Информация об опасности · 📍 <a href="https://warnung.bund.de/meldungen/x">район Байройт</a>', text)
         self.assertLessEqual(post.visible(text), post.CAPTION_LIMIT)
+
+
+class Weather(unittest.TestCase):
+    def test_headline_range_matches_daytime(self):
+        from bot.weather import render_forecast
+        day = "2026-12-11"
+        temps = [7, 7, 6, 5, 4, 3, 2, 1, 1, 1, 2, 2, 3, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1, 1]
+        hourly = {"time": [f"{day}T{h:02d}:00" for h in range(24)], "temperature_2m": temps,
+                  "apparent_temperature": temps, "precipitation_probability": [10] * 24, "wind_gusts_10m": [20] * 24}
+        daily = {"time": [day], "temperature_2m_min": [1], "temperature_2m_max": [7], "weather_code": [80]}
+        data = {"latitude": 49.95, "longitude": 11.58, "timezone": "Europe/Berlin", "hourly": hourly, "daily": daily}
+        text = render_forecast(data, dt.datetime(2026, 12, 11, 6, 30, tzinfo=TZ))
+        self.assertIn("Временами небольшой дождь. <b>+1°…+3°C</b>", text)
+        self.assertIn("Ночью до +7°C, днём прохладнее.", text)
