@@ -3540,6 +3540,42 @@
    "urls": [
     "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPaEpCMzJBRFBoaGtIMXk5ZFV5S0FUdjdSWkU4OUdkQy10bEhSM21GbXNZTnJvQndfbnJONlR6b1hoU1prODhnM3hrWDZqX3NQWG9VYTJQNU1uSGpfVmx1Q3JFV2J5eTdVNlJseXlIWktNc2ItTzlwa0ZhVnpkRGxKd3hlN3RxNmJkekN6Q2hOMjFmTXdjYXBESWpWNjlySG1CT0NMZTRmelMwd2kxMDAwU2FUUG5GdFhYMzRYQXBrdWhsUlFKbkxVbzJ6dTdHUTFGU3l3dw?oc=5"
    ]
+  },
+  {
+   "category": "city",
+   "id": "a740d0e5f3d4",
+   "importance": "normal",
+   "msg": 188,
+   "place": "Байройт",
+   "status": "proposed",
+   "story_tag": "",
+   "title_de": "Bayreuther Sport Höchste Ehrung für Wolfgang Lüdtke und Günter Heyer Von Redaktion Die Stadt Bayreuth vergibt ihre höchste Sport-Auszeichnung. Wolfgang Lüdtke und Günter Heyer erhalten den Sportehrenbrief. Fünf weitere Personen wurden ebenfalls bedacht.",
+   "title_ru": "Вольфганг Людтке и Гюнтер Хайер удостоены высшей спортивной награды Байройта",
+   "tokens": [
+    "auszeichnung",
+    "bedacht",
+    "ebenfalls",
+    "ehrung",
+    "erhalten",
+    "funf",
+    "gunter",
+    "heyer",
+    "hochste",
+    "ludtke",
+    "personen",
+    "redaktion",
+    "sport",
+    "sportehrenbrief",
+    "vergibt",
+    "weitere",
+    "wolfgang"
+   ],
+   "track": false,
+   "ts": 1797061908.8519073,
+   "update_of": "",
+   "urls": [
+    "https://www.kurier.de/inhalt.bayreuther-sport-hoechste-ehrung-fuer-wolfgang-luedtke-und-guenter-heyer.96fb23ba-41a7-429e-9676-9fd6b89c661b.html"
+   ]
   }
  ],
  "flags": {
@@ -3551,132 +3587,132 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1797059456.7876992,
+   "ok": 1797061862.69026,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1797059458.8343227,
+   "ok": 1797061865.5449426,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1797059459.9517941,
+   "ok": 1797061866.3918667,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1797059460.6683164,
+   "ok": 1797061867.4318578,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
-   "err": 1,
-   "ok": 1797058846.002511,
+   "err": 0,
+   "ok": 1797061841.2723215,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1797059442.8076859,
+   "ok": 1797061841.0209858,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1797059444.169879,
+   "ok": 1797061842.3687806,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1797059443.8892958,
+   "ok": 1797061842.0479488,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1797059443.583814,
+   "ok": 1797061841.7365727,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1797059455.1921606,
+   "ok": 1797061860.58461,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1797059458.0507205,
+   "ok": 1797061864.0944946,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1797059450.8432822,
+   "ok": 1797061852.2262175,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
    "err": 0,
-   "ok": 1797059449.7607884,
+   "ok": 1797061850.3257306,
    "zero": 0
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1797059444.9606042,
+   "ok": 1797061843.897643,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1797059453.3649197,
+   "ok": 1797061858.4971364,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1797059462.6967204,
+   "ok": 1797061869.282102,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1797059446.5950992,
+   "ok": 1797061845.8666532,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1797059461.9461718,
+   "ok": 1797061868.3480096,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1797059463.358282,
+   "ok": 1797061870.3502831,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1797059464.4165044,
+   "ok": 1797061871.6390817,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1797059452.0383346,
+   "ok": 1797061856.0253077,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1797059452.6958697,
+   "ok": 1797061857.0971973,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1797059448.7732356,
+   "ok": 1797061849.1456192,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1797059447.2200398,
+   "ok": 1797061846.7131615,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1797059447.7033668,
+   "ok": 1797061847.5815861,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1797059455.70204,
+   "ok": 1797061861.3079748,
    "zero": 0
   }
  },
@@ -4068,6 +4104,7 @@
   "kurier.de/inhalt.autobauer-vw-aufseher-vertagen-entscheidung-ueber-us-werk-von-audi.fd2b8a45-0a2b-40f3-8eb2-6b5457b02ca3.html": 1796923400.101189,
   "kurier.de/inhalt.bad-alexandersbad-drohende-pleite-nochmals-abgewendet.a02be480-4343-4bd8-b226-5be5caec2d67.html": 1796923400.101189,
   "kurier.de/inhalt.bayreuther-kaemmerer-will-weg-mangelnde-karriere-perspektiven-im-rathaus.541ab08a-be7b-41dd-9185-6a4c55cec1b9.html": 1797055273.0623412,
+  "kurier.de/inhalt.bayreuther-sport-hoechste-ehrung-fuer-wolfgang-luedtke-und-guenter-heyer.96fb23ba-41a7-429e-9676-9fd6b89c661b.html": 1797061871.639136,
   "kurier.de/inhalt.bayreuther-stadtbusverkehr-heuer-nur-zwei-kleine-fahrplan-aenderungen.7c774a34-26d6-4bcd-bb21-a4252c6b0e91.html": 1796975472.9818428,
   "kurier.de/inhalt.bei-speichersdorf-auto-rutscht-mit-fahrerin-in-teich.9ae36a75-4979-4836-8093-f6a28e020a54.html": 1796971879.3976712,
   "kurier.de/inhalt.beispiel-fuer-bayreuth-wie-es-kliniken-in-privaten-haenden-ergeht.367aae9e-b7e8-45d2-974c-27c1b897a68f.html": 1797009079.1038027,
@@ -5291,7 +5328,7 @@
    }
   },
   "2026-12-12": {
-   "runs": 40,
+   "runs": 41,
    "skipped": [
     {
      "reason": "повтор: ",
@@ -5319,28 +5356,28 @@
      "errors": 0,
      "found": 23,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 19,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Google News: \"Landkreis Bayreuth\"": {
@@ -5348,164 +5385,164 @@
      "found": 14,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Google News: Bayreuth": {
      "errors": 0,
      "found": 97,
      "new": 7,
-     "runs": 39,
+     "runs": 40,
      "sent": 2
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
      "errors": 0,
      "found": 28,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
      "errors": 0,
      "found": 12,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
      "errors": 0,
      "found": 29,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Nordbayerischer Kurier · /": {
      "errors": 0,
      "found": 40,
-     "new": 3,
-     "runs": 39,
-     "sent": 3
+     "new": 4,
+     "runs": 40,
+     "sent": 4
     },
     "Polizei Oberfranken": {
      "errors": 0,
      "found": 20,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 9,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 1,
-     "runs": 39,
+     "runs": 40,
      "sent": 1
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 10,
+    "clusters": 11,
     "dup_rules": 1,
-    "sent": 6,
+    "sent": 7,
     "sent_major": 2,
-    "sent_normal": 4,
-    "signals_new": 32,
+    "sent_normal": 5,
+    "signals_new": 33,
     "skip_editorial": 3,
     "skip_geo": 21,
     "skip_old": 1
