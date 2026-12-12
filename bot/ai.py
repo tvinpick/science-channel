@@ -8,7 +8,7 @@ import requests
 from bot.util import env, log
 
 CATEGORIES = ("roads", "transport", "events", "police", "fire", "utilities", "city",
-              "schools", "health", "district", "weather")
+              "schools", "health", "district", "weather", "sport", "shops")
 
 INSTRUCTION = """Ты выпускающий редактор русскоязычного Telegram-канала «Байройт 24» — местные новости
 города Байройт (Bayreuth) и района Байройт (Landkreis Bayreuth) в Баварии для русскоязычных жителей.
@@ -36,11 +36,13 @@ INSTRUCTION = """Ты выпускающий редактор русскоязы
 "newsworthiness" 1–5: 5 — касается многих и срочно; 4 — важно для жителей (перекрытия, отключения,
 серьёзные ДТП, пожары, крупные решения города); 3 — обычная полезная местная новость; 2 — мелочь;
 1 — неинтересно.
-"category": health — только больницы и медицина; бассейны, термы, магазины — city.
+"category": health — только больницы и медицина; бассейны, термы, фитнес, спортзалы, спортклубы и матчи
+(medi Bayreuth, SpVgg) — sport; открытие и закрытие магазинов, кафе, ресторанов, рынков — shops.
 "importance": "urgent" — опасность для людей прямо сейчас или нужно действовать (эвакуация, бомба,
 кипятить воду, крупный пожар, опасная погода); "major" — заметно влияет на жизнь (перекрытие главной
 дороги, отключение, серьёзное ДТП, закрытие известного места); иначе "normal".
-"category": одно из roads, transport, events, police, fire, utilities, city, schools, health, district, weather.
+"category": одно из roads, transport, events, police, fire, utilities, city, schools, health, district, weather,
+  sport, shops.
   events — только БУДУЩИЕ мероприятия, на которые можно пойти; отчёт о прошедшем событии — city.
   Детские сады, школы, университет — schools.
 Важность: закрытие учреждения на один день, праздники, отчёты о прошедшем — "normal".

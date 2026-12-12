@@ -14,6 +14,7 @@ TOPICS = {
     "utilities": "ГОРОДСКИЕ СЛУЖБЫ", "city": "ГОРОД", "alerts": "ПРЕДУПРЕЖДЕНИЕ",
     "schools": "ОБРАЗОВАНИЕ", "health": "ЗДОРОВЬЕ", "community": "РАЙОН",
     "district": "РАЙОН", "waste": "ГОРОДСКИЕ СЛУЖБЫ", "fuel": "ТОПЛИВО",
+    "sport": "СПОРТ", "shops": "МАГАЗИНЫ И КАФЕ",
 }
 COLORS = {
     "urgent": ("#a51c27", "СРОЧНО"),
@@ -25,7 +26,8 @@ NORMAL_COLORS = {"digest_night": "#244a85", "digest_day": "#a4611b",
                  "weather": "#426e9a", "alerts": "#245582", "police": "#1846b8",
                  "fire": "#92532c", "utilities": "#785439", "waste": "#785439",
                  "schools": "#60568b", "health": "#327572", "city": "#245582",
-                 "community": "#426655", "district": "#426655", "fuel": "#1f6f78"}
+                 "community": "#426655", "district": "#426655", "fuel": "#1f6f78",
+                 "sport": "#b04a2f", "shops": "#7a4a9c"}
 
 
 def card_spec(topic, importance, title, place, fallback, detail=""):

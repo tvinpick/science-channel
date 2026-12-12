@@ -2,7 +2,7 @@
 import math
 
 ICON_NAMES = ("siren", "warning", "roads", "transport", "police", "fire",
-              "weather", "events", "city", "health", "schools", "utilities", "fuel")
+              "weather", "events", "city", "health", "schools", "utilities", "fuel", "sport", "shops")
 TOPIC_ICONS = {key: key for key in ICON_NAMES[2:]}
 TOPIC_ICONS.update({"community": "city", "waste": "utilities", "district": "city"})
 
@@ -104,5 +104,18 @@ def draw_icon(draw, name, x, y, size, color):
         line((10,90),(66,90))
         line((60,34),(74,34),(82,44),(82,74))
         line((82,74),(76,80)); rect(78,24,88,36,2)
+    elif name == "sport":
+        # Ракетка (с отверстиями, как у падела) и мяч со швом.
+        ellipse(10,10,62,62)
+        for a, b in ((28,26),(44,26),(22,38),(36,38),(50,38),(28,50),(44,50)):
+            dot(a, b, 2.6)
+        line((53,55),(80,84)); line((57,51),(84,80)); line((80,84),(84,80))
+        ellipse(66,10,92,36)
+        arc(56,14,78,34,-50,50)
+    elif name == "shops":
+        # Пакет с ручками.
+        poly((18,36),(82,36),(88,90),(12,90))
+        arc(34,14,66,50,180,360)
+        dot(34,46,3); dot(66,46,3)
     else:
         raise ValueError("Unknown pictogram")

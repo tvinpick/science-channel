@@ -9,10 +9,11 @@ from bot.util import TZ, fold
 
 EMOJI = {"roads": "🚧", "transport": "🚌", "events": "🎭", "police": "🚓", "fire": "🚒",
          "utilities": "🔧", "city": "🏛", "schools": "🎓", "health": "🏥", "district": "🏡",
-         "weather": "🌦"}
+         "weather": "🌦", "sport": "🏅", "shops": "🛍"}
 TAGS = {"roads": "#Дороги", "transport": "#Транспорт", "events": "#Афиша", "police": "#Полиция",
         "fire": "#Происшествия", "utilities": "#КоммунальныеУслуги", "city": "#Город",
-        "schools": "#Образование", "health": "#Здоровье", "district": "#Район", "weather": "#Погода"}
+        "schools": "#Образование", "health": "#Здоровье", "district": "#Район", "weather": "#Погода",
+        "sport": "#Спорт", "shops": "#МагазиныИКафе"}
 CAPTION_LIMIT = 1024
 
 
