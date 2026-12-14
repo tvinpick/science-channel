@@ -621,3 +621,118 @@ class Proofread(unittest.TestCase):
         results = {"c0": {"decision": "publish", "title": "T", "paragraphs": ["p"]}}
         run.proofread(Ed(), [("c0", {}, {"title": "x"}, {"text": "y"})], results)
         self.assertTrue(results["c0"]["_unchecked"])
+
+
+BREW_TITLE = "Erstes Bayreuther Hell wird im neuen Brauhaus abgefüllt"
+BREW_BODY = ("Die Testphase ist abgeschlossen, die Produktion läuft bereits: Am Mittwoch (16. Dezember) wird das erste "
+             "Bayreuther Hell im neuen Bayreuther Brauhaus in Oberobsang abgefüllt. Dann rollen die ersten Flaschen "
+             "vom Band. Künftig wird die Brauerei das Bayreuther Hell ausschließlich am neuen Standort produzieren, "
+             "als einzige Biersorte. Bei voller Auslastung kann die Anlage bis zu 40.000 Flaschen pro Stunde abfüllen, "
+             "aufs Jahr gerechnet sind das bis zu 500.000 Hektoliter.")
+BREW_TEASER = "Die Testphase ist abgeschlossen, die Produktion läuft bereits."
+
+
+def app_page(head="", body='<div id="app"></div><script src="/app.js"></script>'):
+    """Страница сайта-приложения: в HTML только шапка, текст рисует скрипт."""
+    return (f'<html><head><title>{BREW_TITLE} | Radio Mainwelle</title>'
+            f'<meta property="og:title" content="{BREW_TITLE}">'
+            f'<meta property="og:description" content="{BREW_TEASER}">{head}</head>'
+            f'<body>{body}</body></html>').encode()
+
+
+class ArticleText(unittest.TestCase):
+    URL = "https://www.mainwelle.de/brauhaus"
+
+    def fetch(self, pages):
+        from bot import article
+        # Без trafilatura: проверяем запасные способы одинаково локально и на GitHub.
+        with mock.patch.object(article, "get", side_effect=lambda url, **k: FakeResponse(pages[url], url)), \
+                mock.patch.object(article, "trafilatura", None):
+            return article.fetch(self.URL)
+
+    def test_json_ld_article_body_and_teaser(self):
+        import json
+        ld = {"@context": "https://schema.org", "@graph": [
+            {"@type": "WebSite", "name": "Radio Mainwelle"},
+            {"@type": "NewsArticle", "headline": BREW_TITLE, "datePublished": "2026-12-14T05:08:00+01:00",
+             "articleBody": "<p>" + BREW_BODY.replace(" Dann", "</p><p>Dann") + "</p>"}]}
+        art = self.fetch({self.URL: app_page(f'<script type="application/ld+json">{json.dumps(ld)}</script>')})
+        self.assertIn("Oberobsang", art["text"])
+        self.assertIn("40.000 Flaschen", art["text"])
+        self.assertNotIn("<p>", art["text"])
+        self.assertFalse(art["paywall"])
+        self.assertEqual(art["teaser"], BREW_TEASER)
+        self.assertEqual(art["published"].date(), dt.date(2026, 12, 14))
+
+    def test_text_from_app_json_skips_unrelated_long_strings(self):
+        import json
+        cookies = "Wir verwenden Cookies und ähnliche Technologien auf dieser Webseite, um Ihnen ein optimales Erlebnis zu bieten. " * 6
+        data = {"props": {"consent": cookies, "article": {"title": BREW_TITLE, "content": "<p>" + BREW_BODY + "</p>"},
+                          "more": [{"teaser": "Kurz notiert."}]}}
+        script = f'<script id="__NEXT_DATA__" type="application/json">{json.dumps(data)}</script>'
+        art = self.fetch({self.URL: app_page(body='<div id="__next"></div>' + script)})
+        self.assertIn("Oberobsang", art["text"])
+        self.assertIn("ausschließlich", art["text"])  # ß из JSON раскодирован
+        self.assertNotIn("Cookies", art["text"])
+
+    def test_amp_version_when_page_is_empty(self):
+        amp = self.URL + "/amp"
+        art = self.fetch({self.URL: app_page('<link rel="amphtml" href="/brauhaus/amp">'),
+                          amp: f"<html><body><article><p>{BREW_BODY}</p></article></body></html>".encode()})
+        self.assertIn("Oberobsang", art["text"])
+
+    def test_paid_article_body_not_taken(self):
+        import json
+        ld = {"@type": "NewsArticle", "isAccessibleForFree": False, "articleBody": BREW_BODY}
+        art = self.fetch({self.URL: app_page(f'<script type="application/ld+json">{json.dumps(ld)}</script>')})
+        self.assertEqual(art["text"], "")
+        self.assertTrue(art["paywall"])
+        self.assertEqual(art["teaser"], BREW_TEASER)
+
+
+class HeadlineOnly(unittest.TestCase):
+    def test_teaser_goes_to_ai_and_guesswork_is_cut(self):
+        from bot import run
+        state = store.empty()
+        state["flags"]["started"] = "x"
+        stats = store.Stats(state)
+        when = dt.datetime.now(TZ) - dt.timedelta(hours=1)
+        leads = [sources.lead("Google News", "gnews", "https://news.google.com/rss/articles/BBB", BREW_TITLE, "",
+                              when, True, publisher="Radio Mainwelle", channel="g")]
+        art = {"url": "https://www.mainwelle.de/brauhaus", "text": "", "teaser": BREW_TEASER, "published": when,
+               "paywall": True, "host": "mainwelle.de"}
+        seen = {}
+
+        class Ed:
+            used = "fake"
+
+            def describe(self):
+                return "fake"
+
+            def verify(self, items):
+                seen["verify"] = items
+                return {it["id"]: {"ok": True, "fixes": []} for it in items}
+
+            def edit(self, items, ctx):
+                seen["edit"] = items
+                return {it["id"]: {"decision": "publish", "newsworthiness": 3, "importance": "normal",
+                                   "category": "city", "place": "Байройт",
+                                   "title": "На новой пивоварне в Байройте разольют первое Bayreuther Hell",
+                                   "paragraphs": ["Пробный запуск завершён, производство уже идёт.",
+                                                  "Пивоварня начинает полноценную работу в городе."]}
+                        for it in items}
+
+        tg = FakeTG()
+        with mock.patch.object(sources, "collect", return_value=leads), \
+                mock.patch("bot.article.original", return_value=art), \
+                mock.patch.object(run, "Editor", Ed):
+            run.run_news(tg, state, stats, dry=False)
+        self.assertEqual(seen["edit"][0]["summary_de"], BREW_TEASER)
+        self.assertFalse(seen["edit"][0]["has_text"])
+        self.assertFalse(seen["verify"][0]["has_text"])
+        self.assertEqual(seen["verify"][0]["text_de"], BREW_TEASER)
+        self.assertEqual(len(tg.drafts), 1)
+        text = tg.drafts[0][1]
+        self.assertIn("Пробный запуск завершён", text)
+        self.assertNotIn("полноценную работу", text)
+        self.assertIn("только по заголовку и анонсу", tg.notes[0])
