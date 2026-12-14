@@ -736,3 +736,55 @@ class HeadlineOnly(unittest.TestCase):
         self.assertIn("Пробный запуск завершён", text)
         self.assertNotIn("полноценную работу", text)
         self.assertIn("только по заголовку и анонсу", tg.notes[0])
+
+
+class SmallTowns(unittest.TestCase):
+    """Обычные новости общин района — только при оценке 4+, происшествия и важное — как раньше."""
+
+    def run_one(self, title, category, place, worth, importance="normal"):
+        from bot import run
+        state = store.empty()
+        state["flags"]["started"] = "x"
+        stats = store.Stats(state)
+        when = dt.datetime.now(TZ) - dt.timedelta(hours=1)
+        leads = [sources.lead("Google News", "gnews", "https://news.google.com/rss/articles/S" + str(abs(hash(title))),
+                              title, "", when, True, publisher="Nordbayerischer Kurier", channel="g")]
+        art = {"url": "https://www.kurier.de/x" + str(abs(hash(title))), "text": BREW_BODY, "teaser": "",
+               "published": when, "paywall": False, "host": "kurier.de"}
+
+        class Ed:
+            used = "fake"
+
+            def describe(self):
+                return "fake"
+
+            def verify(self, items):
+                return {it["id"]: {"ok": True, "fixes": []} for it in items}
+
+            def edit(self, items, ctx):
+                return {it["id"]: {"decision": "publish", "newsworthiness": worth, "importance": importance,
+                                   "category": category, "place": place, "title": "Заголовок новости",
+                                   "paragraphs": ["Текст новости."]} for it in items}
+
+        tg = FakeTG()
+        with mock.patch.object(sources, "collect", return_value=leads), \
+                mock.patch("bot.article.original", return_value=art), mock.patch.object(run, "Editor", Ed):
+            run.run_news(tg, state, stats, dry=False)
+        skipped = [s["reason"] for day in state["stats"].values() for s in day.get("skipped", [])]
+        return len(tg.drafts), skipped
+
+    def test_routine_commune_news_skipped(self):
+        drafts, skipped = self.run_one("Pottenstein: Vier neue Feldgeschworene vereidigt", "district", "Поттенштайн", 3)
+        self.assertEqual(drafts, 0)
+        self.assertIn("мелкая новость общины", skipped)
+
+    def test_commune_news_rated_important_passes(self):
+        self.assertEqual(self.run_one("Pottenstein: Neuer Kindergarten öffnet", "schools", "Поттенштайн", 4)[0], 1)
+
+    def test_city_news_passes(self):
+        self.assertEqual(self.run_one("Bayreuth: Neue Bänke im Hofgarten", "city", "Байройт", 3)[0], 1)
+        self.assertEqual(self.run_one("Landkreis Bayreuth: Neue Buslinie", "district", "район Байройт", 3)[0], 1)
+
+    def test_commune_incidents_and_major_pass(self):
+        self.assertEqual(self.run_one("Pottenstein: Unfall auf der B470", "police", "Поттенштайн", 3)[0], 1)
+        self.assertEqual(self.run_one("Harsdorf: Wasserpreis steigt", "district", "Харсдорф", 3, "major")[0], 1)
