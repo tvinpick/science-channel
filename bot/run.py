@@ -251,6 +251,15 @@ def context(state):
             "current_year": now.year, "possible_duplicates_all": recent}
 
 
+# Рубрики, где новости из общин района идут в предложку, только если ИИ оценил их на 4 и выше.
+ROUTINE = ("city", "district", "schools", "events", "sport")
+
+
+def wide_area(r):
+    """Новость о самом Байройте или обо всём районе, а не об одной общине."""
+    return str(r.get("place") or "").strip().lower() in ("байройт", "bayreuth", "район байройт")
+
+
 def has_text(art):
     """Есть ли у нас настоящий текст оригинала, а не только заголовок и анонс."""
     text = art.get("text") or ""
@@ -306,6 +315,10 @@ def handle(tg, state, stats, c, p, art, r, model, dry):
         reason = r.get("skip_reason") or "не подходит"
     elif worth < 3 and importance == "normal":
         reason = "второстепенное"
+    elif worth < 4 and importance == "normal" and r.get("category") in ROUTINE and not wide_area(r):
+        # Обычные новости маленьких общин (визиты, бюджеты, концерты, любительский спорт) читатели
+        # почти не берут; происшествия, дороги, транспорт и всё важное проходят как раньше.
+        reason = "мелкая новость общины"
     elif published is not None:
         age = (dt.datetime.now(TZ) - published).total_seconds() / 3600
         limit = config.FRESH_HOURS.get(p["kind"], 48) * 1.5
