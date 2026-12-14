@@ -5939,6 +5939,84 @@
    "urls": [
     "https://www.kurier.de/inhalt.cybex-talents-bayreuth-der-enttaeuschung-folgt-eine-rekordverdaechtige-halbzeit.58e6afcf-f1e3-43bd-a368-a61fb43566ff.html"
    ]
+  },
+  {
+   "category": "police",
+   "id": "c71be61f2533",
+   "importance": "normal",
+   "msg": 246,
+   "place": "район Байройт",
+   "status": "proposed",
+   "story_tag": "",
+   "title_de": "Unbekannte stehlen hochwertige Fernseher von Sattelauflieger",
+   "title_ru": "Кража на автобане А9: воришки унесли 30 телевизоров",
+   "tokens": [
+    "fernseher",
+    "hochwertige",
+    "sattelauflieger",
+    "stehlen",
+    "unbekannte"
+   ],
+   "track": false,
+   "ts": 1797255697.4171286,
+   "update_of": "",
+   "urls": [
+    "https://polizei.bayern.de/aktuelles/pressemitteilungen/112889/index.html",
+    "https://www.kurier.de/inhalt.mit-gabelstapler-zugeschlagen-diebe-klauen-fernseher-auf-a9-rastplatz-streitau.40dcf241-4d0a-435e-822c-465aa0eeea43.html"
+   ]
+  },
+  {
+   "id": "a2962b8f316b",
+   "status": "duplicate",
+   "title_de": "Mit Gabelstapler zugeschlagen? Diebe klauen Fernseher auf A9-Rastplatz Streitau Unbekannte haben laut Polizei auf dem A9-Rastplatz Streitau-West bei Gefrees mehr als 30 neue Fernseher gestohlen. Die Kriminalpolizei Bayreuth sucht Zeugen.",
+   "tokens": [
+    "diebe",
+    "fernseher",
+    "gabelstapler",
+    "gefrees",
+    "gestohlen",
+    "haben",
+    "klauen",
+    "kriminalpolizei",
+    "laut",
+    "rastplatz",
+    "streitau",
+    "sucht",
+    "unbekannte",
+    "west",
+    "zeugen",
+    "zugeschlagen"
+   ],
+   "ts": 1797255698.6178772,
+   "urls": [
+    "https://www.kurier.de/inhalt.mit-gabelstapler-zugeschlagen-diebe-klauen-fernseher-auf-a9-rastplatz-streitau.40dcf241-4d0a-435e-822c-465aa0eeea43.html"
+   ]
+  },
+  {
+   "id": "ca4176078474",
+   "status": "skipped",
+   "title_de": "Hallenkreismeisterschaft JFG Bayreuth-West/Neubürg wird Zweiter Von Jannik Reutlinger Im Bayreuther Halbfinalduell setzt sich die JFG knapp gegen den FSV durch. Erst im Endspiel stoppt der Titelverteidiger den Siegeszug des Bezirksoberligisten.",
+   "title_ru": "Команда JFG Bayreuth-West/Neubürg заняла второе место",
+   "tokens": [
+    "bezirksoberligisten",
+    "endspiel",
+    "halbfinalduell",
+    "hallenkreismeisterschaft",
+    "jannik",
+    "knapp",
+    "neuburg",
+    "reutlinger",
+    "setzt",
+    "siegeszug",
+    "stoppt",
+    "titelverteidiger",
+    "west",
+    "zweiter"
+   ],
+   "ts": 1797255698.617979,
+   "urls": [
+    "https://www.kurier.de/inhalt.hallenkreismeisterschaft-jfg-bayreuth-west-neubuerg-wird-zweiter.8e446b8f-e080-4e8f-83cf-78c81200f0a5.html"
+   ]
   }
  ],
  "flags": {
@@ -5950,132 +6028,132 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1797255061.6755152,
+   "ok": 1797255661.7903924,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1797255063.7463882,
+   "ok": 1797255663.8498614,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1797255064.564609,
+   "ok": 1797255664.4632952,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1797255065.5354059,
+   "ok": 1797255665.3561342,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1797255046.1630208,
+   "ok": 1797255647.9284406,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1797255045.9191253,
+   "ok": 1797255647.640334,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1797255047.2791293,
+   "ok": 1797255648.836543,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1797255046.9019454,
+   "ok": 1797255648.5381854,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1797255046.5050468,
+   "ok": 1797255648.2846575,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1797255060.20744,
+   "ok": 1797255660.3089733,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1797255063.0488567,
+   "ok": 1797255663.1522708,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1797255053.9524477,
+   "ok": 1797255655.7818937,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
    "err": 0,
-   "ok": 1797255052.7189078,
+   "ok": 1797255654.3990774,
    "zero": 0
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1797255047.993114,
+   "ok": 1797255649.5988734,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1797255058.5953875,
+   "ok": 1797255658.6818025,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1797255067.0978744,
+   "ok": 1797255666.8403358,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1797255049.7181025,
+   "ok": 1797255651.4124084,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1797255066.295824,
+   "ok": 1797255666.0986345,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1797255067.993159,
+   "ok": 1797255667.573204,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1797255069.122558,
+   "ok": 1797255668.6975763,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1797255057.0676057,
+   "ok": 1797255657.1144266,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1797255057.9329436,
+   "ok": 1797255657.9509497,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1797255051.7095375,
+   "ok": 1797255653.4250832,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1797255050.3014839,
+   "ok": 1797255652.038291,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1797255050.8802674,
+   "ok": 1797255652.6521218,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1797255060.7050476,
+   "ok": 1797255660.7817838,
    "zero": 0
   }
  },
@@ -6664,6 +6742,7 @@
   "kurier.de/inhalt.auftritt-bei-game-awards-lady-gaga-uebernimmt-rolle-in-videospiel-the-witcher-4.712e71b7-7af0-485c-a105-cae9d97c9c00.html": 1796977882.7608523,
   "kurier.de/inhalt.auftritt-im-frankenwald-arnd-zeigler-und-seine-liebeserklaerung-an-den-fussball.1805f0fb-1605-4db8-8c0f-0bf0bd68b1aa.html": 1796997668.756499,
   "kurier.de/inhalt.auktion-in-new-york-kaeufer-von-dianas-7-2-millionen-teurem-rachekleid-enthuellt.10719f2e-d190-4bdf-9a64-17af4fc70fed.html": 1796928672.626118,
+  "kurier.de/inhalt.auseinandersetzung-in-bamberg-gewalttat-am-bahnhof.5fbac360-5f6c-4379-8d22-ade1fbf0aef6.html": 1797255668.6976275,
   "kurier.de/inhalt.aussenhandel-china-streicht-deutsche-firma-von-exportkontrollliste.a26f0787-5f1b-4774-9521-6dae999756e3.html": 1797232278.3057086,
   "kurier.de/inhalt.aussenministertreffen-supermarkt-angriffe-eu-verhaengt-sanktionen-gegen-iraner.05c90e22-6379-47cc-8773-fcc0551f2f24.html": 1797252677.9636216,
   "kurier.de/inhalt.auszeichnungen-game-awards-preise-fuer-gta-6-und-blick-auf-neue-spiele.507e817a-4324-4878-906e-1f4710febd9e.html": 1796966459.639022,
@@ -6760,6 +6839,7 @@
   "kurier.de/inhalt.goosie-s-statt-grossmann-fuenf-frauen-sperren-mistelbachs-wirtshaus-wieder-auf.12ecaa97-e769-4a85-9872-01ef6f324b73.html": 1796923400.101189,
   "kurier.de/inhalt.hafermilch-als-standard-ein-bisschen-kontraer-caf-verlangt-aufschlag-fuer-kuhmilch.fc097fce-4e24-41ab-b768-27acf200a6e2.html": 1796971276.0112813,
   "kurier.de/inhalt.hallenhockey-regionalliga-rueckstand-kein-problem-fuer-die-bts-damen.35060dca-e914-4cad-8e5a-bdcbfa632de1.html": 1796923400.101189,
+  "kurier.de/inhalt.hallenkreismeisterschaft-jfg-bayreuth-west-neubuerg-wird-zweiter.8e446b8f-e080-4e8f-83cf-78c81200f0a5.html": 1797255668.6976275,
   "kurier.de/inhalt.handball-oberliga-geschwaechte-haspo-frauen-beim-zweiten-chancenlos.4863d94d-df4e-4c5a-9a22-81ea955a170a.html": 1797172865.9464447,
   "kurier.de/inhalt.handball-regionalliga-haspo-bayreuth-muss-erlangens-tempo-baendigen.97a19600-96f2-4014-b1b4-13d91bb0c8e5.html": 1796969483.0470514,
   "kurier.de/inhalt.handball-regionalliga-haspo-ueberrennt-das-schnellste-team-der-liga.68efd754-fc56-494e-bd58-5bbff9451afa.html": 1797169261.1075876,
@@ -6833,6 +6913,7 @@
   "kurier.de/inhalt.milliarden-fuer-sanierung-bahn-wird-auf-sanierter-strecke-hamburg-berlin-unpuenktlicher.0bf692f5-6775-4494-a894-14c4d09075cf.html": 1797045077.9196165,
   "kurier.de/inhalt.missbrauchs-prozess-in-bayreuth-wann-urteil-gegen-hofer-pfleger-fallen-soll.67e8b9dd-e7bb-4ce9-86d6-b77c582d7234.html": 1796923400.101189,
   "kurier.de/inhalt.mit-dem-zug-unterwegs-neuer-bahn-fahrplan-gilt-ab-heute-grosse-it-probleme.a0f30577-1c24-4d5b-a684-7e09234b3823.html": 1797136263.3483171,
+  "kurier.de/inhalt.mit-gabelstapler-zugeschlagen-diebe-klauen-fernseher-auf-a9-rastplatz-streitau.40dcf241-4d0a-435e-822c-465aa0eeea43.html": 1797255668.6976275,
   "kurier.de/inhalt.mit-haftbefehl-gesucht-bayreuther-faehrt-mit-ueber-zwei-promille-durch-die-stadt.ed0a04ff-c419-47e9-9ac4-dc5d0f9ded13.html": 1797172865.9464447,
   "kurier.de/inhalt.mit-totalfaelschung-unterwegs-an-diesem-audi-stimmt-einiges-nicht-polizei-ermittelt.d5bb0037-e445-463b-b883-e16a8cd21c9b.html": 1797093672.3893325,
   "kurier.de/inhalt.mobilfunk-telekom-startet-ki-assistenten-fuer-handytelefonate.b9ca864a-081a-417d-a002-72aa5b738ac2.html": 1797221476.7460802,
@@ -6874,6 +6955,7 @@
   "kurier.de/inhalt.regierungsbildung-berliner-spd-vor-zerreissprobe-was-wird-aus-rot-gruen-rot.85b784ce-e676-4b77-9bb7-aed8c4b172dc.html": 1797142278.6348011,
   "kurier.de/inhalt.rollstuhlbasketball-rsv-bayreuth-setzt-seinen-siegeszug-fort.de441bc7-ef95-43f8-900b-e5d674cb4a8d.html": 1797245469.9382606,
   "kurier.de/inhalt.royals-prinzessin-kate-laedt-zu-weihnachtlichem-gottesdienst.de4955bb-e403-44b5-bfaa-a82e4550c6d0.html": 1797012677.817972,
+  "kurier.de/inhalt.russland-russland-kuendigt-waffenruhe-ueber-weihnachten-an.1e6d7df0-993d-42cb-bc3f-f50496692fd8.html": 1797255668.6976275,
   "kurier.de/inhalt.russland-trump-putin-stimmt-zwei-zeitlich-begrenzten-waffenruhen-zu.dd0d1765-7593-4522-962f-b26de0f42d2d.html": 1797010874.8182228,
   "kurier.de/inhalt.sachsen-anhalt-cdu-mitgliedern-in-afd-ministerien-droht-kein-ausschluss.ed89f6b1-3b0d-496a-8931-0604c924375a.html": 1797253272.9687371,
   "kurier.de/inhalt.sachsen-anhalt-kuendigung-der-rundfunkvertraege-bremst-das-bsw-die-afd.e2801523-c44d-460d-a777-a91ee77e1161.html": 1797252067.7667136,
@@ -6912,6 +6994,7 @@
   "kurier.de/inhalt.tiere-trauer-um-punch-der-affenjunge-aus-japan-ist-tot.50fa6695-9885-442f-a1ba-be5e23382d88.html": 1796983272.1509607,
   "kurier.de/inhalt.tipps-fuers-fest-weihnachten-was-gegen-streit-hilft.f300e932-bae1-4da1-a1a0-7cb520c8c8bc.html": 1797161463.4686964,
   "kurier.de/inhalt.tochter-eines-auswandererpaars-mehlmeisels-neue-glocken-dank-spenden-aus-ohio.6f792a5f-a40a-4816-9a4c-4b5f23b0d00f.html": 1797189068.1962976,
+  "kurier.de/inhalt.todesursache-unklar-rauchmelder-schlaegt-alarm-feuerwehr-findet-toten.327aa06b-6ed0-451b-86e8-06d441b388ca.html": 1797255668.6976275,
   "kurier.de/inhalt.toedlicher-angriff-in-new-york-mangione-scheitert-mit-antrag-gegen-mordprozess-in-new-york.a2195a33-9b4a-489d-b12f-be68ffa13d07.html": 1796923400.101189,
   "kurier.de/inhalt.tourismus-wie-lange-kann-man-in-europa-noch-ski-fahren.086de51a-9cdc-4180-803e-789143584027.html": 1796960471.5942388,
   "kurier.de/inhalt.treffpunkt-fuer-demokratie-parklet-fuer-bayreuths-altstadt.8d0b232b-cee2-467c-9431-689bd06782ca.html": 1797252067.7667136,
@@ -7043,6 +7126,7 @@
   "polizei.bayern.de/aktuelles/pressemitteilungen/112851/index.html": 1797166862.245916,
   "polizei.bayern.de/aktuelles/pressemitteilungen/112885/index.html": 1797249666.7413914,
   "polizei.bayern.de/aktuelles/pressemitteilungen/112887/index.html": 1797253272.9687371,
+  "polizei.bayern.de/aktuelles/pressemitteilungen/112889/index.html": 1797255668.6976275,
   "stadt-creussen.de/nachrichten/artikel/buergerversammlungen-der-stadt-creussen-ueber-das-jahr-2025": 1796923400.101189,
   "stadt-creussen.de/nachrichten/artikel/ferienprogramm-creussen-2026": 1796923400.101189,
   "stadt-creussen.de/nachrichten/artikel/informationen-fuer-betreiber-von-abwassersammelgruben": 1796923400.101189,
@@ -8657,7 +8741,7 @@
    }
   },
   "2026-12-14": {
-   "runs": 71,
+   "runs": 72,
    "skipped": [
     {
      "reason": "уже прошедшее событие",
@@ -8762,6 +8846,14 @@
     {
      "reason": "второстепенное",
      "title": "Cybex Talents Bayreuth Der Enttäuschung folgt eine rekordverdächtige Halbzeit Von Gottfried Oliwa und Christopher Schram"
+    },
+    {
+     "reason": "повтор",
+     "title": "Mit Gabelstapler zugeschlagen? Diebe klauen Fernseher auf A9-Rastplatz Streitau Unbekannte haben laut Polizei auf dem A9"
+    },
+    {
+     "reason": "мелкие спортивные результаты",
+     "title": "Hallenkreismeisterschaft JFG Bayreuth-West/Neubürg wird Zweiter Von Jannik Reutlinger Im Bayreuther Halbfinalduell setzt"
     }
    ],
    "sources": {
@@ -8769,28 +8861,28 @@
      "errors": 0,
      "found": 22,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 19,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 2,
-     "runs": 70,
+     "runs": 71,
      "sent": 1
     },
     "Google News: \"Landkreis Bayreuth\"": {
@@ -8798,7 +8890,7 @@
      "found": 10,
      "last_error": "HTTPError",
      "new": 1,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Google News: Bayreuth": {
@@ -8806,14 +8898,14 @@
      "found": 35,
      "last_error": "HTTPError",
      "new": 12,
-     "runs": 70,
+     "runs": 71,
      "sent": 4
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
      "errors": 0,
      "found": 33,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
@@ -8821,7 +8913,7 @@
      "found": 4,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
@@ -8829,139 +8921,139 @@
      "found": 31,
      "last_error": "HTTPError",
      "new": 9,
-     "runs": 70,
+     "runs": 71,
      "sent": 2
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Nordbayerischer Kurier · /": {
      "errors": 0,
      "found": 40,
-     "new": 16,
-     "runs": 70,
+     "new": 18,
+     "runs": 71,
      "sent": 8
     },
     "Polizei Oberfranken": {
      "errors": 0,
-     "found": 19,
-     "new": 2,
-     "runs": 70,
-     "sent": 0
+     "found": 20,
+     "new": 3,
+     "runs": 71,
+     "sent": 1
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 4,
-     "runs": 70,
+     "runs": 71,
      "sent": 3
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 9,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 1,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 3,
      "new": 2,
-     "runs": 70,
+     "runs": 71,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 43,
-    "dup_ai": 6,
+    "clusters": 46,
+    "dup_ai": 7,
     "dup_rules": 3,
-    "sent": 18,
+    "sent": 19,
     "sent_major": 4,
-    "sent_normal": 14,
-    "signals_new": 147,
-    "skip_editorial": 15,
-    "skip_geo": 94,
+    "sent_normal": 15,
+    "signals_new": 153,
+    "skip_editorial": 16,
+    "skip_geo": 97,
     "skip_old": 8
    }
   }
