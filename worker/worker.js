@@ -1,7 +1,8 @@
 // Байройт 24 — бесплатный Cloudflare Worker.
 // 1) Каждые 10 минут проверяет ленты новостей и запускает редакцию на GitHub только когда есть новое
 //    (и не реже раза в 2 часа), а также утренний прогноз и вечерние итоги по времени Берлина.
-// 2) Мгновенно обрабатывает кнопки «В канал» / «Отклонить» в личке бота.
+// 2) Мгновенно обрабатывает кнопки «В канал» / «Отклонить» / «Выбрать время» в личке бота
+//    и выпускает запланированные посты (таймер раз в минуту: `* * * * *`; можно и раз в 10 минут).
 // 3) Предложка: читатели пишут боту, сообщения приходят редактору; ответ редактора уходит читателю.
 // Секреты (Settings → Variables and Secrets): TELEGRAM_BOT_TOKEN, ADMIN_CHAT_ID, GITHUB_TOKEN, WEBHOOK_SECRET.
 // Переменные: REPO (tvinpick/science-channel), CHANNEL (@Bayreuth24). Привязка KV: KV.
@@ -134,6 +135,7 @@ export async function onMessage(env, m) {
   const admin = String(env.ADMIN_CHAT_ID);
   // Редактор отвечает (Reply) на сообщение читателя — ответ уходит читателю от имени бота.
   if (String(m.chat.id) === admin) {
+    if (await scheduleFromText(env, m)) return;
     const target = m.reply_to_message && (await env.KV.get("tipmsg:" + m.reply_to_message.message_id));
     if (!target) {
       if (m.reply_to_message && m.text) await editDraft(env, m);
@@ -238,7 +240,202 @@ async function publishTip(env, q, msg, data) {
   await tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Опубликовано" });
 }
 
-export async function onCallback(env, q) {
+// ---------- публикация ----------
+
+const titleOf = msg => (msg.caption || msg.text || "").split("\n")[0].slice(0, 150);
+
+async function publishDraft(env, d) {
+  // d = {id, chat, msg, rows}: копия черновика в канал. null — уже был в канале.
+  if (await env.KV.get("pub:" + d.id)) return null;
+  await env.KV.put("pub:" + d.id, "pending", { expirationTtl: 30 * 86400 });
+  let res;
+  try {
+    res = await tg(env, "copyMessage", { chat_id: env.CHANNEL || "@Bayreuth24", from_chat_id: d.chat,
+                                         message_id: d.msg, reply_markup: { inline_keyboard: d.rows } });
+  } catch (e) {
+    await env.KV.delete("pub:" + d.id);
+    throw e;
+  }
+  const link = `https://t.me/${(env.CHANNEL || "@Bayreuth24").replace("@", "")}/${res.message_id}`;
+  await env.KV.put("pub:" + d.id, link, { expirationTtl: 30 * 86400 });
+  await tg(env, "editMessageReplyMarkup", { chat_id: d.chat, message_id: d.msg,
+    reply_markup: { inline_keyboard: [[{ text: "✅ Опубликовано — открыть", url: link }], ...d.rows] } });
+  await dropSchedule(env, d.id);
+  return link;
+}
+
+async function record(env, id, title, link) {
+  try { await recordPublished(env, { id, title, link, ts: Math.floor(Date.now() / 1000) }); }
+  catch (e) { console.log("record failed", String(e)); }
+}
+
+// ---------- публикация по расписанию ----------
+// Редактор жмёт «🕒 Выбрать время» под черновиком; пост ждёт в KV (ключ schedule) и выходит по таймеру.
+// Таймер раз в минуту — пост выходит минута в минуту; раз в 10 минут — с опозданием до 10 минут.
+
+const SLOTS = ["07:30", "12:00", "17:00", "19:00"];
+const MAX_AHEAD = 14 * 86400e3;
+const pad = n => String(n).padStart(2, "0");
+
+export function berlinTime(y, mo, d, h, mi) {
+  // Время по Берлину → миллисекунды UTC (с учётом летнего и зимнего времени).
+  const want = Date.UTC(y, mo - 1, d, h, mi);
+  let guess = want;
+  for (let i = 0; i < 2; i++) {
+    const p = berlin(new Date(guess));
+    const [py, pm, pd] = p.day.split("-").map(Number);
+    const [ph, pmi] = p.hm.split(":").map(Number);
+    guess += want - Date.UTC(py, pm - 1, pd, ph, pmi);
+  }
+  return guess;
+}
+
+function berlinDate(ts, plus = 0) {
+  const [y, m, d] = berlin(new Date(ts)).day.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + plus));
+  return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()];
+}
+
+export function whenLabel(at, now) {
+  const a = berlin(new Date(at));
+  const [ty, tm, td] = berlinDate(now, 1);
+  const day = a.day === berlin(new Date(now)).day ? "сегодня"
+    : a.day === `${ty}-${pad(tm)}-${pad(td)}` ? "завтра" : `${a.day.slice(8)}.${a.day.slice(5, 7)}`;
+  return `${day} в ${a.hm}`;
+}
+
+export function parseWhen(text, now) {
+  // «18:45», «в 9.30», «завтра 9:30», «16.12 8:00», «через 2 ч», «через 40 мин» → миллисекунды или null.
+  const t = String(text || "").trim().toLowerCase().replace(/\s+/g, " ");
+  let m = /^через (\d{1,3}) ?(мин|минут[уы]?|ч|час|часа|часов)\.?$/.exec(t);
+  if (m) return now + Number(m[1]) * (m[2].startsWith("ч") ? 3600e3 : 60e3);
+  m = /^(сегодня |завтра |послезавтра )?(?:в )?(\d{1,2})[:.](\d{2})$/.exec(t);
+  if (m) {
+    const [h, mi] = [Number(m[2]), Number(m[3])];
+    if (h > 23 || mi > 59) return null;
+    const plus = { "завтра ": 1, "послезавтра ": 2 }[m[1] || ""] || 0;
+    let at = berlinTime(...berlinDate(now, plus), h, mi);
+    if (!m[1] && at <= now) at = berlinTime(...berlinDate(now, 1), h, mi);  // время уже прошло → завтра
+    return at;
+  }
+  m = /^(\d{1,2})\.(\d{1,2})\.?(?: в)? (\d{1,2})[:.](\d{2})$/.exec(t);
+  if (m) {
+    const [d, mo, h, mi] = m.slice(1).map(Number);
+    if (d < 1 || d > 31 || mo < 1 || mo > 12 || h > 23 || mi > 59) return null;
+    const [y, nowMonth] = berlinDate(now);
+    return berlinTime(mo < nowMonth ? y + 1 : y, mo, d, h, mi);  // декабрь → январь: следующий год
+  }
+  return null;
+}
+
+export function draftRows(id) {
+  return [[{ text: "✅ В канал", callback_data: "pub:" + id }, { text: "❌ Отклонить", callback_data: "rej:" + id }],
+          [{ text: "🕒 Выбрать время", callback_data: "when:" + id }]];
+}
+
+export function scheduledRows(id, label) {
+  return [[{ text: `🕒 Выйдет ${label} · отменить`, callback_data: "unat:" + id }],
+          [{ text: "✅ В канал сейчас", callback_data: "pub:" + id }, { text: "❌ Отклонить", callback_data: "rej:" + id }]];
+}
+
+export function timeChoices(id, now) {
+  const at = (ms, text) => ({ text, callback_data: `at:${id}:${Math.round(ms / 60e3)}` });
+  // «Через …» считается от момента нажатия, а не от открытия меню.
+  const soon = [[30, "через 30 мин"], [60, "через 1 ч"], [120, "через 2 ч"]]
+    .map(([min, text]) => ({ text, callback_data: `in:${id}:${min}` }));
+  const slots = [];
+  for (const [plus, word] of [[0, ""], [1, "завтра "]]) {
+    for (const hm of SLOTS) {
+      const [h, mi] = hm.split(":").map(Number);
+      const ms = berlinTime(...berlinDate(now, plus), h, mi);
+      if (ms > now + 15 * 60e3) slots.push(at(ms, word + hm));
+    }
+  }
+  const picked = slots.slice(0, 6);
+  const rows = [soon];
+  for (let i = 0; i < picked.length; i += 3) rows.push(picked.slice(i, i + 3));
+  rows.push([{ text: "✏️ Своё время", callback_data: "own:" + id }, { text: "↩️ Назад", callback_data: "back:" + id }]);
+  return rows;
+}
+
+async function loadSchedule(env) {
+  try { return JSON.parse((await env.KV.get("schedule")) || "[]"); } catch (e) { return []; }
+}
+
+async function dropSchedule(env, id) {
+  const rows = await loadSchedule(env);
+  const left = rows.filter(r => r.id !== id);
+  if (left.length !== rows.length) await env.KV.put("schedule", JSON.stringify(left));
+}
+
+async function scheduleDraft(env, d, at, now) {
+  // d = {id, chat, msg, rows, title}. Возвращает подпись времени или текст ошибки (err).
+  if (await env.KV.get("pub:" + d.id)) return { err: "Уже в канале" };
+  if (at < now + 60e3) return { err: "Это время уже прошло — выбери другое" };
+  if (at > now + MAX_AHEAD) return { err: "Можно запланировать не дальше чем на 2 недели" };
+  const rows = (await loadSchedule(env)).filter(r => r.id !== d.id);
+  rows.push({ ...d, at });
+  await env.KV.put("schedule", JSON.stringify(rows));
+  const label = whenLabel(at, now);
+  await tg(env, "editMessageReplyMarkup", { chat_id: d.chat, message_id: d.msg,
+    reply_markup: { inline_keyboard: [...scheduledRows(d.id, label), ...d.rows] } });
+  return { label };
+}
+
+export async function scheduleFromText(env, m, now = Date.now()) {
+  // Редактор нажал «✏️ Своё время» и прислал время сообщением.
+  const pending = m.text && (await env.KV.get("await_time"));
+  if (!pending) return false;
+  const at = parseWhen(m.text, now);
+  const say = text => tg(env, "sendMessage", { chat_id: m.chat.id, text, reply_parameters: { message_id: m.message_id } });
+  if (at === null) {
+    if (!/\d{1,2}[:.]\d{2}|через/i.test(m.text)) return false;  // это не время — обычная обработка
+    await say("Не понял время. Примеры: 18:45, завтра 9:30, 16.12 8:00, через 2 ч");
+    return true;
+  }
+  const res = await scheduleDraft(env, JSON.parse(pending), at, now);
+  if (res.err) {
+    await say("⚠️ " + res.err);
+    return true;
+  }
+  await env.KV.delete("await_time");
+  await say(`🕒 Пост выйдет ${res.label}`);
+  return true;
+}
+
+export async function publishDue(env, now) {
+  // Из таймера: выпустить посты, время которых пришло.
+  const due = (await loadSchedule(env)).filter(r => r.at <= now + 30e3);
+  let done = 0;
+  for (const r of due) {
+    try {
+      const link = await publishDraft(env, r);
+      if (!link) { await dropSchedule(env, r.id); continue; }
+      done++;
+      await tg(env, "sendMessage", { chat_id: r.chat, text: "🕒 Опубликовано по расписанию", disable_notification: true,
+                                     reply_parameters: { message_id: r.msg, allow_sending_without_reply: true } });
+      await record(env, r.id, r.title, link);
+    } catch (e) {
+      console.log("scheduled publish failed", r.id, String(e));
+      const rows = await loadSchedule(env);
+      const row = rows.find(x => x.id === r.id);
+      if (!row) continue;
+      row.fail = (row.fail || 0) + 1;
+      if (row.fail >= 3) {
+        await env.KV.put("schedule", JSON.stringify(rows.filter(x => x.id !== r.id)));
+        await tg(env, "sendMessage", { chat_id: r.chat, text: "⚠️ Не получилось опубликовать по расписанию: " + String(e).slice(0, 150),
+                                       reply_parameters: { message_id: r.msg, allow_sending_without_reply: true } });
+        await tg(env, "editMessageReplyMarkup", { chat_id: r.chat, message_id: r.msg,
+                                                  reply_markup: { inline_keyboard: [...draftRows(r.id), ...r.rows] } });
+      } else {
+        await env.KV.put("schedule", JSON.stringify(rows));
+      }
+    }
+  }
+  return done;
+}
+
+export async function onCallback(env, q, now = Date.now()) {
   const msg = q.message || {};
   const data = q.data || "";
   if (String(q.from && q.from.id) !== String(env.ADMIN_CHAT_ID) || !data.includes(":") || !msg.chat) {
@@ -255,44 +452,67 @@ export async function onCallback(env, q) {
   }
   const markup = (msg.reply_markup && msg.reply_markup.inline_keyboard) || [];
   const publicRows = markup.filter(row => row.every(b => b.url));
+  const answer = (text, alert = false) => tg(env, "answerCallbackQuery", { callback_query_id: q.id, text, show_alert: alert });
+  const setRows = rows => tg(env, "editMessageReplyMarkup", { chat_id: msg.chat.id, message_id: msg.message_id,
+                                                              reply_markup: { inline_keyboard: [...rows, ...publicRows] } });
+  const draft = { id, chat: msg.chat.id, msg: msg.message_id, rows: publicRows, title: titleOf(msg) };
   if (action === "pub") {
-    const done = await env.KV.get("pub:" + id);
-    if (done) {
-      await tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Уже в канале" });
-      return;
-    }
-    await env.KV.put("pub:" + id, "pending", { expirationTtl: 30 * 86400 });
-    let res;
+    let link;
     try {
-      res = await tg(env, "copyMessage", { chat_id: env.CHANNEL || "@Bayreuth24", from_chat_id: msg.chat.id,
-                                           message_id: msg.message_id, reply_markup: { inline_keyboard: publicRows } });
+      link = await publishDraft(env, draft);
     } catch (e) {
-      await env.KV.delete("pub:" + id);
-      await tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Ошибка: " + String(e).slice(0, 150), show_alert: true });
+      await answer("Ошибка: " + String(e).slice(0, 150), true);
       return;
     }
-    const link = `https://t.me/${(env.CHANNEL || "@Bayreuth24").replace("@", "")}/${res.message_id}`;
-    await env.KV.put("pub:" + id, link, { expirationTtl: 30 * 86400 });
-    await tg(env, "editMessageReplyMarkup", { chat_id: msg.chat.id, message_id: msg.message_id,
-      reply_markup: { inline_keyboard: [[{ text: "✅ Опубликовано — открыть", url: link }], ...publicRows] } });
-    await tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Опубликовано" });
-    const title = (msg.caption || msg.text || "").split("\n")[0].slice(0, 150);
-    try { await recordPublished(env, { id, title, link, ts: Math.floor(Date.now() / 1000) }); }
-    catch (e) { console.log("record failed", String(e)); }
+    if (!link) return answer("Уже в канале");
+    await answer("Опубликовано");
+    await record(env, id, draft.title, link);
     return;
   }
   if (action === "rej") {
-    await tg(env, "editMessageReplyMarkup", { chat_id: msg.chat.id, message_id: msg.message_id,
-      reply_markup: { inline_keyboard: [[{ text: "❌ Отклонено · всё же в канал", callback_data: "pub:" + id }], ...publicRows] } });
-    await tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Отклонено" });
-    return;
+    await dropSchedule(env, id);
+    await setRows([[{ text: "❌ Отклонено · всё же в канал", callback_data: "pub:" + id }]]);
+    return answer("Отклонено");
+  }
+  if (action === "when") {
+    if (await env.KV.get("pub:" + id)) return answer("Уже в канале");
+    await setRows(timeChoices(id, now));
+    return answer("Когда опубликовать?");
+  }
+  if (action === "back") {
+    await setRows(draftRows(id));
+    return answer("");
+  }
+  if (action === "at" || action === "in") {
+    const [did, minutes] = id.split(":");
+    const at = action === "in" ? now + Number(minutes) * 60e3 : Number(minutes) * 60e3;
+    const res = await scheduleDraft(env, { ...draft, id: did }, at, now);
+    return res.err ? answer(res.err, true) : answer("Пост выйдет " + res.label);
+  }
+  if (action === "unat") {
+    await dropSchedule(env, id);
+    await setRows(draftRows(id));
+    return answer("Расписание отменено");
+  }
+  if (action === "own") {
+    await env.KV.put("await_time", JSON.stringify(draft), { expirationTtl: 900 });
+    await tg(env, "sendMessage", { chat_id: msg.chat.id, reply_parameters: { message_id: msg.message_id },
+      text: "🕒 Пришли время публикации сообщением, например: 18:45, завтра 9:30, 16.12 8:00 или через 2 ч" });
+    return answer("Жду время");
   }
   await tg(env, "answerCallbackQuery", { callback_query_id: q.id });
 }
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(tick(env, event.scheduledTime).then(r => console.log("tick", r)));
+    ctx.waitUntil((async () => {
+      const ts = event.scheduledTime;
+      try { console.log("scheduled posts", await publishDue(env, ts)); }
+      catch (e) { console.log("schedule failed", String(e)); }
+      // Таймер раз в минуту: поиск новостей по-прежнему раз в 10 минут.
+      const everyMinute = String(event.cron || "").trim().startsWith("* ");
+      if (!everyMinute || new Date(ts).getUTCMinutes() % 10 === 0) console.log("tick", await tick(env, ts));
+    })());
   },
   async fetch(request, env) {
     const url = new URL(request.url);

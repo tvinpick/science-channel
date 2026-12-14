@@ -121,3 +121,121 @@ calls.length = 0;
 await editDraft(env, { message_id: 13, text: "я".repeat(1100), reply_to_message: { message_id: 602, photo: [{}], reply_markup: { inline_keyboard: kb } } });
 assert.ok(!calls.some(c => c.url.endsWith("/editMessageCaption")));
 console.log("edit tests: ok");
+
+// ---- публикация по расписанию ----
+import { berlinTime, parseWhen, whenLabel, timeChoices, publishDue, scheduleFromText, scheduledRows } from "./worker.js";
+const T0 = Date.parse("2026-12-14T07:10:00Z");  // понедельник, 08:10 по Берлину
+assert.equal(berlinTime(2026, 12, 14, 12, 0), Date.parse("2026-12-14T11:00:00Z"));
+assert.equal(berlinTime(2026, 7, 14, 12, 0), Date.parse("2026-07-14T10:00:00Z"));
+assert.equal(berlinTime(2026, 3, 29, 12, 0), Date.parse("2026-03-29T10:00:00Z"));  // день перехода на летнее
+assert.equal(parseWhen("18:45", T0), Date.parse("2026-12-14T17:45:00Z"));
+assert.equal(parseWhen("в 7.30", T0), Date.parse("2026-12-15T06:30:00Z"));  // сегодня уже прошло → завтра
+assert.equal(parseWhen("Завтра 9:30", T0), Date.parse("2026-12-15T08:30:00Z"));
+assert.equal(parseWhen("сегодня в 19:00", T0), Date.parse("2026-12-14T18:00:00Z"));
+assert.equal(parseWhen("16.12 в 8:00", T0), Date.parse("2026-12-16T07:00:00Z"));
+assert.equal(parseWhen("05.01. 10:00", T0), Date.parse("2027-01-05T09:00:00Z"));
+assert.equal(parseWhen("через 2 ч", T0), T0 + 2 * 3600e3);
+assert.equal(parseWhen("через 40 минут", T0), T0 + 40 * 60e3);
+assert.equal(parseWhen("25:00", T0), null);
+assert.equal(parseWhen("Исправленный текст", T0), null);
+assert.equal(whenLabel(Date.parse("2026-12-14T11:00:00Z"), T0), "сегодня в 12:00");
+assert.equal(whenLabel(Date.parse("2026-12-15T06:30:00Z"), T0), "завтра в 07:30");
+assert.equal(whenLabel(Date.parse("2026-12-16T07:00:00Z"), T0), "16.12 в 08:00");
+
+const choices = timeChoices("s1", T0);
+const labels = choices.flat().map(b => b.text);
+assert.deepEqual(labels.slice(0, 3), ["через 30 мин", "через 1 ч", "через 2 ч"]);
+assert.ok(labels.includes("12:00") && labels.includes("19:00") && labels.includes("завтра 07:30"), labels.join());
+assert.ok(!labels.includes("07:30"), "прошедшее сегодня время не предлагается");
+assert.ok(choices.flat().every(b => b.callback_data.length <= 64));
+
+const src = [{ text: "Первоисточник", url: "https://x.de" }];
+const draftMsg = (kb, id = 700) => ({ chat: { id: 42 }, message_id: id, caption: "🍺 Пиво\n\nтекст",
+                                      reply_markup: { inline_keyboard: [...kb, src] } });
+const lastKb = () => JSON.parse(calls.filter(c => c.url.endsWith("/editMessageReplyMarkup")).pop().body).reply_markup.inline_keyboard;
+const lastAnswer = () => JSON.parse(calls.filter(c => c.url.endsWith("/answerCallbackQuery")).pop().body);
+const schedule = async () => JSON.parse((await env.KV.get("schedule")) || "[]");
+
+// меню → 12:00
+calls.length = 0;
+await onCallback(env, { id: "s0", from: { id: 42 }, data: "when:s1",
+  message: draftMsg([[{ text: "✅ В канал", callback_data: "pub:s1" }], [{ text: "🕒 Выбрать время", callback_data: "when:s1" }]]) }, T0);
+let kbSent = lastKb();
+assert.equal(kbSent[0][0].text, "через 30 мин");
+assert.deepEqual(kbSent.at(-1), src, "ссылка на источник остаётся");
+const noonBtn = kbSent.flat().find(b => b.text === "12:00");
+await onCallback(env, { id: "s2", from: { id: 42 }, data: noonBtn.callback_data, message: draftMsg(kbSent.slice(0, -1)) }, T0);
+let sched = await schedule();
+assert.equal(sched.length, 1);
+assert.equal(sched[0].at, Date.parse("2026-12-14T11:00:00Z"));
+assert.deepEqual(sched[0].rows, [src]);
+assert.equal(sched[0].title, "🍺 Пиво");
+assert.equal(lastKb()[0][0].text, "🕒 Выйдет сегодня в 12:00 · отменить");
+assert.ok(lastAnswer().text.includes("12:00"));
+// таймер: раньше времени — ничего, вовремя — в канал
+calls.length = 0;
+assert.equal(await publishDue(env, Date.parse("2026-12-14T10:58:00Z")), 0);
+assert.ok(!calls.some(c => c.url.endsWith("/copyMessage")));
+assert.equal(await publishDue(env, Date.parse("2026-12-14T11:00:00Z")), 1);
+const scheduledCopy = JSON.parse(calls.find(c => c.url.endsWith("/copyMessage")).body);
+assert.equal(scheduledCopy.chat_id, "@Bayreuth24");
+assert.equal(scheduledCopy.message_id, 700);
+assert.deepEqual(scheduledCopy.reply_markup.inline_keyboard, [src]);
+assert.deepEqual(await schedule(), []);
+assert.ok((await env.KV.get("pub:s1")).startsWith("https://t.me/Bayreuth24/"));
+assert.equal(lastKb()[0][0].text, "✅ Опубликовано — открыть");
+assert.ok(calls.some(c => c.url.endsWith("/sendMessage") && JSON.parse(c.body).text.includes("по расписанию")));
+calls.length = 0;
+assert.equal(await publishDue(env, Date.parse("2026-12-14T11:01:00Z")), 0, "второй раз не публикуется");
+
+// своё время сообщением
+await onCallback(env, { id: "s3", from: { id: 42 }, data: "own:s2", message: draftMsg([], 701) }, T0);
+assert.ok(await env.KV.get("await_time"));
+calls.length = 0;
+assert.equal(await scheduleFromText(env, { chat: { id: 42 }, message_id: 30, text: "Исправленный текст" }, T0), false);
+assert.equal(await scheduleFromText(env, { chat: { id: 42 }, message_id: 31, text: "26:99" }, T0), true);
+assert.ok(JSON.parse(calls.pop().body).text.startsWith("Не понял время"));
+assert.equal(await scheduleFromText(env, { chat: { id: 42 }, message_id: 32, text: "завтра 9:30" }, T0), true);
+sched = await schedule();
+assert.equal(sched[0].id, "s2");
+assert.equal(sched[0].msg, 701);
+assert.equal(sched[0].at, Date.parse("2026-12-15T08:30:00Z"));
+assert.ok(calls.some(c => c.url.endsWith("/sendMessage") && JSON.parse(c.body).text === "🕒 Пост выйдет завтра в 09:30"));
+assert.equal(await env.KV.get("await_time"), null);
+// отмена
+await onCallback(env, { id: "s4", from: { id: 42 }, data: "unat:s2", message: draftMsg(scheduledRows("s2", "завтра в 09:30"), 701) }, T0);
+assert.deepEqual(await schedule(), []);
+assert.equal(lastKb()[1][0].text, "🕒 Выбрать время");
+// «через 30 мин» — от момента нажатия
+await onCallback(env, { id: "s5", from: { id: 42 }, data: "in:s2:30", message: draftMsg([], 701) }, T0 + 3600e3);
+assert.equal((await schedule())[0].at, T0 + 90 * 60e3);
+// «В канал сейчас» снимает расписание
+await onCallback(env, { id: "s6", from: { id: 42 }, data: "pub:s2", message: draftMsg(scheduledRows("s2", "x"), 701) }, T0);
+assert.deepEqual(await schedule(), []);
+// прошедшее время не принимается
+calls.length = 0;
+await onCallback(env, { id: "s7", from: { id: 42 }, data: `at:s9:${Math.round((T0 - 3600e3) / 60e3)}`, message: draftMsg([], 702) }, T0);
+assert.deepEqual(await schedule(), []);
+assert.ok(lastAnswer().show_alert);
+// ответ «23:30» на черновик, пока бот ждёт время, — это время, а не новый текст поста
+await onCallback(env, { id: "s8", from: { id: 42 }, data: "own:s10", message: draftMsg([], 703) }, T0);
+calls.length = 0;
+await onMessage(env, { chat: { id: 42, type: "private" }, message_id: 41, text: "23:30",
+  reply_to_message: { message_id: 703, photo: [{}], caption: "c", reply_markup: { inline_keyboard: [] } } });
+assert.ok(!calls.some(c => c.url.endsWith("/editMessageCaption")), "время не заменяет текст поста");
+assert.ok((await schedule()).some(r => r.id === "s10"));
+console.log("schedule tests: ok");
+
+// таймер раз в минуту: расписание каждую минуту, поиск новостей — раз в 10 минут
+import worker from "./worker.js";
+const runCron = async (cron, iso) => {
+  const jobs = [];
+  calls.length = 0;
+  await worker.scheduled({ cron, scheduledTime: Date.parse(iso) }, env, { waitUntil: p => jobs.push(p) });
+  await Promise.all(jobs);
+  return calls.some(c => c.url.includes("news.google.com") || c.url.includes("/dispatches"));
+};
+assert.equal(await runCron("* * * * *", "2026-12-14T11:03:00Z"), false);
+assert.equal(await runCron("* * * * *", "2026-12-14T11:10:00Z"), true);
+assert.equal(await runCron("*/10 * * * *", "2026-12-14T11:20:00Z"), true);
+console.log("cron tests: ok");
