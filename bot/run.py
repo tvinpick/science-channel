@@ -182,7 +182,8 @@ def proofread(editor, chunk, results):
         if r and r.get("decision") == "publish" and r.get("title") and r.get("paragraphs"):
             published = art.get("published") or sources.parse_when(p.get("published"))
             todo.append({"id": cid, "published": published.astimezone(TZ).strftime("%Y-%m-%d, %A") if published else "",
-                         "title_de": p["title"], "text_de": (art["text"] or p.get("summary", ""))[:2500],
+                         "title_de": p["title"], "has_text": has_text(art),
+                         "text_de": (art.get("text") or teaser(p, art))[:2500],
                          "title": r["title"], "place": r.get("place", ""), "paragraphs": r["paragraphs"]})
     if not todo:
         return
@@ -250,6 +251,17 @@ def context(state):
             "current_year": now.year, "possible_duplicates_all": recent}
 
 
+def has_text(art):
+    """Есть ли у нас настоящий текст оригинала, а не только заголовок и анонс."""
+    text = art.get("text") or ""
+    return bool(text) and not (art.get("paywall") and len(text) < 400)
+
+
+def teaser(p, art):
+    """Анонс: из ленты (RSS) или из описания самой страницы (у ссылок Google News ленточного анонса нет)."""
+    return p.get("summary") or art.get("teaser") or ""
+
+
 def ai_item(cid, c, p, art):
     others = []
     for r in c["leads"]:
@@ -259,8 +271,8 @@ def ai_item(cid, c, p, art):
     return {
         "id": cid, "source": p.get("publisher") or p["source"], "source_kind": p["kind"],
         "published": published.astimezone(TZ).isoformat() if published else "",
-        "title_de": p["title"], "summary_de": p.get("summary", ""),
-        "has_text": bool(art["text"]) and not (art["paywall"] and len(art["text"]) < 400),
+        "title_de": p["title"], "summary_de": teaser(p, art),
+        "has_text": has_text(art),
         "text_de": art["text"][:2500], "also_reported_by": others[:5],
         "rule_importance": c["importance"], "place_hint": p.get("place", ""),
     }
@@ -314,7 +326,7 @@ def handle(tg, state, stats, c, p, art, r, model, dry):
             "category": r.get("category") if r.get("category") in post.EMOJI else "city",
             "importance": importance, "place": str(r.get("place") or "")[:60],
             "is_update": bool(r.get("is_update")), "story_tag": str(r.get("story_tag") or "")}
-    source_text = " ".join([p["title"], p.get("summary", ""), art["text"]])
+    source_text = " ".join([p["title"], teaser(p, art), art["text"]])
     update_link = ""
     if item["is_update"]:
         prev = next((x for x in state.get("archive", []) if x["id"] == r.get("duplicate_of")), None)
@@ -329,14 +341,19 @@ def handle(tg, state, stats, c, p, art, r, model, dry):
             prev["track"] = True
     if not item["is_update"] and not r.get("track"):
         item["story_tag"] = ""
+    lead_text = teaser(p, art)
+    if not has_text(art) and len(lead_text) + len(art.get("text") or "") < 400:
+        # Без текста оригинала второй абзац — почти всегда догадка ИИ.
+        item["paragraphs"] = item["paragraphs"][:1]
     source_name = p.get("publisher") or p["source"]
     maps = post.map_url(r.get("address"), p.get("place") or "Bayreuth", source_text)
     text = post.compose(item, source_name, art["url"], published, update_link,
                         address=str(r.get("address") or ""), maps=maps)
     png = post.card(item)
     warnings = []
-    if not art["text"] or (art["paywall"] and len(art["text"]) < 400):
-        warnings.append("Полный текст оригинала недоступен — пост написан по заголовку и анонсу.")
+    if not has_text(art):
+        warnings.append("Полный текст оригинала недоступен — пост написан только по заголовку"
+                        + (" и анонсу" if lead_text else "") + ". Сверь с первоисточником перед публикацией.")
     odd = post.unverified_numbers(item, source_text, published)
     if odd:
         warnings.append("Цифр нет в оригинале: " + ", ".join(odd) + ".")
