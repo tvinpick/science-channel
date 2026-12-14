@@ -27,7 +27,10 @@ Workers → `bayreuth24` → Settings → Variables and Secrets → Add:
 | `CHANNEL` | Text | `@Bayreuth24` |
 
 ## 5. Таймер
-Workers → `bayreuth24` → Settings → Trigger Events → Add → Cron Triggers → `*/10 * * * *`.
+Workers → `bayreuth24` → Settings → Trigger Events → Add → Cron Triggers → `* * * * *` (раз в минуту).
+Посты, запланированные кнопкой «🕒 Выбрать время», выходят минута в минуту; поиск новостей
+по-прежнему раз в 10 минут. С таймером `*/10 * * * *` всё тоже работает, но пост может выйти
+на несколько минут позже выбранного времени.
 
 ## 6. Включить кнопки
 Открыть в браузере: `https://bayreuth24.<ваш-поддомен>.workers.dev/setup?key=<WEBHOOK_SECRET>`
@@ -39,3 +42,8 @@ GitHub → репозиторий → Settings → Secrets and variables → Act
 New variable `BOT_EXTERNAL_TIMER` = `true`. GitHub-таймер останется страховкой раз в час.
 
 Откат: `/setup?key=...&off=1` и удалить переменную `BOT_EXTERNAL_TIMER`.
+
+## Обновить код обработчика
+Когда в репозитории меняется `worker/worker.js`: GitHub → файл `worker/worker.js` → кнопка «Copy raw file».
+Cloudflare → Workers & Pages → `bayreuth24` → Edit code → удалить всё → вставить → Deploy.
+Секреты, KV и таймер при этом сохраняются.

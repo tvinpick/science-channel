@@ -736,3 +736,20 @@ class HeadlineOnly(unittest.TestCase):
         self.assertIn("Пробный запуск завершён", text)
         self.assertNotIn("полноценную работу", text)
         self.assertIn("только по заголовку и анонсу", tg.notes[0])
+
+
+class DraftButtons(unittest.TestCase):
+    def test_draft_has_time_button(self):
+        from bot import tg as tgmod
+        t = tgmod.Telegram()
+        sent = {}
+        with mock.patch.object(t, "call", side_effect=lambda method, **kw: sent.update(kw) or {"message_id": 1}):
+            t.draft("abc", "текст", b"png", [[{"text": "Первоисточник", "url": "https://x"}]])
+        kb = sent["reply_markup"]["inline_keyboard"]
+        self.assertEqual(kb[0][0]["callback_data"], "pub:abc")
+        self.assertEqual(kb[1], [{"text": "🕒 Выбрать время", "callback_data": "when:abc"}])
+        self.assertEqual(kb[-1][0]["url"], "https://x")
+        sent.clear()
+        with mock.patch.object(t, "call", side_effect=lambda method, **kw: sent.update(kw) or {"message_id": 1}):
+            t.draft("abc", "текст", b"png", [], approve=False)
+        self.assertEqual(sent["reply_markup"]["inline_keyboard"], [])

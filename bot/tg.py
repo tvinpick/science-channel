@@ -43,8 +43,10 @@ class Telegram:
         raise RuntimeError(f"Telegram {method}: нет ответа")
 
     def draft(self, draft_id, text, png, buttons, approve=True):
+        # Те же кнопки собирает Cloudflare-обработчик (worker.js, draftRows) после «↩️ Назад».
         rows = [[{"text": "✅ В канал", "callback_data": "pub:" + draft_id},
-                 {"text": "❌ Отклонить", "callback_data": "rej:" + draft_id}]] if approve else []
+                 {"text": "❌ Отклонить", "callback_data": "rej:" + draft_id}],
+                [{"text": "🕒 Выбрать время", "callback_data": "when:" + draft_id}]] if approve else []
         markup = {"inline_keyboard": rows + list(buttons)}
         return self.call("sendPhoto", files={"photo": ("card.png", png, "image/png")}, chat_id=self.admin,
                          caption=text, parse_mode="HTML", reply_markup=markup)
@@ -114,6 +116,11 @@ class Telegram:
                       reply_markup={"inline_keyboard": [[{"text": "❌ Отклонено · всё же в канал", "callback_data": "pub:" + did}], *public]})
             self.call("answerCallbackQuery", callback_query_id=q["id"], text="Отклонено")
             return 1
+        if action in ("when", "at", "in", "unat", "own", "back"):
+            # Время публикации держит Cloudflare-обработчик: у GitHub нет таймера по минутам.
+            self.call("answerCallbackQuery", callback_query_id=q["id"], show_alert=True,
+                      text="Выбор времени работает, когда включены мгновенные кнопки (Cloudflare).")
+            return 0
         self.call("answerCallbackQuery", callback_query_id=q["id"])
         return 0
 
