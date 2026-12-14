@@ -5423,6 +5423,153 @@
    "urls": [
     "https://www.kurier.de/inhalt.ehrenamt-bewahrt-grenzen-vier-neue-feldgeschworene-in-pottenstein-vereidigt.3a8b5f5a-56cb-40d7-a64d-739d3610872f.html"
    ]
+  },
+  {
+   "id": "4cdbcdf2c842",
+   "status": "old",
+   "title_de": "Straßenbauförderung: Rund 2 Millionen Euro für Stadt Pegnitz weiterlesen",
+   "tokens": [
+    "euro",
+    "millionen",
+    "pegnitz",
+    "rund",
+    "strassenbauforderung",
+    "weiterlesen"
+   ],
+   "ts": 1797245471.1847951
+  },
+  {
+   "category": "district",
+   "id": "2274d736f4be",
+   "importance": "normal",
+   "msg": 228,
+   "place": "Мистельгау",
+   "status": "proposed",
+   "story_tag": "",
+   "title_de": "Gemeinde-Tour - Landrat Florian Wiedemann",
+   "title_ru": "Ландрат Флориан Видеман посетил общину Мистельгау",
+   "tokens": [
+    "florian",
+    "gemeinde",
+    "landrat",
+    "tour",
+    "wiedemann"
+   ],
+   "track": false,
+   "ts": 1797245567.5387442,
+   "update_of": "",
+   "urls": [
+    "https://www.mistelgau.de/nachrichten/artikel/gemeinde-tour-landrat-florian-wiedemann"
+   ]
+  },
+  {
+   "category": "district",
+   "id": "225e8351e090",
+   "importance": "normal",
+   "msg": 229,
+   "place": "Майльмайзель",
+   "status": "proposed",
+   "story_tag": "",
+   "title_de": "Gemeindefinanzen und Bauprojekte Mehlmeisel baut Schulden ab Von Wolfgang Kraus Mehlmeisels Schulden sinken laut Bürgermeister Tauber auf 872.026 Euro. Der Ausbau der Neugrüner Straße könnte 2027 beginnen.",
+   "title_ru": "Майльмайзель сокращает долги и планирует ремонт улиц",
+   "tokens": [
+    "ausbau",
+    "bauprojekte",
+    "baut",
+    "beginnen",
+    "burgermeister",
+    "euro",
+    "gemeindefinanzen",
+    "konnte",
+    "kraus",
+    "laut",
+    "mehlmeisel",
+    "mehlmeisels",
+    "neugruner",
+    "schulden",
+    "sinken",
+    "strasse",
+    "tauber",
+    "wolfgang"
+   ],
+   "track": false,
+   "ts": 1797245568.0133393,
+   "update_of": "",
+   "urls": [
+    "https://www.kurier.de/inhalt.gemeindefinanzen-und-bauprojekte-mehlmeisel-baut-schulden-ab.96e99617-00f0-4c1a-b8d5-29bdc34c433d.html"
+   ]
+  },
+  {
+   "category": "shops",
+   "id": "2e1d56ae746c",
+   "importance": "normal",
+   "msg": 230,
+   "place": "Байройт",
+   "status": "proposed",
+   "story_tag": "",
+   "title_de": "Bayreuther Spezialität Spulweckla eroben den Süden Frankreichs Von Redaktion Sie gehören zu den traditionellen weihnachtlichen Backspezialitäten: die Spulweckla. Jetzt ist man sogar im französischen Bordeaux darauf aufmerksam geworden.",
+   "title_ru": "Байройтская выпечка Spulweckla привлекает внимание в Бордо",
+   "tokens": [
+    "aufmerksam",
+    "backspezialitaten",
+    "bordeaux",
+    "darauf",
+    "eroben",
+    "frankreichs",
+    "franzosischen",
+    "gehoren",
+    "geworden",
+    "redaktion",
+    "sogar",
+    "spezialitat",
+    "spulweckla",
+    "suden",
+    "traditionellen",
+    "weihnachtlichen"
+   ],
+   "track": false,
+   "ts": 1797245568.974421,
+   "update_of": "",
+   "urls": [
+    "https://www.kurier.de/inhalt.bayreuther-spezialitaet-spulweckla-eroben-den-sueden-frankreichs.cf94b3b3-21c5-43ca-a25b-939ea717c5ef.html"
+   ]
+  },
+  {
+   "category": "sport",
+   "id": "7f7e91acaa52",
+   "importance": "normal",
+   "msg": 232,
+   "place": "Байройт",
+   "status": "proposed",
+   "story_tag": "",
+   "title_de": "Rollstuhlbasketball RSV Bayreuth setzt seinen Siegeszug fort Von Redaktion Sechs Spiele, sechs Siege: Der RSV Bayreuth bleibt in der 2. Bundesliga ungeschlagen. In Hamburg muss der Tabellenführer aber lange um den Sieg kämpfen.",
+   "title_ru": "Команда RSV Bayreuth одержала шестую победу подряд",
+   "tokens": [
+    "bleibt",
+    "bundesliga",
+    "fort",
+    "hamburg",
+    "kampfen",
+    "lange",
+    "muss",
+    "redaktion",
+    "rollstuhlbasketball",
+    "sechs",
+    "seinen",
+    "setzt",
+    "sieg",
+    "siege",
+    "siegeszug",
+    "spiele",
+    "tabellenfuhrer",
+    "ungeschlagen"
+   ],
+   "track": false,
+   "ts": 1797245569.8229244,
+   "update_of": "",
+   "urls": [
+    "https://www.kurier.de/inhalt.rollstuhlbasketball-rsv-bayreuth-setzt-seinen-siegeszug-fort.de441bc7-ef95-43f8-900b-e5d674cb4a8d.html"
+   ]
   }
  ],
  "flags": {
@@ -5434,132 +5581,132 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1797244272.1627364,
+   "ok": 1797245463.3374393,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1797244274.5590627,
+   "ok": 1797245465.1674366,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1797244275.5038073,
+   "ok": 1797245465.917109,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1797244277.3926284,
+   "ok": 1797245466.6246407,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1797244251.612974,
+   "ok": 1797245450.6369615,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1797244251.3898654,
+   "ok": 1797245450.4111946,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1797244252.425933,
+   "ok": 1797245451.5260537,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1797244252.1623006,
+   "ok": 1797245451.2196841,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1797244251.9284394,
+   "ok": 1797245450.9743261,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1797244269.7287872,
+   "ok": 1797245462.3204226,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1797244273.5806465,
+   "ok": 1797245464.4759274,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1797244261.5465999,
+   "ok": 1797245456.4009757,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
    "err": 0,
-   "ok": 1797244259.864433,
+   "ok": 1797245455.4900193,
    "zero": 0
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1797244253.3716183,
+   "ok": 1797245452.109508,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1797244267.6238549,
+   "ok": 1797245460.8700702,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1797244279.3849173,
+   "ok": 1797245468.207287,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1797244255.475941,
+   "ok": 1797245453.3611321,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1797244278.36994,
+   "ok": 1797245467.3610017,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1797244280.4238966,
+   "ok": 1797245468.970774,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1797244281.7940972,
+   "ok": 1797245469.938212,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1797244265.2455168,
+   "ok": 1797245459.7569876,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1797244266.5925841,
+   "ok": 1797245460.436977,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1797244258.6211886,
+   "ok": 1797245454.681987,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1797244256.4453351,
+   "ok": 1797245453.8588245,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1797244257.327519,
+   "ok": 1797245454.1800227,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1797244270.4909384,
+   "ok": 1797245462.7059422,
    "zero": 0
   }
  },
@@ -5803,6 +5950,7 @@
   "gn:CBMilAFBVV95cUxOVUYzMWQ1Nkc0dDQ3RjRFV3czTGg0YTEtR09kb3p0MTUydWE0SzBfMWRjbjBsVU80anhGMXJacFJ1cENtZnBwdUNaZDZtMmxXamtYTHp3Mi1iTHM4TDFDNXdwLWFFWm12Ti1RdWpMZ2FQcDl0ejNLQjNYU0pWME0tX2FORXJNWDBxeHlPUEpUcHZqQ3Qx": 1797225074.5544412,
   "gn:CBMilAFBVV95cUxQWXdTb2ZrRGw1aTJzTG5SRFJlYzBMRkFMUHkzTjlmRDJHRE1BMGxvWHdkV3hneHZuMHRoSGVkR2ZXUDRadzBWNVNtVGZNcUdhbk5UYklMempOSVoxVG1hOEdBS1RYVEVERjhUMm5saFBsaXhacHFzRzU0TlBGSER1QnRNTDlxMUpOaERrbko4dU1MRXo3": 1796923400.101189,
   "gn:CBMilAFBVV95cUxQWjJScFZBcE1OQmpiU0ZqazZOa2NmMlhVd2twLVlJS1EwTFU1YlpaNVhnX1lMTk1vZTNIY0JzWEktcmtRVkNSRTFIVkVpZkswWURTM2U5eFF4ZUtMTjlWSHg2cWVSWTg0N1lLMUhYTWJHM0Uyd0F3TFdLRVdTWUtOT3d0WEgwQ0diN3NnelNodThVRlNY": 1796994671.052541,
+  "gn:CBMilAFBVV95cUxQYmtWYUREQ1ZvTElPMTN5MDN6eFhGTjluLXdkalZORkNrbWdvZ3JrSkJzVldXU2l0MWNNNVFjUGJ4MDVjZUtSX2NVWWZkalBpd1FjVmxQYUlRSl9xUk0ybDBsM1MyWXVwZm5kVUh3LWZFV0xMZHdaeGRKR2FMcGQ2eVBZUUxLbzFXNWplWnRnTHcxR0I5": 1797245469.9382606,
   "gn:CBMilgFBVV95cUxNOWYxcHc1d3BRYXQzWEJST3VXOW5lQzgzekZXbEpMVFloendTYURrRDZhYUZNQ0Q5eElueFp5cW53LTh3aU1xSlFfNEVXRXFNMXp0clFsY1d5UGhPcGRpenBudjU3eTdFVk12VmVMYWlnVDNNaFJEd0xyb3BWRnh4eW5xN3FQT1JWN1dKNktZVlRjMWZ3cmc": 1796997668.756499,
   "gn:CBMilgFBVV95cUxPSEhHLWJYSW1iZXg0bWF0NUxXWFV1Nnp3Uk95TnZZaDdYZVNZak1ya3laMGg1cmZCd2E2am9OMGJVTDNWcWxHLVJBVTQxVmUyZ2FONnp3NTAwNzFXQldubDJkelBlZGM3NGJsR2o1ZkxjVUxkYk1kZW5ZNnVybElycFJySzl1aklMQ2EwcmYtRlB4OExCTVE": 1797084658.8590817,
   "gn:CBMilgFBVV95cUxPamxTQldETzVfbnhKWUdUa1gtczhBdndTTElwLXRHWkctWmFDeW1qRHBQcGg1S2ZJbS1DcE5MSXBCSWFPaXBkZDI1LXQzYXVHR3NTVnQ0OUc0UWF3SFdPLVlPaDktSWpDZjYzekI4Ykxod1VkTTRNcUFQU0dWX19tUjhWUGtWd0JWaHBkUHlmWEV4X2hjOXc": 1796975472.9818428,
@@ -6039,6 +6187,7 @@
   "gn:CBMizAFBVV95cUxOZjNrYl9FSEVhNkVUUjJGWWthNUUyR2Y0U2lnMHdnMWhjM0xwUW1FRi1IODlscm1UcUNaTHczSHIwYUdLUno4UGxTNmtJQmY1WFhZdFhNbFZ0MW1oelkyUC1YQVlwN244R2FwRG4zQTZOdHdnZ01rd3RQVVNWTTNFQk8xOGpjREM3bEZTOWNLdkxMemJ5SzRsUkhDQlZFNHNjNGRoU2Z1LTFOeTY4aV8xMnFkbERBX0hvdkJnNzl4b0cxNDBFX0h1VG9WQ3M": 1796991678.02586,
   "gn:CBMizAFBVV95cUxOaFB5T2owU0lvelNnMjJkd1diT1RBVWVDc3Q0NkNOQkZ1UklUSk9VNTU3djBlWWptNmlPTEtSQjVQR0pNZnd6YlZDTmgwdHp6eERPMjBwWkZGYVhYZ19TYW12Y2tHN3BKMXFrODBvcUZZY2xrQVdkQWlPd3pCZWFwSnFqeVdaTEtTUDB1SFpiaGNJeTUwMlN1UFpZYU5rUjBydVN1aEF5Wkdkd2xfelNrOVczRllBRGRDc0RlYWx5TkVYclYzRy0wWVctaEI": 1796923400.101189,
   "gn:CBMizAFBVV95cUxOc2NqV1NlZFlKOTNSbHJ4UDdlRjhnb2xnN0dXM3VuZG9RX1g5dWlXQmtweU42bkREYld4UjNPV1kxUi1lalUtcFFuU1hjYWJCdHlWaUdUelpURWM5UnlTaWN5eDhsOFhxWkVXcTk4M0ZWTEphUWpNNGsxMldHVG01NFJldERXTmRPaTd5UjhUZXZNM1R6X2ZjMHJvUWZIRmNZU3ZMb0s0eVU1OG9Gc0ZSek1waERkckhMR3lGV2VOZVJtYmVFTE0wT1RZWW4": 1797181868.1347058,
+  "gn:CBMizgFBVV95cUxNQnRKcEg4OEpTN29tT2p6MUhkUDFJcnIzOXFQVkZMSGxVSkhQM1hRclN1ZWRudHZxVDI0UGJ2SlZYV2R0RmprMUt2WmQ3bngyU2RUOVdMUXR5SGVOcldETnFucjFKWDUtNGF0bVVEVG5nREZGQTJySTl3YlMwYUpxakpzNzlDaVIwU2ZuQ3pGbkdtbmV0RmVWdG5KVFpwRHNNbThWZVZfQVJWNGJyVW9iX1RIYjVxc3dSTE1mWXpPNkZwbUhqQmRsWEJOejdqUQ": 1797245469.9382606,
   "gn:CBMizgFBVV95cUxORm1VZUhkTWdGa19TWWhIR3ZNVmhHWHh6VkpWQUloVzJQNkFNSy1qTnp2Y2NEU0tqREg0cXRIRzA5TVFzOHZ3bXJiSnh6SE1mQ2NQVUVCNXJPRERQRGpRWGdZck1IV3V3QVVMNC04dXIxcXBBUkFYMU5MN1pmTHVMUXN3R3JJVjdrUEpSekJLQ3hrWThpeGpvWXN1RlZYcUFDWTJHdklwbXBBZDdhSjZYWXotOF95SlhMUXkxcjl1ejJwNlZsLUhhOV9tREFQZw": 1797182467.4594283,
   "gn:CBMizgFBVV95cUxPQmRKMkV4WVVjckN4dVdlQWwxZm9GMmJIVmhzNjJXZTRuSXFEbFVzcUJxT2xPM0FWdU1rMVE1ODJramxPZkpWanZ1MGd6T0dWRTFiUjlLNEtVSHVkNzUtZzBPeUJxVWlGdVQzT3J1akdfVmhDYXB6am4yMzh4MF8zZzdfSjdZdDFLb0ctYlo4T3ZQQ0I0ODEya0pBb0F5empDVUxxdWFRUW5TQXlleksycU1QSGsxb2xCTURQcV9Xcm90N1RpZEtrZThpQzRWdw": 1797168063.5325804,
   "gn:CBMizwFBVV95cUxOR1YwWTd0dHNWNjQtbVRHaXBNa09Cd1FmWk1iQ3o0Y2ZfajAwTWMwYWxxaERkeGdxR3hVQkpSRWFjSmwzVUFvNkxhUmNCSmk4SXRaUEFLY2xrMDV5WWpHdnhPOE1FY3paMm90S0RFSlZIUUFPQ21CUmhKUlhrT19FOV9IaE5ITEU2TG9vVXBPRk9mUTJCWVNmRGRmeWhSRGVHSVhlbnJBdXVYZE0zYzY5S0NDRmhqekR1ckw5ZXdWVzczNEpoOFJVT3VERmhKN3c": 1796927109.923557,
@@ -6131,6 +6280,7 @@
   "kurier.de/inhalt.bayreuther-entfuehrungsfall-schlimme-kommentare-im-internet.766b280e-9efc-49cd-8fd6-eadf09bf387e.html": 1797085266.5227685,
   "kurier.de/inhalt.bayreuther-galeria-wer-nicht-drin-einkauft-darf-nicht-jammern.d4bb0458-8983-4313-9af9-03aa7e9b351e.html": 1797066066.2315607,
   "kurier.de/inhalt.bayreuther-kaemmerer-will-weg-mangelnde-karriere-perspektiven-im-rathaus.541ab08a-be7b-41dd-9185-6a4c55cec1b9.html": 1797055273.0623412,
+  "kurier.de/inhalt.bayreuther-spezialitaet-spulweckla-eroben-den-sueden-frankreichs.cf94b3b3-21c5-43ca-a25b-939ea717c5ef.html": 1797245469.9382606,
   "kurier.de/inhalt.bayreuther-sport-hoechste-ehrung-fuer-wolfgang-luedtke-und-guenter-heyer.96fb23ba-41a7-429e-9676-9fd6b89c661b.html": 1797061871.639136,
   "kurier.de/inhalt.bayreuther-stadtbusverkehr-heuer-nur-zwei-kleine-fahrplan-aenderungen.7c774a34-26d6-4bcd-bb21-a4252c6b0e91.html": 1796975472.9818428,
   "kurier.de/inhalt.bei-glaette-zu-schnell-22-jaehriger-kommt-von-strasse-ab-und-ueberschlaegt-sich.7398ae3c-b061-4425-991c-d5b507cf076e.html": 1797189068.1962976,
@@ -6138,11 +6288,13 @@
   "kurier.de/inhalt.beispiel-fuer-bayreuth-wie-es-kliniken-in-privaten-haenden-ergeht.367aae9e-b7e8-45d2-974c-27c1b897a68f.html": 1797009079.1038027,
   "kurier.de/inhalt.belgien-haushalt-gescheitert-belgiens-regierung-tritt-zurueck.b07f32fd-b67a-4513-922c-85b7d89198d9.html": 1797085868.234551,
   "kurier.de/inhalt.benefizkonzert-in-bayreuth-blasmusik-zwischen-operette-und-kino.48300866-dafe-461d-a4e1-a069fcf54c3a.html": 1797189068.1962976,
+  "kurier.de/inhalt.benefizkonzert-in-trebgast-sechs-kinderchoere-auf-einen-streich.ad4ef450-5fce-4a2a-8b21-beaddab13e66.html": 1797245469.9382606,
   "kurier.de/inhalt.beobachtung-der-afd-afd-innenminister-fordert-verfassungsschutz-unterlagen-an.f6c249f0-49d0-4c59-b0ff-eef80993138b.html": 1797010874.8182228,
   "kurier.de/inhalt.beschwerde-ueber-nanny-nicky-hilton-loest-mit-hummersalat-anekdote-debatte-aus.72ea208a-7c99-42b8-a3e0-a9a17faf4485.html": 1796936467.0002873,
   "kurier.de/inhalt.betriebe-in-der-klemme-zahl-der-firmeninsolvenzen-steigt-trotz-konjunkturerholung.ec13ecb3-151c-4616-b1ab-89db269f2f11.html": 1796979072.8395703,
   "kurier.de/inhalt.bilanz-der-polizei-fast-100-glaetteunfaelle-am-mittwoch-in-oberfranken.1b7efef0-16be-4bd3-bf18-d86c70ec6bed.html": 1796923400.101189,
   "kurier.de/inhalt.boellern-in-bayreuth-wieder-kein-feuerwerk-in-der-innenstadt.09a53ba6-9808-4635-9b33-c8e360c722c7.html": 1797004868.8296456,
+  "kurier.de/inhalt.branchenverband-stahlverarbeiter-tausende-arbeitsplaetze-verloren.4708e0d0-e6b6-4985-96f1-bf99d00dc37f.html": 1797245469.9382606,
   "kurier.de/inhalt.brief-an-kiew-bruessel-sieht-ukraine-bei-reformen-fuer-eu-beitritt-im-verzug.333d4b68-703a-4f58-a95c-f06610734fb6.html": 1797004868.8296456,
   "kurier.de/inhalt.britin-ethel-caterham-aeltester-mensch-der-welt-mit-117-jahren-gestorben.1ea496c4-169b-4fb9-aed7-eb2a7eb6c151.html": 1797071467.1512516,
   "kurier.de/inhalt.bund-foerdert-denkmalschutz-200000-euro-fuer-nemmersdorfs-kirche.8244e603-b38b-4e1a-b7b6-8a400dba69cd.html": 1796923400.101189,
@@ -6193,6 +6345,7 @@
   "kurier.de/inhalt.gefrees-auto-landet-auf-dem-dach.82519662-ae28-4ae1-a666-14de432885ae.html": 1797231075.6259916,
   "kurier.de/inhalt.gehry-bau-in-der-golfregion-guggenheim-museum-in-abu-dhabi-eroeffnet.b8a14c64-4af5-4cf2-a0a9-3fdc774e20b9.html": 1796973072.2778711,
   "kurier.de/inhalt.geldquellen-von-extremisten-wie-islamisten-mit-bartoel-und-zahnputzhoelzern-geld-verdienen.37b7701c-28b8-4cbd-a4a7-4500f7e9fdbe.html": 1797137479.4403892,
+  "kurier.de/inhalt.gemeindefinanzen-und-bauprojekte-mehlmeisel-baut-schulden-ab.96e99617-00f0-4c1a-b8d5-29bdc34c433d.html": 1797245469.9382606,
   "kurier.de/inhalt.gemeinschaftswaehrung-eisvogel-oder-maria-callas-ezb-zeigt-neue-euro-banknoten.44daa29e-d35d-4f24-8085-239d96b00b56.html": 1797216067.6916125,
   "kurier.de/inhalt.gesundheitskommunikation-krebs-im-rampenlicht-wenn-prominente-ihre-diagnose-teilen.39519750-b41d-4b19-9ddc-db73d0f49d6e.html": 1797221476.7460802,
   "kurier.de/inhalt.gewalttat-am-untermain-mensch-am-untermain-getoetet-verdaechtiger-gefasst.29cd5702-36d8-44f7-8371-48b954752090.html": 1797241879.0520513,
@@ -6316,6 +6469,7 @@
   "kurier.de/inhalt.politischer-umbruch-israel-nach-netanjahu-ein-neuanfang-auf-wackligen-beinen.f3a54259-245d-418e-b1d5-e396edcfd6c4.html": 1796959277.7921715,
   "kurier.de/inhalt.raphaela-richter-der-lange-weg-zum-wm-titel.b34acf1e-41fc-4e7f-a8ec-b8329d2cf8c4.html": 1796923400.101189,
   "kurier.de/inhalt.regierungsbildung-berliner-spd-vor-zerreissprobe-was-wird-aus-rot-gruen-rot.85b784ce-e676-4b77-9bb7-aed8c4b172dc.html": 1797142278.6348011,
+  "kurier.de/inhalt.rollstuhlbasketball-rsv-bayreuth-setzt-seinen-siegeszug-fort.de441bc7-ef95-43f8-900b-e5d674cb4a8d.html": 1797245469.9382606,
   "kurier.de/inhalt.royals-prinzessin-kate-laedt-zu-weihnachtlichem-gottesdienst.de4955bb-e403-44b5-bfaa-a82e4550c6d0.html": 1797012677.817972,
   "kurier.de/inhalt.russland-trump-putin-stimmt-zwei-zeitlich-begrenzten-waffenruhen-zu.dd0d1765-7593-4522-962f-b26de0f42d2d.html": 1797010874.8182228,
   "kurier.de/inhalt.sachsen-anhalt-landtag-befasst-sich-mit-kuendigung-der-rundfunkvertraege.a31fa60b-2c17-4c9b-840b-885b55f60d15.html": 1796923400.101189,
@@ -6426,6 +6580,7 @@
   "mistelgau.de/nachrichten/artikel/bekanntmachung-gemeinderatssitzung": 1796923400.101189,
   "mistelgau.de/nachrichten/artikel/bekanntmachung-schulverband": 1796923400.101189,
   "mistelgau.de/nachrichten/artikel/buergersprechstunde-in-mistelgau-mit-landrat-florian-wiedemann": 1796923400.101189,
+  "mistelgau.de/nachrichten/artikel/gemeinde-tour-landrat-florian-wiedemann": 1797245469.9382606,
   "mistelgau.de/nachrichten/artikel/grosszuegige-spende-von-2000-euro-fuer-die-zukunftswerkstatt-der-gemeinde-mistelgau": 1796923400.101189,
   "mistelgau.de/nachrichten/artikel/hinweis-therme-obernsees": 1797237673.5963976,
   "mistelgau.de/nachrichten/artikel/zukunftswerkstatt-in-mistelgau-ein-voller-erfolg": 1796923400.101189,
@@ -6435,8 +6590,10 @@
   "pegnitz.de/aktuelles/mitteilungen/news/glasfaserausbau-in-pegnitz-1.html": 1796923400.101189,
   "pegnitz.de/aktuelles/mitteilungen/news/haushaltsreden-2027.html": 1796923400.101189,
   "pegnitz.de/aktuelles/mitteilungen/news/initiative-boden-staendig-in-buechenbach.html": 1796923400.101189,
+  "pegnitz.de/aktuelles/mitteilungen/news/strassenbaufoerderung-rund-2-millionen-euro-fuer-stadt-pegnitz-11-12-2026-pm-161-2026.html": 1797245469.9382606,
   "pegnitz.de/aktuelles/mitteilungen/news/teil.html": 1796923400.101189,
   "pegnitz.de/aktuelles/mitteilungen/news/teilsperrung-der-badstrasse-in-pegnitz.html": 1796923400.101189,
+  "pegnitz.de/aktuelles/mitteilungen/news/volkstrauertag.html": 1797245469.9382606,
   "pegnitz.de/aktuelles/mitteilungen/news/vollsperrung-der-ortsstrasse-stadtgraben-pegnitz.html": 1796923400.101189,
   "pegnitz.de/aktuelles/mitteilungen/news/vollsperrung-roeschmuehlweg.html": 1796923400.101189,
   "pegnitz.de/aktuelles/stellenangebote.html": 1796923400.101189,
@@ -8085,7 +8242,7 @@
    }
   },
   "2026-12-14": {
-   "runs": 58,
+   "runs": 59,
    "skipped": [
     {
      "reason": "уже прошедшее событие",
@@ -8154,6 +8311,10 @@
     {
      "reason": "Общегородская сводка по нескольким городам Баварии с незначительным техническим ",
      "title": "Polizei-News Aschaffenburg / Bamberg / Bayreuth / Coburg / Dettelbach / Kitzingen / Schweinfurt / Würzburg, 14.12.26:"
+    },
+    {
+     "reason": "устарело (11 дн.)",
+     "title": "Straßenbauförderung: Rund 2 Millionen Euro für Stadt Pegnitz weiterlesen"
     }
    ],
    "sources": {
@@ -8161,36 +8322,36 @@
      "errors": 0,
      "found": 22,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 19,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
-     "new": 1,
-     "runs": 57,
-     "sent": 0
+     "new": 2,
+     "runs": 58,
+     "sent": 1
     },
     "Google News: \"Landkreis Bayreuth\"": {
      "errors": 1,
      "found": 10,
      "last_error": "HTTPError",
      "new": 1,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Google News: Bayreuth": {
@@ -8198,14 +8359,14 @@
      "found": 35,
      "last_error": "HTTPError",
      "new": 7,
-     "runs": 57,
+     "runs": 58,
      "sent": 1
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
      "errors": 0,
      "found": 33,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
@@ -8213,7 +8374,7 @@
      "found": 4,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
@@ -8221,140 +8382,140 @@
      "found": 26,
      "last_error": "HTTPError",
      "new": 5,
-     "runs": 57,
+     "runs": 58,
      "sent": 1
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Nordbayerischer Kurier · /": {
      "errors": 0,
      "found": 40,
-     "new": 7,
-     "runs": 57,
-     "sent": 1
+     "new": 10,
+     "runs": 58,
+     "sent": 4
     },
     "Polizei Oberfranken": {
      "errors": 0,
      "found": 19,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 3,
-     "runs": 57,
+     "runs": 58,
      "sent": 3
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 9,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
-     "new": 0,
-     "runs": 57,
+     "new": 1,
+     "runs": 58,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 3,
      "new": 2,
-     "runs": 57,
+     "runs": 58,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 21,
+    "clusters": 26,
     "dup_ai": 3,
     "dup_rules": 2,
-    "sent": 6,
+    "sent": 10,
     "sent_major": 1,
-    "sent_normal": 5,
-    "signals_new": 91,
+    "sent_normal": 9,
+    "signals_new": 101,
     "skip_editorial": 12,
-    "skip_geo": 60,
-    "skip_old": 5
+    "skip_geo": 64,
+    "skip_old": 7
    }
   }
  },
