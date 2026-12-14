@@ -5705,7 +5705,95 @@
    "ts": 1797249762.3342257,
    "update_of": "",
    "urls": [
-    "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNeUYxTmpjSlo3dC10aVpxM0tOc01fTnozRzF5NGV6R1hDbTh2empfMU9ZUXR0ZU4tdzJWc2VjaWJmNEM3TUhyeElldWxwMzkweGNzVEtoeEtCZlpNSVVLWnNBRmV3OU1JRVNkbE5VZ1V4VHNmdlpOVk11TjROWmxhYmllMUltUjkzc0NQTmJRdS05WW8xbXBGTEVpc0phaEIyMVNqRm45aW5FQXZrb2NPX1ZkY3ZINnYxWG5lUFgzU0l5aEJRTjJfN0tCMXJtUDMzeVVZYkxnb2VoSjhFRGlCejRiTEUyNlE?oc=5"
+    "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNeUYxTmpjSlo3dC10aVpxM0tOc01fTnozRzF5NGV6R1hDbTh2empfMU9ZUXR0ZU4tdzJWc2VjaWJmNEM3TUhyeElldWxwMzkweGNzVEtoeEtCZlpNSVVLWnNBRmV3OU1JRVNkbE5VZ1V4VHNmdlpOVk11TjROWmxhYmllMUltUjkzc0NQTmJRdS05WW8xbXBGTEVpc0phaEIyMVNqRm45aW5FQXZrb2NPX1ZkY3ZINnYxWG5lUFgzU0l5aEJRTjJfN0tCMXJtUDMzeVVZYkxnb2VoSjhFRGlCejRiTEUyNlE?oc=5",
+    "https://www.kurier.de/inhalt.ab-diesem-dienstag-bayreuth-wird-modellregion-fuer-buerokratieabbau-und-selb.47a8d093-5352-4959-928f-9e0328ab6c68.html"
+   ]
+  },
+  {
+   "category": "transport",
+   "id": "a6043c48a088",
+   "importance": "major",
+   "msg": 239,
+   "place": "Пегниц",
+   "status": "proposed",
+   "story_tag": "ВокзалПегниц",
+   "title_de": "Bahnhof Pegnitz Das „Mauseloch“ ist bald Geschichte Von Redaktion Der Pegnitzer Bahnhof bekommt eine neue Fußgängerunterführung. Damit werden die Gleise barrierefrei erschlossen und die Innenstadt neu angebunden.",
+   "title_ru": "Новый подземный переход появится на вокзале в Пегнице",
+   "tokens": [
+    "angebunden",
+    "bahnhof",
+    "bald",
+    "barrierefrei",
+    "bekommt",
+    "damit",
+    "erschlossen",
+    "fussgangerunterfuhrung",
+    "geschichte",
+    "gleise",
+    "innenstadt",
+    "mauseloch",
+    "pegnitz",
+    "pegnitzer",
+    "redaktion",
+    "werden"
+   ],
+   "track": true,
+   "ts": 1797252132.8145432,
+   "update_of": "",
+   "urls": [
+    "https://www.kurier.de/inhalt.bahnhof-pegnitz-das-mauseloch-ist-bald-geschichte.7ed78a1d-fe6c-4ec7-a432-8a1417381876.html"
+   ]
+  },
+  {
+   "category": "city",
+   "id": "26b410f725fb",
+   "importance": "normal",
+   "msg": 240,
+   "place": "Байройт",
+   "status": "proposed",
+   "story_tag": "ПаркБайройт",
+   "title_de": "Parklet für Demokratie Neuer Treffpunkt in Bayreuths Altstadt Von Redaktion An der Mittelschule Bayreuth Altstadt wurde ein Parklet eingeweiht. Im April soll der Treffpunkt in den Stadtteil umziehen.",
+   "title_ru": "Новое общественное пространство появилось в районе Альтштадт",
+   "tokens": [
+    "altstadt",
+    "april",
+    "demokratie",
+    "eingeweiht",
+    "mittelschule",
+    "parklet",
+    "redaktion",
+    "stadtteil",
+    "treffpunkt",
+    "umziehen"
+   ],
+   "track": true,
+   "ts": 1797252133.3870852,
+   "update_of": "",
+   "urls": [
+    "https://www.kurier.de/inhalt.treffpunkt-fuer-demokratie-parklet-fuer-bayreuths-altstadt.8d0b232b-cee2-467c-9431-689bd06782ca.html"
+   ]
+  },
+  {
+   "id": "e46da077ee1a",
+   "status": "duplicate",
+   "title_de": "Ab diesem Dienstag Bayreuth wird Modellregion für Bürokratieabbau – und Selb? Von Jürgen Umlauft Der Freistaat testet die Entbürokratisierung. Zum Beispiel im Baurecht. Was das für Oberfranken bedeutet.",
+   "tokens": [
+    "baurecht",
+    "bedeutet",
+    "beispiel",
+    "burokratieabbau",
+    "dienstag",
+    "entburokratisierung",
+    "freistaat",
+    "jurgen",
+    "modellregion",
+    "selb",
+    "testet",
+    "umlauft"
+   ],
+   "ts": 1797252134.223167,
+   "urls": [
+    "https://www.kurier.de/inhalt.ab-diesem-dienstag-bayreuth-wird-modellregion-fuer-buerokratieabbau-und-selb.47a8d093-5352-4959-928f-9e0328ab6c68.html"
    ]
   }
  ],
@@ -5718,132 +5806,132 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1797251470.1385865,
+   "ok": 1797252060.5002677,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1797251472.7981465,
+   "ok": 1797252062.7301242,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1797251473.5735927,
+   "ok": 1797252063.598203,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1797251474.712769,
+   "ok": 1797252064.508613,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1797251451.1292675,
+   "ok": 1797252047.1360295,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1797251450.8728843,
+   "ok": 1797252046.8591645,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1797251452.1663277,
+   "ok": 1797252048.0026617,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1797251451.8355305,
+   "ok": 1797252047.671451,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1797251451.562522,
+   "ok": 1797252047.4438567,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1797251467.6120782,
+   "ok": 1797252058.9063623,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1797251471.7900884,
+   "ok": 1797252061.6224582,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1797251461.5752444,
+   "ok": 1797252054.579283,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
    "err": 0,
-   "ok": 1797251459.9366477,
+   "ok": 1797252053.4855657,
    "zero": 0
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1797251453.5032644,
+   "ok": 1797252048.9045155,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1797251465.2850382,
+   "ok": 1797252057.2892382,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1797251476.7391603,
+   "ok": 1797252066.0055175,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1797251455.7017655,
+   "ok": 1797252050.382474,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1797251475.7079747,
+   "ok": 1797252065.2543314,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1797251477.8131788,
+   "ok": 1797252066.699646,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1797251479.142322,
+   "ok": 1797252067.7666557,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1797251463.0778513,
+   "ok": 1797252055.8337924,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1797251464.095159,
+   "ok": 1797252056.5821996,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1797251458.7326756,
+   "ok": 1797252052.5849047,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1797251456.5867188,
+   "ok": 1797252050.9646206,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1797251457.4478018,
+   "ok": 1797252051.5036316,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1797251468.4547644,
+   "ok": 1797252059.3432019,
    "zero": 0
   }
  },
@@ -6404,6 +6492,7 @@
   "kurier.de/inhalt.a93-holztransporter-mehr-als-zehn-tonnen-zu-schwer.c9fcad60-d624-496c-b53d-773a939dcb79.html": 1796932872.5929055,
   "kurier.de/inhalt.ab-2028-kassenbon-wird-digital-bundestag-beschliesst-aenderung.a63df8df-3b76-48df-a56c-efc8a03217fb.html": 1796991678.02586,
   "kurier.de/inhalt.ab-36-euro-pro-stunde-eroeffnung-von-padel-city-in-bayreuth-steht-bevor.bab0db80-1a0d-411c-b155-3e84777c1d9b.html": 1797073874.514365,
+  "kurier.de/inhalt.ab-diesem-dienstag-bayreuth-wird-modellregion-fuer-buerokratieabbau-und-selb.47a8d093-5352-4959-928f-9e0328ab6c68.html": 1797252067.7667136,
   "kurier.de/inhalt.abgabe-fuer-internetkonzerne-brasiliens-parlament-stimmt-fuer-digitalsteuer.ee9f51e7-82d5-4726-a4b9-7d1d39841dd6.html": 1797008479.7279787,
   "kurier.de/inhalt.abschlussbericht-der-experten-kommission-weg-zum-bussgeld-fuer-sehr-hohe-miete-vereinfachen.33946e18-8914-4ab4-a6d5-f9371ae668a7.html": 1797243072.0838497,
   "kurier.de/inhalt.adieu-papierfahrkarte-letzte-fahrt-fuer-das-traditionelle-metro-ticket-in-paris.abf619ce-81c9-4dca-bd9b-0cd24d5aaf00.html": 1797210676.6281967,
@@ -6427,6 +6516,7 @@
   "kurier.de/inhalt.auto-explodiert-medien-ukrainischer-general-durch-anschlag-in-kiew-getoetet.9864f2da-7220-4a22-8586-abc8a41a1b7c.html": 1797004868.8296456,
   "kurier.de/inhalt.autobauer-vw-aufseher-vertagen-entscheidung-ueber-us-werk-von-audi.fd2b8a45-0a2b-40f3-8eb2-6b5457b02ca3.html": 1796923400.101189,
   "kurier.de/inhalt.bad-alexandersbad-drohende-pleite-nochmals-abgewendet.a02be480-4343-4bd8-b226-5be5caec2d67.html": 1796923400.101189,
+  "kurier.de/inhalt.bahnhof-pegnitz-das-mauseloch-ist-bald-geschichte.7ed78a1d-fe6c-4ec7-a432-8a1417381876.html": 1797252067.7667136,
   "kurier.de/inhalt.ball-abend-in-bayreuth-schueler-tanzen-und-feiern-in-der-oberfrankenhalle.add5f986-b800-4c99-9da5-82a2f9b1b0aa.html": 1797069078.674456,
   "kurier.de/inhalt.bayreuth-feiert-advent-adventskonzert-fuellt-die-spitalkirche.9d4c288b-cca8-4a1c-8c82-9be81d20d3c0.html": 1797181868.1347058,
   "kurier.de/inhalt.bayreuther-entfuehrungsfall-schlimme-kommentare-im-internet.766b280e-9efc-49cd-8fd6-eadf09bf387e.html": 1797085266.5227685,
@@ -6628,6 +6718,7 @@
   "kurier.de/inhalt.rollstuhlbasketball-rsv-bayreuth-setzt-seinen-siegeszug-fort.de441bc7-ef95-43f8-900b-e5d674cb4a8d.html": 1797245469.9382606,
   "kurier.de/inhalt.royals-prinzessin-kate-laedt-zu-weihnachtlichem-gottesdienst.de4955bb-e403-44b5-bfaa-a82e4550c6d0.html": 1797012677.817972,
   "kurier.de/inhalt.russland-trump-putin-stimmt-zwei-zeitlich-begrenzten-waffenruhen-zu.dd0d1765-7593-4522-962f-b26de0f42d2d.html": 1797010874.8182228,
+  "kurier.de/inhalt.sachsen-anhalt-kuendigung-der-rundfunkvertraege-bremst-das-bsw-die-afd.e2801523-c44d-460d-a777-a91ee77e1161.html": 1797252067.7667136,
   "kurier.de/inhalt.sachsen-anhalt-landtag-befasst-sich-mit-kuendigung-der-rundfunkvertraege.a31fa60b-2c17-4c9b-840b-885b55f60d15.html": 1796923400.101189,
   "kurier.de/inhalt.schnee-und-glaette-in-oberfranken-winterdienst-teils-rund-um-die-uhr-im-einsatz.bb097611-bde2-4966-88a1-3996439a86ca.html": 1797170465.6783721,
   "kurier.de/inhalt.schoener-autofahren-landkreis-bayreuther-huebscht-fast-zehn-kilometer-strasse-auf.d46eff02-9f8a-4970-94a7-ec9dc5d54631.html": 1796923400.101189,
@@ -6664,6 +6755,7 @@
   "kurier.de/inhalt.tochter-eines-auswandererpaars-mehlmeisels-neue-glocken-dank-spenden-aus-ohio.6f792a5f-a40a-4816-9a4c-4b5f23b0d00f.html": 1797189068.1962976,
   "kurier.de/inhalt.toedlicher-angriff-in-new-york-mangione-scheitert-mit-antrag-gegen-mordprozess-in-new-york.a2195a33-9b4a-489d-b12f-be68ffa13d07.html": 1796923400.101189,
   "kurier.de/inhalt.tourismus-wie-lange-kann-man-in-europa-noch-ski-fahren.086de51a-9cdc-4180-803e-789143584027.html": 1796960471.5942388,
+  "kurier.de/inhalt.treffpunkt-fuer-demokratie-parklet-fuer-bayreuths-altstadt.8d0b232b-cee2-467c-9431-689bd06782ca.html": 1797252067.7667136,
   "kurier.de/inhalt.tritt-in-den-schritt-frauen-attackieren-polizisten-nach-disco-besuch.337df194-16e7-4f1e-b8c4-9c4b049236a2.html": 1797087684.3585322,
   "kurier.de/inhalt.tropischer-wirbelsturm-zyklon-kaani-trifft-auf-die-malediven-tausende-evakuiert.8f75a6e6-2615-4ec5-9bc7-66a9226fbe68.html": 1796982667.2452521,
   "kurier.de/inhalt.trotz-automaten-stationen-filialnetz-der-post-hat-luecken-die-es-nicht-geben-duerfte.15a6f976-58f2-4e7f-940d-cfb4e25e17cb.html": 1797049268.3571024,
@@ -8403,7 +8495,7 @@
    }
   },
   "2026-12-14": {
-   "runs": 66,
+   "runs": 67,
    "skipped": [
     {
      "reason": "уже прошедшее событие",
@@ -8492,6 +8584,10 @@
     {
      "reason": "повтор: В Поттенштайне привели к присяге четырех новых полевых прися",
      "title": "Vier neue Feldgeschworene in Pottenstein vereidigt"
+    },
+    {
+     "reason": "повтор",
+     "title": "Ab diesem Dienstag Bayreuth wird Modellregion für Bürokratieabbau – und Selb? Von Jürgen Umlauft Der Freistaat testet di"
     }
    ],
    "sources": {
@@ -8499,28 +8595,28 @@
      "errors": 0,
      "found": 22,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 19,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 2,
-     "runs": 65,
+     "runs": 66,
      "sent": 1
     },
     "Google News: \"Landkreis Bayreuth\"": {
@@ -8528,7 +8624,7 @@
      "found": 10,
      "last_error": "HTTPError",
      "new": 1,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Google News: Bayreuth": {
@@ -8536,14 +8632,14 @@
      "found": 35,
      "last_error": "HTTPError",
      "new": 8,
-     "runs": 65,
+     "runs": 66,
      "sent": 2
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
      "errors": 0,
      "found": 33,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
@@ -8551,7 +8647,7 @@
      "found": 4,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
@@ -8559,139 +8655,139 @@
      "found": 29,
      "last_error": "HTTPError",
      "new": 9,
-     "runs": 65,
+     "runs": 66,
      "sent": 2
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Nordbayerischer Kurier · /": {
      "errors": 0,
      "found": 40,
-     "new": 11,
-     "runs": 65,
-     "sent": 5
+     "new": 14,
+     "runs": 66,
+     "sent": 7
     },
     "Polizei Oberfranken": {
      "errors": 0,
      "found": 19,
      "new": 1,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 4,
-     "runs": 65,
+     "runs": 66,
      "sent": 3
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 9,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 1,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 3,
      "new": 2,
-     "runs": 65,
+     "runs": 66,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 33,
-    "dup_ai": 3,
+    "clusters": 36,
+    "dup_ai": 4,
     "dup_rules": 3,
-    "sent": 13,
-    "sent_major": 2,
-    "sent_normal": 11,
-    "signals_new": 125,
+    "sent": 15,
+    "sent_major": 3,
+    "sent_normal": 12,
+    "signals_new": 129,
     "skip_editorial": 14,
-    "skip_geo": 81,
+    "skip_geo": 82,
     "skip_old": 8
    }
   }
