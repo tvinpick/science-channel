@@ -5983,7 +5983,8 @@
    "urls": [
     "https://polizei.bayern.de/aktuelles/pressemitteilungen/112889/index.html",
     "https://www.kurier.de/inhalt.mit-gabelstapler-zugeschlagen-diebe-klauen-fernseher-auf-a9-rastplatz-streitau.40dcf241-4d0a-435e-822c-465aa0eeea43.html",
-    "https://www.tvo.de/a9-streitau-30-fernseher-von-der-ladeflaeche-eines-lkw-anhaengers-verschwunden-843842/"
+    "https://www.tvo.de/a9-streitau-30-fernseher-von-der-ladeflaeche-eines-lkw-anhaengers-verschwunden-843842/",
+    "https://news.google.com/rss/articles/CBMipAFBVV95cUxPVmpjbjNndnhSbl9TRDVHcHRCS0dNNGh0Y0h4V19qRFY0RS1LejN1MGxMWW9XYzJWTFI1Y0k1c0taT20wLXNMSmNPQlR1aHJkckQ2TGE3UWFSYzdySGFWa2pYMVJsNFpibklEWG1RNHZ0cURnUVJCWFphRVdMSmk0WHV6aUdJYmFqR2dURG1vQmxnNHVkem5jbnEwQVJibzBUcHlZRQ?oc=5"
    ]
   },
   {
@@ -6239,6 +6240,67 @@
    "urls": [
     "https://www.kurier.de/inhalt.weihnachtsmarkt-in-bad-berneck-christkind-eroeffnet-die-budenstadt.05042180-47f2-45b3-bc33-3b35a3197f3b.html"
    ]
+  },
+  {
+   "category": "events",
+   "id": "4cb79633155a",
+   "importance": "normal",
+   "msg": 252,
+   "place": "Пегниц",
+   "status": "proposed",
+   "story_tag": "",
+   "title_de": "80 Stimmen singen Chilcott Weihnachtsoratorium begeistert in Pegnitz Von Rosi Thiem Die Kantoreien aus Pegnitz und Bayreuth begeisterten mit Bob Chilcotts Weihnachtsoratorium. Für einen besonderen Akzent sorgte ein Paukist in Bewegung.",
+   "title_ru": "Хор из 80 голосов исполнил рождественскую ораторию Боба Чилкотта в Пегнице",
+   "tokens": [
+    "akzent",
+    "begeistert",
+    "begeisterten",
+    "besonderen",
+    "bewegung",
+    "chilcott",
+    "chilcotts",
+    "kantoreien",
+    "paukist",
+    "pegnitz",
+    "rosi",
+    "singen",
+    "sorgte",
+    "stimmen",
+    "thiem",
+    "weihnachtsoratorium"
+   ],
+   "track": false,
+   "ts": 1797260604.0952816,
+   "update_of": "",
+   "urls": [
+    "https://www.kurier.de/inhalt.chorkonzert-in-pegnitz-80-stimmen-begeistern-mit-chilcott.d7c1e961-a9e8-40ec-8c15-3dfcd0b4527a.html"
+   ]
+  },
+  {
+   "category": "city",
+   "id": "e52817ba2a7d",
+   "importance": "major",
+   "msg": 254,
+   "place": "Пегниц",
+   "status": "proposed",
+   "story_tag": "KulturbrauereiPegnitz",
+   "title_de": "Böheim Brauerei Pegnitz soll Kulturort bleiben, Geld fehlt",
+   "title_ru": "Ассоциация в Пегнице собирает средства на покупку бывшей пивоварни",
+   "tokens": [
+    "bleiben",
+    "boheim",
+    "brauerei",
+    "fehlt",
+    "geld",
+    "kulturort",
+    "pegnitz"
+   ],
+   "track": true,
+   "ts": 1797260605.2893827,
+   "update_of": "",
+   "urls": [
+    "https://news.google.com/rss/articles/CBMivgFBVV95cUxQUUNkQ0lDM0lFRzR2aklLaHpMSmlzdUJIaVhIM3lqOXVaX0dwa1pWTUM2TGxyWmxVaGkwd1lZRTFsZVBVTWFibl9Ec1poNXJYSHI2T1NHMDJra2hNZ0VtTm1BUC1fbnhtZEEzSG9yS1ByVUcyRTNjclAzNU5PaWNUOEFVOGZvYWI0V090d2doM1VXeWZNMlh1bjJ0ODJmOTE1MmNqMnlyMkxsM0UtcEhpQVBWYnFaQ1daSmd4WFpR?oc=5"
+   ]
   }
  ],
  "flags": {
@@ -6250,132 +6312,132 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1797259868.137605,
+   "ok": 1797260464.519054,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1797259870.3040788,
+   "ok": 1797260466.3713882,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1797259871.4534507,
+   "ok": 1797260467.07438,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1797259872.5531635,
+   "ok": 1797260468.0623403,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1797259852.3851593,
+   "ok": 1797260448.0097964,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1797259852.085374,
+   "ok": 1797260447.7250662,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1797259853.7805305,
+   "ok": 1797260448.8875577,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1797259853.414287,
+   "ok": 1797260448.5815923,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1797259853.0312514,
+   "ok": 1797260448.3077328,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1797259866.5059202,
+   "ok": 1797260462.5765746,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1797259869.4796565,
+   "ok": 1797260465.6866229,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1797259860.9249182,
+   "ok": 1797260456.0207007,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
    "err": 0,
-   "ok": 1797259859.5309572,
+   "ok": 1797260454.7875464,
    "zero": 0
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1797259854.4868636,
+   "ok": 1797260449.8332999,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1797259864.592623,
+   "ok": 1797260460.8141065,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1797259874.319819,
+   "ok": 1797260469.554262,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1797259856.3496766,
+   "ok": 1797260451.6525478,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1797259873.3841465,
+   "ok": 1797260468.8036568,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1797259875.195527,
+   "ok": 1797260470.2861269,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1797259876.3601255,
+   "ok": 1797260471.340225,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1797259862.4080722,
+   "ok": 1797260459.2737057,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1797259863.5221212,
+   "ok": 1797260460.2298589,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1797259858.4544578,
+   "ok": 1797260453.8495557,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1797259857.0954788,
+   "ok": 1797260452.25044,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1797259857.8480086,
+   "ok": 1797260452.8675368,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1797259867.2141743,
+   "ok": 1797260463.0851395,
    "zero": 0
   }
  },
@@ -6700,6 +6762,7 @@
   "gn:CBMipAFBVV95cUxObGpGVWhRQXRwRHlEYVBNU2N6MmdjSmhkTWFzVDBWQTZIaVVRS2oxaDdkeFdNVjlVd19qV05HWlpKU1BhSUh2X0JMZ3BSU0ppRmhjV25tYzdPSUJWU2VVR0xpOThRemRSTEpjMTJvbHZSSllhNnoyNk1NRUVfRUtaOGhralEzS3Y1eVN4eHprUFdhdXRLU0huazdoWHNwcXNPT0FTRQ": 1796923400.101189,
   "gn:CBMipAFBVV95cUxObm1MTko0RVB0eEh5N0JOcHlGY0NMUWNsbkhYeGh0UlFsamVjQUZqYzhLOVZVSEVvM1lwVmRpMVd6N3UzZEFPMnN2Y01pd3JCSEY5djY2dzZYV1VMQ0xLOFZiQ1RQU1NqdGpyVlZDeTc0SDZZR2FzcFM0eG9iVmp2LWV5bE92TVU2cmFQQ3V0SW9FWlJibXFPUGxnT2dzSElFeGh5dg": 1797214874.8730118,
   "gn:CBMipAFBVV95cUxOcTZaNjk3QWlvTzBmUnBiMTg4c2QxMEFfWVh2cDBIMEJxV0xRQlZpc2ZvdkRzODUtZVFpUVpMZjViNkw2b0NSNkwtUmw3SmJQWHR4S1VYUzNrbmMwOGxjZ3lyRWpUUU4yNlltenozYVlicnU4TDdTRFdDdk9wRUlPSS1fOFlBTDF1RmM3R1dfaHBpY1g2QUVoWDRuZUlwdktlNTBDRA": 1796923400.101189,
+  "gn:CBMipAFBVV95cUxPVmpjbjNndnhSbl9TRDVHcHRCS0dNNGh0Y0h4V19qRFY0RS1LejN1MGxMWW9XYzJWTFI1Y0k1c0taT20wLXNMSmNPQlR1aHJkckQ2TGE3UWFSYzdySGFWa2pYMVJsNFpibklEWG1RNHZ0cURnUVJCWFphRVdMSmk0WHV6aUdJYmFqR2dURG1vQmxnNHVkem5jbnEwQVJibzBUcHlZRQ": 1797260471.3402772,
   "gn:CBMipgFBVV95cUxOeEZQUUEzZzRMelQ1SENjM3EybjhTb29WWEZvX19MVXE4SUhrMGdXMVgwcnNrd1VQRzV6QWp2dXI5bUhPcWJYbjRoOUl1Z3FLM0ZOSzRJX3BVWlhRcFRjbjRSd0cxaWdBS3JfSkxMRDBTTkZLemdBTFF1UWdhbW5xb1hiVllmejNvZEE4QnhhZnVDVlAyNEU3em04cVVselNxNDdXTjdn": 1796985070.8019648,
   "gn:CBMipgFBVV95cUxPYk02OFM5RE1EQkNDNFZWVTFOZEJ5dFJzcm1qaW41YTc1c2psX1BMN01fOXhkWFFmTk50azdpdzJ2dl9fUlF5WDJDSEViT0Q0Z00wVjNDdGw0ZVZzWk5hTWh4OWxYSnpKNzcwaWhJMWZHVjdlcHdEX1ExTEY1aU83VEIwRGxzb3lVeGJvSzlwd2FwVnVOYmg5YnlNNG1rcGFmcHdhTlZn": 1797054663.5616026,
   "gn:CBMipgFBVV95cUxPcGw0dW12LVdWZG8wWm9udlBYNTFGTjJBRnRuMnpnMHhoWTVSYjJmdE0wRlh2UHF1ZXVxRExFVXVvUnBOTGU4TU5pZ0JRc1o5Q3VaajVkWFNDWHcwOVV3U2hQeXQ5LWFIREtDMzF3aV9IMUJvbjFfNWdaZmdNUF9ZVlhpMVhuMGxJV1lQbVFBM0RMdldBNE9wamlmWDhrVlE1OHVMb2NR": 1797231075.6259916,
@@ -6815,6 +6878,7 @@
   "gn:CBMivgFBVV95cUxPLUUxSlZqbkwzaUwycWhlRThzeGpuZFMwdXU4dUVPZGJIbFBGNjdNMXpNdEFUQzRKV0VWc0toR2FBWW1tUUg4OG1KUGFVZVlIeUhtNmpfNkFiUzY1Wk1WWXJYSVhkcEJ2aW9RNGlXZkszeEtRaGFSZHl2U3dVMGdtZGNISUo4WDJnT1RESGZjMVR0U3hIZk5mUzBHd2kyVzF6dTZHNUQ1eEZaa0dqSzNPVUx2c2Y3SjNLOFQ3b1F3": 1796923400.101189,
   "gn:CBMivgFBVV95cUxPM1VzQ3VHVWhLRkdERkpTcEVIeGdnLUtIWTRXTWFROGV3V0hTekpMNjVzNi13dndTVzM2T3JoNmRHUExKdVU3NjRCOTgzQUFmOEhKbV9rS0lDZjh2RkZqcjlRakdXcUxIU0d0bzlWUFJ3NXFvTHYwOGxfZGdSUU0yX2pBWmt1ZWctd2VqemNSelNqeDQtclp6UTdtdHlRLVFZSUFQcWV1U1d4NVVwZVpOUEswMlhBaWFwd2hTcnFR": 1796975472.9818428,
   "gn:CBMivgFBVV95cUxPSjVqZFFnU082bkNlZkZOOTByejlLQXBMUEo0Zk9FX2w1aFVOVTgwVlI5aUV2eVE2dVhhZHExd2JzNHhUSm5TZzlwdFZNNHdva1d4WWd2c0dNY0FCeG5sRVR5TFBGVEpNUjRsTmJXdnd5S1d5TjFZblg2NHNkUkd0ejlhNTg5azJDSlM2SzM4b19PMmJwU1VDV1NXMU1JM0dfRDcyQmRBZWxuM2d0aUFEVGhTbTBFT19jdTg3ak5R": 1797073874.514365,
+  "gn:CBMivgFBVV95cUxQUUNkQ0lDM0lFRzR2aklLaHpMSmlzdUJIaVhIM3lqOXVaX0dwa1pWTUM2TGxyWmxVaGkwd1lZRTFsZVBVTWFibl9Ec1poNXJYSHI2T1NHMDJra2hNZ0VtTm1BUC1fbnhtZEEzSG9yS1ByVUcyRTNjclAzNU5PaWNUOEFVOGZvYWI0V090d2doM1VXeWZNMlh1bjJ0ODJmOTE1MmNqMnlyMkxsM0UtcEhpQVBWYnFaQ1daSmd4WFpR": 1797260471.3402772,
   "gn:CBMivgFBVV95cUxQaVVWM2lsbXVtdVBQWGlnSFlXa0daNmV1Um10RUd2UTgtbmFMaEpEZlNocllKSFpnTjZWN2RZSkI4RDhIb21meUMxSEh1VDk4NHlOM2Z4XzYyUDBGOWhCbTAxaGRlaHUxR1Y5VWc4OEc3UDU2Y3JQTUE3TlpUUzAtRTRid1FDVVZUWG8zOFBtd21xTGNValFmak04YXhEUXpDR2d5bVNtY2J6dTFEQ05nM2xxMDloNHFJbnVmdklB": 1797251479.1423702,
   "gn:CBMivwFBVV95cUxOTGpRR1d4U2RDbC1ySDM2Z1lWVXYwenpiMzNMcVBrRzFDRTBLWlNjVmJBNnI2N2NWUWQtVWZqdmJlcTFlelRMYVlEZjFvUGdmX2JXMHhHNzlBRWpVSmNzQXZLUHdzQWJ1ZHJ5SHoteU9jSE9uNWdyeEFXTVcxbjducF9JU2JZZ001ZXdpV0ZLRGs3NzNpbVRJV2RaRHJOWVRwT3d4ZUtjSzJGWF9FbkdxSHU1YXl2dG4zNXFVSWViaw": 1797241265.8131266,
   "gn:CBMivwFBVV95cUxPSUc5M3N1Qk1uVG9SN2xYc21vcmpoeXV0QjhDbGczeGwwMGxTOXJfQTFyUFB5SFBGMTREZEtKa2xiLURVUlVTVEd0UFhPZ1lsUG1wTFpnejB2MjUybW5pUEtuZk00Vm9mdlRhZmZUVzhsam9NUWw5bWdtY0V0SmdMSjFEUmZoWWJQS2Rwckxia0lDM0hwU05HLXJSamM4d2RPeU5lcWktTkE5ck5IbDJNRk9XQTBGQVJSSEJZSHJOOA": 1797243072.0838497,
@@ -7012,6 +7076,7 @@
   "kurier.de/inhalt.bund-foerdert-denkmalschutz-200000-euro-fuer-nemmersdorfs-kirche.8244e603-b38b-4e1a-b7b6-8a400dba69cd.html": 1796923400.101189,
   "kurier.de/inhalt.bundestag-wohngelderhoehung-zum-januar-faellt-aus.bb86ddc5-0593-4b21-9e0b-f3fc0bd70442.html": 1796994671.052541,
   "kurier.de/inhalt.bus-statt-bahn-bauarbeiten-zwischen-neuhaus-und-nuernberg.c48b2daa-e3cc-41ab-a4f4-2c778e78d9e6.html": 1796923400.101189,
+  "kurier.de/inhalt.chorkonzert-in-pegnitz-80-stimmen-begeistern-mit-chilcott.d7c1e961-a9e8-40ec-8c15-3dfcd0b4527a.html": 1797260471.3402772,
   "kurier.de/inhalt.co-vorsitzender-gesucht-spd-beraet-nach-klingbeils-rueckzug-ueber-neue-fuehrung.743983c0-906c-47c1-88b3-883dac2d0f9c.html": 1797070866.6046927,
   "kurier.de/inhalt.computerspiel-mehr-krankschreibungen-bei-jungen-maennern-zum-gta-6-start.659feeaa-16d9-4bad-8d51-4ccf8cc40d6a.html": 1797235269.8423214,
   "kurier.de/inhalt.csu-praesidiumssitzung-soeder-kein-ausreichendes-material-fuer-afd-verbot.671748ca-bf53-4925-93b7-ae0479096579.html": 1797250879.2963922,
@@ -7096,6 +7161,7 @@
   "kurier.de/inhalt.interview-dgb-kuendigt-konkreten-widerstand-gegen-afd-politik-an.7e625475-eda3-4ebf-8fe6-da32acd8c97e.html": 1797047470.4573693,
   "kurier.de/inhalt.jahresbilanz-in-speichersdorf-feuerwehr-waechst-auf-100-aktive.66d6253c-1fbd-4859-a621-88bfd7ba4ea3.html": 1796923400.101189,
   "kurier.de/inhalt.junge-leute-greifen-zu-der-zweireiher-ist-zurueck-aber-bleibt-er-auch.dab258fa-06a1-45a2-9a71-0eabe3a285f5.html": 1797145869.590255,
+  "kurier.de/inhalt.justiz-geldstrafe-fuer-schauspieler-omar-sy-wegen-beleidigung.9d475680-b0ca-4af3-957b-0a91ad902fd0.html": 1797260471.3402772,
   "kurier.de/inhalt.kalenderblatt-was-geschah-am-11-dezember.c5346952-4bc8-4875-a98e-4d89dc862c77.html": 1796945467.4662688,
   "kurier.de/inhalt.kalenderblatt-was-geschah-am-13-dezember.ac126aee-42b4-4abb-9003-d177407a54d6.html": 1797117066.8347783,
   "kurier.de/inhalt.kalenderblatt-was-geschah-am-14-dezember.b3135eae-12c8-4cd5-918d-866a808bca9b.html": 1797203478.2653432,
@@ -8988,7 +9054,7 @@
    }
   },
   "2026-12-14": {
-   "runs": 77,
+   "runs": 78,
    "skipped": [
     {
      "reason": "уже прошедшее событие",
@@ -9125,6 +9191,10 @@
     {
      "reason": "уже прошедшее событие",
      "title": "Weihnachtsmarkt in Bad Berneck Christkind eröffnet die Budenstadt Von Harald Judas Neue Händler, Kulinarisches und Musik"
+    },
+    {
+     "reason": "повтор: Кража на автобане А9: воришки унесли 30 телевизоров",
+     "title": "Polizeimeldung Bayreuth, 14.12.2026: Unbekannte stehlen hochwertige Fernseher von Sattelauflieger"
     }
    ],
    "sources": {
@@ -9132,28 +9202,28 @@
      "errors": 0,
      "found": 22,
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 19,
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 2,
-     "runs": 76,
+     "runs": 77,
      "sent": 1
     },
     "Google News: \"Landkreis Bayreuth\"": {
@@ -9161,22 +9231,22 @@
      "found": 11,
      "last_error": "HTTPError",
      "new": 1,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Google News: Bayreuth": {
      "errors": 1,
      "found": 37,
      "last_error": "HTTPError",
-     "new": 14,
-     "runs": 76,
+     "new": 15,
+     "runs": 77,
      "sent": 5
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
      "errors": 0,
      "found": 33,
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
@@ -9184,147 +9254,147 @@
      "found": 4,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
      "errors": 2,
      "found": 31,
      "last_error": "HTTPError",
-     "new": 12,
-     "runs": 76,
-     "sent": 3
+     "new": 13,
+     "runs": 77,
+     "sent": 4
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Nordbayerischer Kurier · /": {
      "errors": 0,
      "found": 40,
-     "new": 21,
-     "runs": 76,
-     "sent": 9
+     "new": 22,
+     "runs": 77,
+     "sent": 10
     },
     "Polizei Oberfranken": {
      "errors": 0,
      "found": 22,
      "new": 5,
-     "runs": 76,
+     "runs": 77,
      "sent": 1
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 4,
-     "runs": 76,
+     "runs": 77,
      "sent": 3
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 9,
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 1,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
      "new": 1,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 4,
      "new": 2,
-     "runs": 76,
+     "runs": 77,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 56,
+    "clusters": 58,
     "dup_ai": 9,
-    "dup_rules": 4,
-    "sent": 22,
-    "sent_major": 4,
-    "sent_normal": 18,
-    "signals_new": 178,
+    "dup_rules": 5,
+    "sent": 24,
+    "sent_major": 5,
+    "sent_normal": 19,
+    "signals_new": 182,
     "skip_editorial": 19,
-    "skip_geo": 113,
+    "skip_geo": 114,
     "skip_old": 8
    }
   }
