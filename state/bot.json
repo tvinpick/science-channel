@@ -5982,7 +5982,8 @@
    "update_of": "",
    "urls": [
     "https://polizei.bayern.de/aktuelles/pressemitteilungen/112889/index.html",
-    "https://www.kurier.de/inhalt.mit-gabelstapler-zugeschlagen-diebe-klauen-fernseher-auf-a9-rastplatz-streitau.40dcf241-4d0a-435e-822c-465aa0eeea43.html"
+    "https://www.kurier.de/inhalt.mit-gabelstapler-zugeschlagen-diebe-klauen-fernseher-auf-a9-rastplatz-streitau.40dcf241-4d0a-435e-822c-465aa0eeea43.html",
+    "https://www.tvo.de/a9-streitau-30-fernseher-von-der-ladeflaeche-eines-lkw-anhaengers-verschwunden-843842/"
    ]
   },
   {
@@ -6191,6 +6192,53 @@
    "urls": [
     "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPM0trcGF6OEdTQ3RYNWNySXZ3TG92VDd1a1lVSjI5VlVmZzJ4bjlsVlRrQkRXaG9MTUlaWFhHQ3dmXzA1dFR2djNkM1FKVGQ1OWxDUmdxZ25DT1MxLXBWdGFwMlByWDJsYjVITVRIZ2NqNXpkZnM4QjhmcFZlZkQyeFZvMllzNXo0c0ZiRGczUmRSWXE5OTYtRXJYSGVMM25waWlNS1BfMmNOVm56Q2UydS0xT1lDMG1YSHBPYUY5Rl9iX1lLUUg0bWg5RlF1VWU4ZmVpSjFlOA?oc=5"
    ]
+  },
+  {
+   "id": "75eb2e521593",
+   "status": "duplicate",
+   "title_de": "A9 / Streitau: 30 Fernseher von der Ladefläche eines Lkw-Anhängers verschwunden",
+   "tokens": [
+    "anhangers",
+    "fernseher",
+    "ladeflache",
+    "streitau",
+    "verschwunden"
+   ],
+   "ts": 1797259276.184465,
+   "urls": [
+    "https://www.tvo.de/a9-streitau-30-fernseher-von-der-ladeflaeche-eines-lkw-anhaengers-verschwunden-843842/"
+   ]
+  },
+  {
+   "id": "771fa0d8f022",
+   "status": "skipped",
+   "title_de": "Weihnachtsmarkt in Bad Berneck Christkind eröffnet die Budenstadt Von Harald Judas Neue Händler, Kulinarisches und Musik prägten den Markt am Fuß der Burgruinen. Nach Einbruch der Dunkelheit folgte noch ein besonderer Besuch.",
+   "title_ru": "",
+   "tokens": [
+    "berneck",
+    "besonderer",
+    "besuch",
+    "budenstadt",
+    "burgruinen",
+    "christkind",
+    "dunkelheit",
+    "einbruch",
+    "eroffnet",
+    "folgte",
+    "fuss",
+    "handler",
+    "harald",
+    "judas",
+    "kulinarisches",
+    "markt",
+    "musik",
+    "pragten",
+    "weihnachtsmarkt"
+   ],
+   "ts": 1797259276.184558,
+   "urls": [
+    "https://www.kurier.de/inhalt.weihnachtsmarkt-in-bad-berneck-christkind-eroeffnet-die-budenstadt.05042180-47f2-45b3-bc33-3b35a3197f3b.html"
+   ]
   }
  ],
  "flags": {
@@ -6202,132 +6250,132 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1797258684.5878024,
+   "ok": 1797259265.2236242,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1797258687.0512807,
+   "ok": 1797259267.5021822,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1797258687.980583,
+   "ok": 1797259268.3428664,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1797258688.9623876,
+   "ok": 1797259269.2485104,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1797258667.6828718,
+   "ok": 1797259246.2836251,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1797258667.4588351,
+   "ok": 1797259245.9920962,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1797258668.5428677,
+   "ok": 1797259247.3124244,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1797258668.270345,
+   "ok": 1797259246.9876866,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1797258668.0552077,
+   "ok": 1797259246.7248101,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1797258682.267283,
+   "ok": 1797259262.4326208,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1797258686.086,
+   "ok": 1797259266.5983725,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1797258676.7791142,
+   "ok": 1797259255.2000225,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
    "err": 0,
-   "ok": 1797258675.3986015,
+   "ok": 1797259253.728985,
    "zero": 0
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1797258669.611265,
+   "ok": 1797259248.3066747,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1797258680.2846234,
+   "ok": 1797259260.6009789,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1797258690.7952466,
+   "ok": 1797259270.9384558,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1797258671.4397416,
+   "ok": 1797259250.0901482,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1797258689.875971,
+   "ok": 1797259270.06561,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1797258691.7292383,
+   "ok": 1797259272.0035033,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1797258692.8802254,
+   "ok": 1797259273.2304506,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1797258678.417759,
+   "ok": 1797259258.5550492,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1797258679.3522477,
+   "ok": 1797259259.652297,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1797258674.30048,
+   "ok": 1797259252.7349842,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1797258672.2267182,
+   "ok": 1797259250.988296,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1797258673.0049303,
+   "ok": 1797259251.8695438,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1797258682.941195,
+   "ok": 1797259263.0776873,
    "zero": 0
   }
  },
@@ -6696,6 +6744,7 @@
   "gn:CBMirgFBVV95cUxQeUo2LXZ2WlBQQjRPRXd1MUNZcGZxcTNpbHYyZEY1VHVNS3dSN1JULTFqZTFueHliTkdCb18zbE1iQ1B6eXRpOWxFZVY5cm1GcUdQbHNBX1VoWFpNM2QzRExWTmExakRiYnJYdmhsbEV5T1A1TmVNR1BILWNObENnamZ3WlAtMGNPeG1EZjZOLWNja3pSMTNmMm0zUWRJVTFlZk9zd2lETDdOUDJBNmc": 1797031878.0317028,
   "gn:CBMirwFBVV95cUxPOWwtMDY4OTFHNmxYdFNxOUVaM196aTN4S3NrQ0t4NmdGQkQzVy01TThhVkRSb2IzRUtncjJmN2dsaURfUDh6akgxcnVMRzJyR0hweWdUUEticVFPNFBJbXpVNlZ3ZFU4TGRfQzRwUlhyM19FZFBOR3l4NlZlSVliU1BYbXBTbnhydC1FeUU0dGRnd2haZGZ0UHAwZWFobGQ5bHczblRLMFgzNHFaUDhV": 1797190279.344075,
   "gn:CBMirwFBVV95cUxPVVhQTl9jaEg0TGtxTWZDSXI4NDF1NDA1LTc3YVgzZXpNQ29zSF93SjE2MWJDTWgtRGpEeHZzUkRXWmhHZC1PcVA0enU1RllTOXJpVnViY1lCekZQOTNNemtPZXoxRDBzamxNVWk3bHFuTUE0ZUJmOFA2MlY0bXBFc3FJVWNGTFlnVGhOOEQzSERISUd6R0VzSGJhMExHWUpaR2dlcGg5UUJUZEhZSkJv": 1796923400.101189,
+  "gn:CBMirwFBVV95cUxPVk1YVDBYWkVzb0xZQ2d4aGpmQ2ZfZk1jUWZBdXNwaVZMYUtaaEVPWGRIZ0ZmN05weUNySllrWDlqUVUwVXc3VUtIM2p4SVFuejJDOXNvdjZjNkY5SjU2SGx4cm9TQVNIS2MxUmh5bHU1N0N4Z0tMZmZNQlRRNVgybnRRaGRlYUs4WDh1R1h1S0VQcXRPTksxMFY3WEdncTZKVmxVdERvT04xemh0ZlVF": 1797259273.2305062,
   "gn:CBMirwFBVV95cUxPWUw0bzc4RHQ4RDhlZzZXWWxyUnVmTGprV0s1WUU3MkpoN3lFQkh2eXY1T0tuZlI0TjVGdksxdkJmd1VJRDFJR2Z0aTVid21yRGd1VjA1WlA3UGhuOU5VUTlyWk9FMEZLX21kQzN0cUtXVGpMSTRSdFE2bkNUZEc4N1JuMXFtdk9FbkxjdW03X1RFTW9mRmQ2WlJvcExMZERvbFJVcE1nTENJUTF0UWM0": 1796966459.639022,
   "gn:CBMirwFBVV95cUxQcktlMTJsUzhGOHJRakE5dm84VV9xVHNNNXJzekd1ZklWOVpoMmlicWl1ZDNIcHpEOVFRV2d4Z3JjUFhpc2c4TmVBdkJSOVBzeDVOYWVCMU9yMWswbnpsU1dRYXlpYV9fTGR0YlVwUWhReEdFemtubVNSRm5xNjM0bFNZMFpidWg4WkZHNld2TkFnWlNtMlVvekl0dWJZX1BQbEdrdmNiUFBtb2VuUFk0": 1796923400.101189,
   "gn:CBMisAFBVV95cUxNaHJsYnpoTElMNmtaVldUb28yd1J2dVoxTmV1cGVKdUhoUjhsT1l1ZWhfTzA4c29nVDU0SUpDcU5oZHExN3NCTVRuVmRmYk8zY2oySzBIYnlfZ1A4Qk9wYURJRndDZjR6MjZ6TWNFV3lQQ3lxNkNkbE15cnktSXpwUE9qMzdZQ3NEcVFPNF9SQVhYUi1tbVVuaURPOHNqMUV2d0JuV0dKbDRWNEh6TFlwVA": 1796923400.101189,
@@ -7223,6 +7272,7 @@
   "kurier.de/inhalt.weihnachtsgeschenke-fast-jeder-dritte-will-weniger-fuer-weihnachten-ausgeben.646c79bb-e0ce-4b69-aaa5-43df2579137b.html": 1796960471.5942388,
   "kurier.de/inhalt.weihnachtshits-16-tage-last-christmas-der-hit-bleibt-ungeschlagen.3074e83b-75ba-4cb9-a617-60dc29c95c16.html": 1797228676.3027565,
   "kurier.de/inhalt.weihnachtsmaenner-auf-raedern-hunderte-weihnachtsmaenner-rollen-durch-ludwigsfelde.ef078163-4bde-4620-8942-10c234fcc8b7.html": 1797180662.727625,
+  "kurier.de/inhalt.weihnachtsmarkt-in-bad-berneck-christkind-eroeffnet-die-budenstadt.05042180-47f2-45b3-bc33-3b35a3197f3b.html": 1797259273.2305062,
   "kurier.de/inhalt.weniger-besucher-wieso-geht-die-jugend-nicht-aufs-pegnitzer-adventsdorf.9d3a0fc4-3218-4be0-bfa0-47f8ed153af3.html": 1797073269.3112712,
   "kurier.de/inhalt.wetter-glaettegefahr-zum-wochenstart-vor-allem-im-osten.5fdf4f16-2d48-46a0-84d2-54e5abb0bd3e.html": 1797163265.9910905,
   "kurier.de/inhalt.wetter-regen-und-glaette-zum-dritten-advent-in-deutschland.90c05196-f415-4502-8487-7e8b67d0694e.html": 1797073269.3112712,
@@ -7349,6 +7399,7 @@
   "tvo.de/43-jaehrige-in-bayreuth-festgenommen-polizei-findet-ueber-170-gramm-crystal-und-messer-in-der-wohnung-842420": 1796923400.101189,
   "tvo.de/a70-bamberg-vollsperrung-wegen-akuter-schaeden-an-baustellenmarkierung-843026": 1796985070.8019648,
   "tvo.de/a73-meeder-kleintransporter-ueberschlaegt-sich-fahranfaenger-verletzt-843518": 1797167474.2455804,
+  "tvo.de/a9-streitau-30-fernseher-von-der-ladeflaeche-eines-lkw-anhaengers-verschwunden-843842": 1797259273.2305062,
   "tvo.de/angriff-auf-polizisten-in-hof-26-jaehrige-tritt-beamten-zwischen-die-beine-843485": 1797066676.1071417,
   "tvo.de/auto-erfasst-fussgaengerin-in-hof-48-jaehrige-wird-20-meter-ueber-die-fahrbahn-geschleudert-842276": 1796923400.101189,
   "tvo.de/b289-kupferberg-betrunken-zum-unfallort-abschleppfahrer-kassiert-fahrverbot-843611": 1797239479.2720692,
@@ -8932,7 +8983,7 @@
    }
   },
   "2026-12-14": {
-   "runs": 75,
+   "runs": 76,
    "skipped": [
     {
      "reason": "уже прошедшее событие",
@@ -9061,6 +9112,14 @@
     {
      "reason": "мелкие спортивные результаты",
      "title": "Handball-Bezirksoberliga: Der TV Gefrees scheitert an sich selbst"
+    },
+    {
+     "reason": "повтор",
+     "title": "A9 / Streitau: 30 Fernseher von der Ladefläche eines Lkw-Anhängers verschwunden"
+    },
+    {
+     "reason": "уже прошедшее событие",
+     "title": "Weihnachtsmarkt in Bad Berneck Christkind eröffnet die Budenstadt Von Harald Judas Neue Händler, Kulinarisches und Musik"
     }
    ],
    "sources": {
@@ -9068,28 +9127,28 @@
      "errors": 0,
      "found": 22,
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 19,
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 2,
-     "runs": 74,
+     "runs": 75,
      "sent": 1
     },
     "Google News: \"Landkreis Bayreuth\"": {
@@ -9097,22 +9156,22 @@
      "found": 11,
      "last_error": "HTTPError",
      "new": 1,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Google News: Bayreuth": {
      "errors": 1,
-     "found": 36,
+     "found": 37,
      "last_error": "HTTPError",
      "new": 14,
-     "runs": 74,
+     "runs": 75,
      "sent": 5
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
      "errors": 0,
      "found": 33,
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
@@ -9120,7 +9179,7 @@
      "found": 4,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
@@ -9128,139 +9187,139 @@
      "found": 31,
      "last_error": "HTTPError",
      "new": 12,
-     "runs": 74,
+     "runs": 75,
      "sent": 3
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Nordbayerischer Kurier · /": {
      "errors": 0,
      "found": 40,
-     "new": 20,
-     "runs": 74,
+     "new": 21,
+     "runs": 75,
      "sent": 9
     },
     "Polizei Oberfranken": {
      "errors": 0,
      "found": 22,
      "new": 5,
-     "runs": 74,
+     "runs": 75,
      "sent": 1
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 4,
-     "runs": 74,
+     "runs": 75,
      "sent": 3
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 9,
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 1,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
-     "new": 0,
-     "runs": 74,
+     "new": 1,
+     "runs": 75,
      "sent": 0
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 4,
      "new": 2,
-     "runs": 74,
+     "runs": 75,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 54,
-    "dup_ai": 8,
+    "clusters": 56,
+    "dup_ai": 9,
     "dup_rules": 4,
     "sent": 22,
     "sent_major": 4,
     "sent_normal": 18,
-    "signals_new": 170,
-    "skip_editorial": 18,
-    "skip_geo": 107,
+    "signals_new": 173,
+    "skip_editorial": 19,
+    "skip_geo": 108,
     "skip_old": 8
    }
   }
