@@ -206,7 +206,10 @@ def fetch(url):
         log(f"Текст статьи не найден: {host} — {len(raw)} байт, абзацев <p>: {len(soup.find_all('p'))}, "
             f"JSON-LD: {len(soup.find_all('script', type='application/ld+json'))}, "
             f"AMP: {'да' if soup.find('link', rel='amphtml') else 'нет'}, анонс: {len(teaser)} зн.")
-    paywall = len(text) < 400 or bool(re.search(r"(Plus|Abo|Premium)-?(Artikel|Inhalt)|jetzt (weiter)?lesen mit", raw[:200000], re.I) and len(text) < 1200)
+    # Платный доступ — только по признакам на странице. Короткий текст сам по себе не платный:
+    # у города и полиции объявление бывает в одно предложение, и это весь текст.
+    paywall = paid(soup) or bool(re.search(r"(Plus|Abo|Premium)-?(Artikel|Inhalt)|jetzt (weiter)?lesen mit",
+                                           raw[:200000], re.I) and len(text) < 1200)
     return {"url": r.url, "text": text[:9000], "teaser": teaser, "published": published_at(raw, r.url, soup),
             "paywall": paywall, "host": host}
 
@@ -219,7 +222,8 @@ def original(lead_row):
             url = resolve_gnews(url)
     except Exception as exc:  # noqa: BLE001
         log(f"Google News: адрес оригинала не получен ({type(exc).__name__})")
-        url = lead_row["url"]
+        # Страница самого Google News ничего не даст, а её описание — общий текст Google, не анонс.
+        return {"url": url, "text": "", "teaser": "", "published": None, "paywall": False, "host": "news.google.com"}
     try:
         return fetch(url)
     except Exception as exc:  # noqa: BLE001

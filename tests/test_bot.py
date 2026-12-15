@@ -822,3 +822,79 @@ class BlockedSites(unittest.TestCase):
                            "<p>Der neue Markt öffnet am Dienstag.</p><p>Der Beitrag Bad Berneck: Neuer EDEKA öffnet "
                            "am 15. Dezember erschien zuerst auf Bayreuther Tagblatt.</p>")
         self.assertEqual(row["summary"], "Der neue Markt öffnet am Dienstag.")
+
+
+class ShortTexts(unittest.TestCase):
+    """Короткое объявление целиком — это текст; пост из одного заголовка не предлагаем."""
+
+    def fetch(self, page):
+        from bot import article
+        url = "https://www.bayreuth.de/viktualienmarkt-endet-frueher/"
+        with mock.patch.object(article, "get", side_effect=lambda u, **k: FakeResponse(page, u)), \
+                mock.patch.object(article, "trafilatura", None):
+            return article.fetch(url)
+
+    def test_short_official_notice_is_full_text(self):
+        from bot import run
+        art = self.fetch(("<html><body><article><p>Der Viktualienmarkt auf dem Stadtparkett in der "
+                          "Fußgängerzone Maximilianstraße endet am Donnerstag, 24. Dezember, bereits um 14 Uhr."
+                          "</p></article></body></html>").encode())
+        self.assertFalse(art["paywall"])
+        self.assertTrue(run.has_text(art))
+
+    def test_paywall_marker_still_counts(self):
+        from bot import run
+        art = self.fetch(("<html><body><article><p>Geschmückte Bäume und Krippen sind seit einigen Jahren "
+                          "Tradition im Studentenwald und am Buchstein.</p><div>Plus-Artikel</div>"
+                          "</article></body></html>").encode())
+        self.assertTrue(art["paywall"])
+        self.assertFalse(run.has_text(art))
+
+    def test_unresolved_google_link_not_fetched(self):
+        from bot import article
+        row = {"url": "https://news.google.com/rss/articles/Z", "kind": "gnews"}
+        with mock.patch.object(article, "resolve_gnews", side_effect=RuntimeError("429")), \
+                mock.patch.object(article, "fetch") as fetch:
+            art = article.original(row)
+        fetch.assert_not_called()
+        self.assertEqual((art["text"], art["teaser"]), ("", ""))
+
+    def run_one(self, title):
+        from bot import run
+        state = store.empty()
+        state["flags"]["started"] = "x"
+        stats = store.Stats(state)
+        when = dt.datetime.now(TZ) - dt.timedelta(minutes=30)
+        leads = [sources.lead("Google News", "gnews", "https://news.google.com/rss/articles/H" + str(abs(hash(title))),
+                              title, "", when, True, publisher="Onetz", channel="g")]
+        art = {"url": leads[0]["url"], "text": "", "teaser": "", "published": None, "paywall": False,
+               "host": "news.google.com"}
+
+        class Ed:
+            used = "fake"
+
+            def describe(self):
+                return "fake"
+
+            def verify(self, items):
+                return {it["id"]: {"ok": True, "fixes": []} for it in items}
+
+            def edit(self, items, ctx):
+                return {it["id"]: {"decision": "publish", "newsworthiness": 4, "importance": "major",
+                                   "category": "fire", "place": "район Байройт", "title": "Заголовок",
+                                   "paragraphs": ["Текст."]} for it in items}
+
+        tg = FakeTG()
+        with mock.patch.object(sources, "collect", return_value=leads), \
+                mock.patch("bot.article.original", return_value=art), mock.patch.object(run, "Editor", Ed):
+            run.run_news(tg, state, stats, dry=False)
+        skipped = [s["reason"] for day in state["stats"].values() for s in day.get("skipped", [])]
+        return len(tg.drafts), skipped
+
+    def test_headline_only_waits_for_real_source(self):
+        drafts, skipped = self.run_one("Landkreis Bayreuth: Scheune brennt in voller Ausdehnung")
+        self.assertEqual(drafts, 0)
+        self.assertIn("только заголовок, без текста", skipped)
+
+    def test_headline_only_urgent_still_sent(self):
+        self.assertEqual(self.run_one("Bayreuth: Fliegerbombe gefunden, Evakuierung läuft")[0], 1)
