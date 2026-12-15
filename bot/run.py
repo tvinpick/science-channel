@@ -129,6 +129,12 @@ def run_news(tg, state, stats, dry):
                 state["events"].append({"id": short_id(art["url"]), "ts": time.time(), "tokens": sorted(c["tokens"]),
                                         "title_de": p["title"], "status": "old"})
                 continue
+        if not art["text"] and not teaser(p, art) and c["importance"] != "urgent":
+            # Только заголовок: такой пост лишь повторяет его. Обычно та же новость скоро приходит
+            # из источника с текстом (полиция, Tagblatt, Mainwelle) — её и предложим.
+            stats.stage("skip_editorial")
+            stats.skipped(p["title"], "только заголовок, без текста")
+            continue
         prepared.append((f"c{i}", c, p, art))
     editor = Editor()
     log("ИИ: " + editor.describe())
@@ -261,9 +267,10 @@ def wide_area(r):
 
 
 def has_text(art):
-    """Есть ли у нас настоящий текст оригинала, а не только заголовок и анонс."""
+    """Есть ли у нас настоящий текст оригинала, а не только заголовок и анонс.
+    Короткое объявление целиком (город, полиция) — это текст; обрезанная платная статья — нет."""
     text = art.get("text") or ""
-    return bool(text) and not (art.get("paywall") and len(text) < 400)
+    return len(text) >= 80 and not (art.get("paywall") and len(text) < 400)
 
 
 def teaser(p, art):
