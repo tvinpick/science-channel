@@ -58,6 +58,7 @@ def german_date(text):
 def lead(source, kind, url, title, summary="", published=None, geo=True, **extra):
     title = clean(html.unescape(title or ""))
     summary = clean(BeautifulSoup(html.unescape(summary or ""), "html.parser").get_text(" "))
+    summary = re.sub(r"\s*Der Beitrag .{0,300}? erschien zuerst auf .{1,80}$", "", summary)  # подпись WordPress
     return {"source": source, "kind": kind, "url": url, "title": title[:300],
             "summary": summary[:900], "published": published.isoformat() if published else "",
             "geo": geo, **extra}
@@ -143,8 +144,6 @@ def html_leads(name, url, pattern, kind, geo):
             if m and (int(m[1]), int(m[2])) < (today.year, today.month) and today.day > 3:
                 when = dt.datetime(int(m[1]), int(m[2]), 28, tzinfo=TZ)  # прошлый месяц — точно не свежее
         title = DATE_RE.sub("", title).strip(" ·|–-")
-        if kind == "media" and "kurier.de" in link:
-            title = re.sub(r"^\d{1,2}:\d{2}\s*", "", title)
         if len(title) < 15:
             continue
         prev = found.get(link)
@@ -157,6 +156,15 @@ def html_leads(name, url, pattern, kind, geo):
     return list(found.values())[:40]
 
 
+def blocked(lead_row):
+    """Новость с сайта из config.BLOCKED_SITES — напрямую или через Google News."""
+    hosts = [urlsplit(lead_row.get(k) or "").hostname or "" for k in ("url", "publisher_url")]
+    if any(h == site or h.endswith("." + site) for h in hosts for site in config.BLOCKED_SITES):
+        return True
+    publisher = (lead_row.get("publisher") or "").lower()
+    return any(name in publisher for name in config.BLOCKED_PUBLISHERS)
+
+
 def collect(stats):
     """Все источники по очереди. Ошибка одного источника не мешает остальным."""
     jobs = []
@@ -167,15 +175,20 @@ def collect(stats):
     for name, url, pattern, kind, geo in config.HTML_SOURCES:
         jobs.append((name + " · " + urlsplit(url).path[:30], lambda a=(name, url, pattern, kind, geo): html_leads(*a)))
     leads = []
+    skipped_paid = 0
     for label, job in jobs:
         try:
             rows = job()
+            kept = [r for r in rows if not blocked(r)]
+            skipped_paid += len(rows) - len(kept)
+            rows = kept
             stats.source(label, found=len(rows))
             leads.extend(dict(r, channel=label) for r in rows)
         except Exception as exc:  # noqa: BLE001 — один сломанный сайт не должен останавливать редакцию
             stats.source(label, error=type(exc).__name__)
             log(f"Источник {label}: ошибка {type(exc).__name__}: {str(exc)[:120]}")
-    log(f"Собрано сигналов: {len(leads)} из {len(jobs)} источников")
+    log(f"Собрано сигналов: {len(leads)} из {len(jobs)} источников"
+        + (f", пропущено с закрытых сайтов: {skipped_paid}" if skipped_paid else ""))
     return leads
 
 
