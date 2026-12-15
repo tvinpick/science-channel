@@ -57,26 +57,20 @@ class Sources(unittest.TestCase):
         self.assertTrue(all(r["url"].startswith("https://") for r in rows))
 
     def test_html_lists(self):
-        cases = {"kurier_home": (0, "https://www.kurier.de/"),
-                 "lk_home": (1, "https://www.landkreis-bayreuth.de/"),
-                 "stw_fahrplan": (2, "https://www.stadtwerke-bayreuth.de/bus-parken/fahrplanaenderungen"),
-                 "stbabt": (4, "https://www.stbabt.bayern.de/service/medien/pressemitteilungen/index.php"),
-                 "kfv": (5, "https://www.kfv-bayreuth.de/aktuelles/einsaetze/"),
-                 "infr_lk": (6, "https://www.infranken.de/lk/bayreuth/"),
-                 "br24_ofr": (7, "https://www.br.de/nachrichten/oberfranken")}
-        for name, (idx, url) in cases.items():
-            src = config.HTML_SOURCES[idx]
+        cases = {"lk_home": "https://www.landkreis-bayreuth.de/",
+                 "stw_fahrplan": "https://www.stadtwerke-bayreuth.de/bus-parken/fahrplanaenderungen",
+                 "stbabt": "https://www.stbabt.bayern.de/service/medien/pressemitteilungen/index.php",
+                 "kfv": "https://www.kfv-bayreuth.de/aktuelles/einsaetze/",
+                 "infr_lk": "https://www.infranken.de/lk/bayreuth/",
+                 "br24_ofr": "https://www.br.de/nachrichten/oberfranken"}
+        for name, url in cases.items():
+            src = next(s for s in config.HTML_SOURCES if s[1] == url)
             with fake_get(name, url):
                 rows = sources.html_leads(src[0], url, src[2], src[3], src[4])
             self.assertGreaterEqual(len(rows), 3, name)
             dated = [r for r in rows if r["published"]]
-            if name in ("kurier_home", "lk_home", "stw_fahrplan"):
+            if name in ("lk_home", "stw_fahrplan"):
                 self.assertGreaterEqual(len(dated), 3, name)
-        with fake_get("kurier_home", "https://www.kurier.de/"):
-            rows = sources.html_leads(*config.HTML_SOURCES[0][:2], *config.HTML_SOURCES[0][2:])
-        zug = [r for r in rows if "Zugunfall" in r["title"]]
-        self.assertTrue(zug, [r["title"] for r in rows][:10])
-        self.assertTrue(zug[0]["published"].startswith("2026-12-10T15:23"))
 
 
 class Triage(unittest.TestCase):
@@ -788,3 +782,43 @@ class SmallTowns(unittest.TestCase):
     def test_commune_incidents_and_major_pass(self):
         self.assertEqual(self.run_one("Pottenstein: Unfall auf der B470", "police", "Поттенштайн", 3)[0], 1)
         self.assertEqual(self.run_one("Harsdorf: Wasserpreis steigt", "district", "Харсдорф", 3, "major")[0], 1)
+
+
+class BlockedSites(unittest.TestCase):
+    """Nordbayerischer Kurier: статьи платные — бот не берёт их ни напрямую, ни через Google News."""
+
+    def test_no_kurier_sources_and_tagblatt_added(self):
+        urls = [s[1] for s in config.RSS_SOURCES + config.HTML_SOURCES]
+        self.assertFalse([u for u in urls if "kurier.de" in u])
+        self.assertIn("https://www.bayreuther-tagblatt.de/feed/", urls)
+
+    def test_blocked(self):
+        when = dt.datetime.now(TZ)
+        gn = lambda pub, pub_url: sources.lead("Google News", "gnews", "https://news.google.com/rss/articles/X",
+                                               "Titel der Nachricht", "", when, True,
+                                               publisher=pub, publisher_url=pub_url)
+        self.assertTrue(sources.blocked(gn("Nordbayerischer Kurier", "https://www.kurier.de")))
+        self.assertTrue(sources.blocked(gn("", "https://kurier.de")))
+        self.assertTrue(sources.blocked(sources.lead("X", "media", "https://www.kurier.de/inhalt.a.b.html", "Titel")))
+        self.assertFalse(sources.blocked(gn("Radio Mainwelle", "https://www.mainwelle.de")))
+        self.assertFalse(sources.blocked(gn("Bayreuther Tagblatt", "https://www.bayreuther-tagblatt.de")))
+        self.assertFalse(sources.blocked(sources.lead("X", "media", "https://www.notkurier.de/a", "Titel")))
+
+    def test_collect_drops_kurier(self):
+        when = dt.datetime.now(TZ)
+        rows = [sources.lead("Google News", "gnews", "https://news.google.com/rss/articles/A", "Kurier-Artikel", "",
+                             when, True, publisher="Nordbayerischer Kurier", publisher_url="https://www.kurier.de"),
+                sources.lead("Google News", "gnews", "https://news.google.com/rss/articles/B", "Mainwelle-Artikel", "",
+                             when, True, publisher="Radio Mainwelle", publisher_url="https://www.mainwelle.de")]
+        state = store.empty()
+        with mock.patch.object(config, "GNEWS_QUERIES", ("Bayreuth",)), \
+                mock.patch.object(config, "RSS_SOURCES", ()), mock.patch.object(config, "HTML_SOURCES", ()), \
+                mock.patch.object(sources, "gnews_leads", return_value=rows):
+            got = sources.collect(store.Stats(state))
+        self.assertEqual([r["title"] for r in got], ["Mainwelle-Artikel"])
+
+    def test_wordpress_footer_removed(self):
+        row = sources.lead("Bayreuther Tagblatt", "media", "https://www.bayreuther-tagblatt.de/x/", "Titel",
+                           "<p>Der neue Markt öffnet am Dienstag.</p><p>Der Beitrag Bad Berneck: Neuer EDEKA öffnet "
+                           "am 15. Dezember erschien zuerst auf Bayreuther Tagblatt.</p>")
+        self.assertEqual(row["summary"], "Der neue Markt öffnet am Dienstag.")

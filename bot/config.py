@@ -87,11 +87,16 @@ RSS_SOURCES = (
     ("Wiesentbote Bayreuth", "https://www.wiesentbote.de/kommune/bayreuth/feed/", "media", False),
     ("Wiesentbote Landkreis", "https://www.wiesentbote.de/kommune/landkreis-bayreuth/feed/", "media", False),
     ("TVO", "https://www.tvo.de/feed/", "media", True),
+    ("Bayreuther Tagblatt", "https://www.bayreuther-tagblatt.de/feed/", "media", True),
 )
+
+# Сайты, которые бот не использует совсем: статьи платные, видно только анонс.
+# Новость оттуда бот не берёт ни напрямую, ни через Google News.
+BLOCKED_SITES = ("kurier.de",)
+BLOCKED_PUBLISHERS = ("nordbayerischer kurier",)
 
 # (название, адрес списка, шаблон ссылки на статью, тип, нужен_ли_геофильтр)
 HTML_SOURCES = (
-    ("Nordbayerischer Kurier", "https://www.kurier.de/", r"^https://www\.kurier\.de/inhalt\.[a-z0-9-]+\.[0-9a-f-]+\.html", "media", True),
     ("Landkreis Bayreuth", "https://www.landkreis-bayreuth.de/", r"/pressemitteilungen/detail/[^/?#]+$", "official", False),
     ("Stadtwerke Bayreuth", "https://www.stadtwerke-bayreuth.de/bus-parken/fahrplanaenderungen", r"stadtwerke-bayreuth\.de/meldung/[^/?#]+$", "transport", False),
     ("Stadtwerke Bayreuth", "https://www.stadtwerke-bayreuth.de/unternehmen/presse/pressemeldungen", r"stadtwerke-bayreuth\.de/meldung/[^/?#]+$", "official", False),
