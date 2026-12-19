@@ -10623,67 +10623,67 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1797697284.9310818,
+   "ok": 1797697866.2676208,
    "zero": 0
   },
   "Bayreuther Tagblatt": {
    "err": 0,
-   "ok": 1797697271.858545,
+   "ok": 1797697855.583458,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1797697287.3455164,
+   "ok": 1797697868.3604038,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1797697288.3107255,
+   "ok": 1797697869.2491288,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1797697289.4622185,
+   "ok": 1797697870.3286905,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1797697265.8545425,
+   "ok": 1797697848.0598345,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1797697265.6539488,
+   "ok": 1797697847.8687289,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1797697266.7083077,
+   "ok": 1797697849.1257296,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1797697266.390999,
+   "ok": 1797697848.8028598,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1797697266.1479971,
+   "ok": 1797697848.5454626,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1797697283.453417,
+   "ok": 1797697864.5454698,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1797697286.3915431,
+   "ok": 1797697867.5163877,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1797697273.044302,
+   "ok": 1797697856.9230583,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
@@ -10693,67 +10693,67 @@
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1797697267.2435641,
+   "ok": 1797697850.0996757,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
-   "err": 1,
-   "ok": 1797696663.9235232,
+   "err": 0,
+   "ok": 1797697862.4853013,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1797697291.770499,
+   "ok": 1797697872.066109,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1797697268.5331557,
+   "ok": 1797697851.8519006,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1797697290.5785549,
+   "ok": 1797697871.2311625,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1797697292.8173141,
+   "ok": 1797697872.8978503,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1797697294.1096935,
+   "ok": 1797697874.0823088,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1797697274.3122642,
+   "ok": 1797697860.3225195,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1797697275.2020638,
+   "ok": 1797697861.3491673,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1797697270.4600012,
+   "ok": 1797697854.2020445,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1797697269.2532618,
+   "ok": 1797697852.5209894,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1797697269.815306,
+   "ok": 1797697853.2575393,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1797697284.12564,
+   "ok": 1797697865.20255,
    "zero": 0
   }
  },
@@ -16267,7 +16267,7 @@
    }
   },
   "2026-12-19": {
-   "runs": 93,
+   "runs": 94,
    "skipped": [
     {
      "reason": "только заголовок, без текста",
@@ -16319,28 +16319,28 @@
      "errors": 0,
      "found": 22,
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Bayreuther Tagblatt": {
      "errors": 0,
      "found": 10,
      "new": 2,
-     "runs": 92,
+     "runs": 93,
      "sent": 1
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 19,
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
@@ -16348,7 +16348,7 @@
      "found": 6,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Google News: \"Landkreis Bayreuth\"": {
@@ -16356,7 +16356,7 @@
      "found": 14,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Google News: Bayreuth": {
@@ -16364,7 +16364,7 @@
      "found": 69,
      "last_error": "HTTPError",
      "new": 6,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
@@ -16372,7 +16372,7 @@
      "found": 22,
      "last_error": "HTTPError",
      "new": 1,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
@@ -16380,7 +16380,7 @@
      "found": 24,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
@@ -16388,14 +16388,14 @@
      "found": 30,
      "last_error": "HTTPError",
      "new": 3,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
@@ -16403,14 +16403,14 @@
      "found": 4,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Polizei Oberfranken": {
@@ -16418,7 +16418,7 @@
      "found": 15,
      "last_error": "ReadTimeout",
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
@@ -16426,7 +16426,7 @@
      "found": 10,
      "last_error": "ReadTimeout",
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
@@ -16434,7 +16434,7 @@
      "found": 2,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Stadt Bayreuth": {
@@ -16442,7 +16442,7 @@
      "found": 10,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Stadt Creußen · /nachrichten/seite-1": {
@@ -16450,35 +16450,35 @@
      "found": 5,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 8,
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "TVO": {
@@ -16486,28 +16486,28 @@
      "found": 15,
      "last_error": "ReadTimeout",
      "new": 1,
-     "runs": 92,
+     "runs": 93,
      "sent": 1
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 92,
+     "runs": 93,
      "sent": 0
     }
    },
