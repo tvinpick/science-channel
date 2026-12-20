@@ -10861,6 +10861,31 @@
    "urls": [
     "https://news.google.com/rss/articles/CBMivAFBVV95cUxQQVlfT1g2cERreThoUmY2amRDai1hQWFWc09XOEl0ZnlnSENYYW1sOFJqLXRyR0duVm5yZTFiQkdHLXZicVBtdXo5YktBTFEzNEJoNjhXNG5oQlB6SFlHN1VoVHhZWFFLZEJsbjUweVpmQXlRRXMwN3A5VU9uTVkzd3hSS1lLTHh2MzZJYmlmOU9pcGs1TGRXYWh0TlZBZTRsVkQxdFNEMmpQaXJ1SmZ6aHVFVm54aHBnWXZwUQ?oc=5"
    ]
+  },
+  {
+   "category": "fire",
+   "id": "084b704994ee",
+   "importance": "major",
+   "msg": 402,
+   "place": "Бад-Бернек",
+   "status": "proposed",
+   "story_tag": "",
+   "title_de": "Waschmaschinenbrand greift auf Dachstuhl über: Feuerwehr in Bad Berneck im Einsatz",
+   "title_ru": "Пожар из-за стиральной машины охватил крышу дома в Бад-Бернеке",
+   "tokens": [
+    "berneck",
+    "dachstuhl",
+    "einsatz",
+    "feuerwehr",
+    "greift",
+    "waschmaschinenbrand"
+   ],
+   "track": false,
+   "ts": 1797790305.7245324,
+   "update_of": "",
+   "urls": [
+    "https://www.bayreuther-tagblatt.de/nachrichten-meldungen-news/waschmaschinenbrand-greift-auf-dachstuhl-ueber-feuerwehr-in-bad-berneck-im-einsatz/"
+   ]
   }
  ],
  "flags": {
@@ -10872,67 +10897,67 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1797789080.307183,
+   "ok": 1797790264.246703,
    "zero": 0
   },
   "Bayreuther Tagblatt": {
    "err": 0,
-   "ok": 1797789066.994942,
+   "ok": 1797790255.1509078,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1797789082.8597255,
+   "ok": 1797790265.9535513,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1797789083.8363123,
+   "ok": 1797790266.5730848,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1797789085.1088326,
+   "ok": 1797790267.4794962,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1797789051.0281534,
+   "ok": 1797790248.264463,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1797789050.8441644,
+   "ok": 1797790248.0369074,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1797789051.7939177,
+   "ok": 1797790249.1515892,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1797789051.525834,
+   "ok": 1797790248.8543,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1797789051.296225,
+   "ok": 1797790248.5713239,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1797789078.0572147,
+   "ok": 1797790262.5836048,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1797789081.772195,
+   "ok": 1797790265.3799615,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1797789069.0664396,
+   "ok": 1797790256.2375703,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
@@ -10941,68 +10966,68 @@
    "zero": 0
   },
   "Polizei Oberfranken": {
-   "err": 2,
-   "ok": 1797786053.4798443,
+   "err": 0,
+   "ok": 1797790249.8718212,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1797789075.7778265,
+   "ok": 1797790260.6570878,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1797789087.1177795,
+   "ok": 1797790268.966717,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1797789061.2579799,
+   "ok": 1797790252.0286722,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1797789086.1040463,
+   "ok": 1797790268.2283227,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1797789088.1881878,
+   "ok": 1797790269.6255848,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1797789089.5296338,
+   "ok": 1797790270.7045193,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1797789073.1886692,
+   "ok": 1797790259.0775306,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1797789074.384701,
+   "ok": 1797790259.8672066,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1797789064.4681387,
+   "ok": 1797790253.8941388,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1797789062.3980732,
+   "ok": 1797790252.5860538,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1797789062.8861976,
+   "ok": 1797790253.1274712,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1797789078.9101744,
+   "ok": 1797790263.0784366,
    "zero": 0
   }
  },
@@ -11110,6 +11135,7 @@
   "bayreuther-tagblatt.de/nachrichten-meldungen-news/urteil-im-prozess-gegen-heilerziehungspfleger": 1797340872.6234455,
   "bayreuther-tagblatt.de/nachrichten-meldungen-news/verlorener-lkw-reifen-auf-der-a9-trifft-sechs-autos": 1797519066.9387336,
   "bayreuther-tagblatt.de/nachrichten-meldungen-news/wanderin-bei-koednitz-nach-ueber-drei-stunden-im-wald-gerettet": 1797577273.966785,
+  "bayreuther-tagblatt.de/nachrichten-meldungen-news/waschmaschinenbrand-greift-auf-dachstuhl-ueber-feuerwehr-in-bad-berneck-im-einsatz": 1797790270.7045782,
   "bayreuther-tagblatt.de/nachrichten-meldungen-news/weidenberg-86-jaehrige-kollidiert-mit-gegenverkehr": 1797318071.6083562,
   "bayreuther-tagblatt.de/nachrichten-meldungen-news/weihnachten-auf-der-krisenstation-warum-marc-zaiat-gerne-dienst-hat": 1797676869.106764,
   "bayreuther-tagblatt.de/nachrichten-meldungen-news/weihnachtsdeko-selbst-gemacht-kleines-christbaeumchen-aus-tannengruen": 1797580271.9600499,
@@ -16894,7 +16920,7 @@
    }
   },
   "2026-12-20": {
-   "runs": 89,
+   "runs": 90,
    "skipped": [
     {
      "reason": "устарело (19 дн.)",
@@ -16974,35 +17000,35 @@
      "errors": 0,
      "found": 22,
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Bayreuther Tagblatt": {
      "errors": 0,
      "found": 10,
-     "new": 2,
-     "runs": 88,
-     "sent": 1
+     "new": 3,
+     "runs": 89,
+     "sent": 2
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 19,
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Google News: \"Landkreis Bayreuth\"": {
@@ -17010,7 +17036,7 @@
      "found": 10,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Google News: Bayreuth": {
@@ -17018,7 +17044,7 @@
      "found": 54,
      "last_error": "HTTPError",
      "new": 10,
-     "runs": 88,
+     "runs": 89,
      "sent": 1
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
@@ -17026,7 +17052,7 @@
      "found": 22,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
@@ -17034,7 +17060,7 @@
      "found": 11,
      "last_error": "HTTPError",
      "new": 1,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
@@ -17042,14 +17068,14 @@
      "found": 23,
      "last_error": "HTTPError",
      "new": 4,
-     "runs": 88,
+     "runs": 89,
      "sent": 1
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
@@ -17057,14 +17083,14 @@
      "found": 4,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Polizei Oberfranken": {
@@ -17072,7 +17098,7 @@
      "found": 18,
      "last_error": "ReadTimeout",
      "new": 3,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
@@ -17080,14 +17106,14 @@
      "found": 10,
      "last_error": "ReadTimeout",
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Stadt Bayreuth": {
@@ -17095,81 +17121,81 @@
      "found": 10,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 8,
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 1,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
      "new": 2,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 1,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 88,
+     "runs": 89,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 20,
+    "clusters": 21,
     "dup_ai": 6,
     "dup_rules": 3,
-    "sent": 3,
-    "sent_major": 1,
+    "sent": 4,
+    "sent_major": 2,
     "sent_normal": 2,
-    "signals_new": 55,
+    "signals_new": 56,
     "skip_editorial": 8,
     "skip_geo": 31,
     "skip_old": 3
