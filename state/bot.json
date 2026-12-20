@@ -10993,6 +10993,29 @@
    "urls": [
     "https://news.google.com/rss/articles/CBMivAFBVV95cUxPYjZ4QmFUT1lVQi1WU21lRFF4YlZvR3AycEJqMVliTFdXVmw0aEF6RUpJOHJZYkpuaU1mUjN2Q3VrMDhVMW9VU0x2V1EwbUpxOVJtdlowaC14bGVrX0VxcUotTTM0cVJSZjhiSVkzOHdLLW0wQ2s0VXdrdUR3RGhwVmxmMnBpZ1JBUFJpR0hwd0NOWURhUXllWjRpUkJZZkdtVUpmcm90VXZ2U1JRUEJ6V2pRekd4elVrQjFxQQ?oc=5"
    ]
+  },
+  {
+   "category": "police",
+   "id": "874afd479847",
+   "importance": "major",
+   "msg": 401,
+   "place": "Шпайхерсдорф",
+   "status": "proposed",
+   "story_tag": "",
+   "title_de": "Polizei sucht Zeugen nach Brand in Speichersdorf",
+   "title_ru": "В Шпайхерсдорфе сгорел мусорный контейнер",
+   "tokens": [
+    "brand",
+    "speichersdorf",
+    "sucht",
+    "zeugen"
+   ],
+   "track": false,
+   "ts": 1797767579.212398,
+   "update_of": "",
+   "urls": [
+    "https://www.bayreuther-tagblatt.de/nachrichten-meldungen-news/papiercontainer-brennt-in-speichersdorf-polizei-sucht-zeugen/"
+   ]
   }
  ],
  "flags": {
@@ -11004,67 +11027,67 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1797766870.8412023,
+   "ok": 1797767464.4623413,
    "zero": 0
   },
   "Bayreuther Tagblatt": {
    "err": 0,
-   "ok": 1797766860.047856,
+   "ok": 1797767456.2882512,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1797766872.9357595,
+   "ok": 1797767466.7132983,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1797766873.749374,
+   "ok": 1797767467.408496,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1797766874.8478057,
+   "ok": 1797767468.426482,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1797765050.374824,
-   "zero": 1
+   "ok": 1797767449.0466182,
+   "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1797766851.2516322,
+   "ok": 1797767448.7616925,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1797765051.2338374,
-   "zero": 1
+   "ok": 1797767449.880258,
+   "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1797766852.984337,
+   "ok": 1797767449.6291568,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1797766852.724677,
+   "ok": 1797767449.3409152,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1797766868.9184825,
+   "ok": 1797767462.7968714,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1797766872.1145124,
+   "ok": 1797767465.7187319,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1797766861.4553874,
+   "ok": 1797767457.5223367,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
@@ -11074,67 +11097,67 @@
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1797766854.9112186,
+   "ok": 1797767450.592018,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1797766866.8208113,
+   "ok": 1797767460.904867,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1797766876.4162896,
+   "ok": 1797767469.8628075,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1797766856.4987128,
+   "ok": 1797767452.7647662,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1797766875.6582656,
+   "ok": 1797767469.1681705,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1797766877.3004444,
+   "ok": 1797767470.9180312,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1797766878.419997,
+   "ok": 1797767471.9456296,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1797766864.983396,
+   "ok": 1797767458.7707837,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1797766865.9134884,
+   "ok": 1797767459.6197925,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1797766858.6382456,
+   "ok": 1797767454.8761077,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1797766857.2032404,
+   "ok": 1797767453.4412045,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1797766857.7955983,
+   "ok": 1797767454.0345075,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1797766869.5556748,
+   "ok": 1797767463.3108912,
    "zero": 0
   }
  },
@@ -11222,6 +11245,7 @@
   "bayreuther-tagblatt.de/nachrichten-meldungen-news/oberfranken-tod-eines-16-jaehrigen-deckt-drogenhandel-auf": 1797361870.6501203,
   "bayreuther-tagblatt.de/nachrichten-meldungen-news/ochsenkopf-start-in-die-wintersportsaison": 1797582676.974546,
   "bayreuther-tagblatt.de/nachrichten-meldungen-news/padel-city-bayreuth-kurz-vor-dem-aufschlag": 1797603088.5379992,
+  "bayreuther-tagblatt.de/nachrichten-meldungen-news/papiercontainer-brennt-in-speichersdorf-polizei-sucht-zeugen": 1797767471.9456806,
   "bayreuther-tagblatt.de/nachrichten-meldungen-news/polizei-entdeckt-cannabisplantage-in-breitenguessbach": 1797586864.9142106,
   "bayreuther-tagblatt.de/nachrichten-meldungen-news/polizei-stoppt-abschlepp-aktion-bei-marktschorgast": 1797505880.9082146,
   "bayreuther-tagblatt.de/nachrichten-meldungen-news/polizei-warnt-moegliche-giftkoeder-am-roten-main": 1797429065.6351266,
@@ -17002,7 +17026,7 @@
    }
   },
   "2026-12-20": {
-   "runs": 63,
+   "runs": 64,
    "skipped": [
     {
      "reason": "устарело (19 дн.)",
@@ -17058,42 +17082,42 @@
      "errors": 0,
      "found": 22,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Bayreuther Tagblatt": {
      "errors": 0,
      "found": 10,
-     "new": 0,
-     "runs": 62,
-     "sent": 0
+     "new": 1,
+     "runs": 63,
+     "sent": 1
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 19,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Google News: \"Landkreis Bayreuth\"": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Google News: Bayreuth": {
@@ -17101,7 +17125,7 @@
      "found": 54,
      "last_error": "HTTPError",
      "new": 8,
-     "runs": 62,
+     "runs": 63,
      "sent": 1
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
@@ -17109,7 +17133,7 @@
      "found": 22,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
@@ -17117,7 +17141,7 @@
      "found": 11,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
@@ -17125,14 +17149,14 @@
      "found": 23,
      "last_error": "HTTPError",
      "new": 3,
-     "runs": 62,
+     "runs": 63,
      "sent": 1
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
@@ -17140,14 +17164,14 @@
      "found": 4,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Polizei Oberfranken": {
@@ -17155,7 +17179,7 @@
      "found": 15,
      "last_error": "ReadTimeout",
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
@@ -17163,14 +17187,14 @@
      "found": 10,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Stadt Bayreuth": {
@@ -17178,80 +17202,81 @@
      "found": 10,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 8,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 1,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
      "new": 2,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 1,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 12,
+    "clusters": 13,
     "dup_ai": 4,
     "dup_rules": 2,
-    "sent": 2,
+    "sent": 3,
+    "sent_major": 1,
     "sent_normal": 2,
-    "signals_new": 31,
+    "signals_new": 32,
     "skip_editorial": 5,
     "skip_geo": 14,
     "skip_old": 3
