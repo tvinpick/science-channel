@@ -2109,20 +2109,6 @@
    ]
   },
   {
-   "id": "213ea7566798",
-   "status": "old",
-   "title_de": "17:30 SAT.1 Bayern - Bayernsport: Rollstuhlbasketball beim RSV Bayreuth",
-   "tokens": [
-    "bayern",
-    "bayernsport",
-    "rollstuhlbasketball"
-   ],
-   "ts": 1797097881.263147,
-   "urls": [
-    "https://news.google.com/rss/articles/CBMihgFBVV95cUxPSDUydHlaNGswUUM5cDhocEZlX3JTcFZEbThtOFhrNDN6b1V6X3c4N3ZnTXA1ZjlocTcwNVo5cFNiRTJYUlQ1YmNHQ01CTE5RUFN4TEVzaGM3SzRXLWMyQUFYZ09MLU9xa001cVlJeENGSWNaM3F0T3FwWm9Fc3BscXZyb2tGZw?oc=5"
-   ]
-  },
-  {
    "id": "54cae1b44c02",
    "status": "old",
    "title_de": "Seniorentanz mit \"Old Teddy\" 13. Dezember 2026 14:00 - 18:00 Uhr ASV-Sportheim",
@@ -10543,6 +10529,23 @@
    "urls": [
     "https://news.google.com/rss/articles/CBMisAFBVV95cUxPMjQ2b2phMUNrX05ZTFpoVmRlNzVmSzB5NEoxVFNuVzAwLUwzd0NzekVLMUhwWnZyZ0dLYTZESTZjWjM2QnRFaFV5V09ETlVLR3ByaUkyOE9ncExadXVCY3R2eHF1R25wQmdCSHdVb2FoRHNiWmRYNVFXcGlIOFkxNlJvVUQ3V1dia1JDaEdJOHlJbEVxV2ZyNThiY0w1Ri1wb1VsN3NCeVh5YmlVVGlFNg?oc=5"
    ]
+  },
+  {
+   "id": "e029b81c46bd",
+   "status": "skipped",
+   "title_de": "Second-Hand-Basar Troschenreuth 10. Januar 2027 13:00 - 15:00 Uhr",
+   "title_ru": "В Трошенройте пройдет секонд-хенд базар",
+   "tokens": [
+    "basar",
+    "hand",
+    "januar",
+    "second",
+    "troschenreuth"
+   ],
+   "ts": 1797961973.7300475,
+   "urls": [
+    "https://www.pegnitz.de/aktuelles/veranstaltungskalender/2027/second-hand-basar-troschenreuth.html"
+   ]
   }
  ],
  "flags": {
@@ -10554,67 +10557,67 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1797961258.6621175,
+   "ok": 1797961858.2677069,
    "zero": 0
   },
   "Bayreuther Tagblatt": {
    "err": 0,
-   "ok": 1797961252.0449653,
+   "ok": 1797961851.609601,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1797961260.6465862,
+   "ok": 1797961862.0172088,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1797961261.3368201,
+   "ok": 1797961862.7283828,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1797961262.04563,
+   "ok": 1797961863.4433799,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1797961245.2824109,
+   "ok": 1797961844.555265,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1797961245.0425704,
+   "ok": 1797961844.2951648,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1797961246.3570352,
+   "ok": 1797961845.5202873,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1797961246.0384605,
+   "ok": 1797961845.2137573,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
-   "err": 1,
-   "ok": 1797960649.527845,
+   "err": 0,
+   "ok": 1797961844.9156096,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1797961257.5161338,
+   "ok": 1797961856.954894,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1797961259.9388063,
+   "ok": 1797961859.513995,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1797961253.126148,
+   "ok": 1797961852.651932,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
@@ -10624,67 +10627,67 @@
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1797961246.9758108,
+   "ok": 1797961846.1293144,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1797961255.8895485,
+   "ok": 1797961855.178297,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1797961263.5438788,
+   "ok": 1797961865.142208,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1797961248.6568584,
+   "ok": 1797961847.9666924,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1797961262.7841022,
+   "ok": 1797961864.3990307,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1797961264.5057092,
+   "ok": 1797961865.9228332,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1797961265.5133567,
+   "ok": 1797961866.9318435,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1797961254.3379533,
+   "ok": 1797961853.7860744,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1797961255.2264884,
+   "ok": 1797961854.5935795,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1797961250.6144898,
+   "ok": 1797961850.1481135,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1797961249.2486246,
+   "ok": 1797961848.6175494,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1797961249.7942324,
+   "ok": 1797961849.3189714,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1797961258.0401592,
+   "ok": 1797961857.462805,
    "zero": 0
   }
  },
@@ -12621,6 +12624,7 @@
   "pegnitz.de/aktuelles/veranstaltungskalender/2026/seniorentanz-mit-old-teddy.html": 1797098448.860636,
   "pegnitz.de/aktuelles/veranstaltungskalender/2026/vernissage-zur-gemeinschaftsausstellung-fabelhaftes-von-nah-und-fern-lisa-reichl-antonia-debevc-jana-melzer-mateo-ceballos.html": 1796923400.101189,
   "pegnitz.de/aktuelles/veranstaltungskalender/2026/weihnachtskonzert.html": 1797721285.406658,
+  "pegnitz.de/aktuelles/veranstaltungskalender/2027/second-hand-basar-troschenreuth.html": 1797961866.9318926,
   "pegnitz.de/aktuelles/veranstaltungskalender/2027/staerke-antrinken.html": 1797791474.0292988,
   "polizei.bayern.de/aktuelles/pressemitteilungen/112481/index.html": 1796923400.101189,
   "polizei.bayern.de/aktuelles/pressemitteilungen/112484/index.html": 1796923400.101189,
@@ -17531,7 +17535,7 @@
    }
   },
   "2026-12-22": {
-   "runs": 92,
+   "runs": 93,
    "skipped": [
     {
      "reason": "второстепенное",
@@ -17660,6 +17664,10 @@
     {
      "reason": "повтор",
      "title": "Vor 5 Minuten Falscher Polizist erbeutet Goldmünzen im Wert von 100.000 Euro Ein Anruf, eine erfundene Geschichte und ei"
+    },
+    {
+     "reason": "мелкая новость общины",
+     "title": "Second-Hand-Basar Troschenreuth 10. Januar 2027 13:00 - 15:00 Uhr"
     }
    ],
    "sources": {
@@ -17667,35 +17675,35 @@
      "errors": 0,
      "found": 23,
      "new": 1,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "Bayreuther Tagblatt": {
      "errors": 0,
      "found": 10,
      "new": 11,
-     "runs": 91,
+     "runs": 92,
      "sent": 5
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 20,
      "new": 0,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 1,
-     "runs": 91,
+     "runs": 92,
      "sent": 1
     },
     "Google News: \"Landkreis Bayreuth\"": {
@@ -17703,15 +17711,15 @@
      "found": 10,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "Google News: Bayreuth": {
      "errors": 1,
-     "found": 94,
+     "found": 95,
      "last_error": "HTTPError",
      "new": 27,
-     "runs": 91,
+     "runs": 92,
      "sent": 11
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
@@ -17719,7 +17727,7 @@
      "found": 30,
      "last_error": "HTTPError",
      "new": 1,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
@@ -17727,7 +17735,7 @@
      "found": 14,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
@@ -17735,14 +17743,14 @@
      "found": 32,
      "last_error": "HTTPError",
      "new": 7,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
@@ -17750,118 +17758,118 @@
      "found": 4,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 2,
-     "runs": 91,
+     "runs": 92,
      "sent": 1
     },
     "Polizei Oberfranken": {
      "errors": 0,
      "found": 18,
      "new": 4,
-     "runs": 91,
+     "runs": 92,
      "sent": 1
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 2,
-     "runs": 91,
+     "runs": 92,
      "sent": 1
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 8,
      "new": 0,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
-     "new": 0,
-     "runs": 91,
+     "new": 1,
+     "runs": 92,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 1,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
      "new": 3,
-     "runs": 91,
+     "runs": 92,
      "sent": 1
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 91,
+     "runs": 92,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 42,
+    "clusters": 43,
     "dup_ai": 9,
     "dup_rules": 10,
     "sent": 17,
     "sent_major": 4,
     "sent_normal": 13,
-    "signals_new": 98,
+    "signals_new": 99,
     "skip_ads": 2,
-    "skip_editorial": 13,
+    "skip_editorial": 14,
     "skip_geo": 38,
     "skip_old": 1
    }
