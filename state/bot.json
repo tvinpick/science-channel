@@ -10037,7 +10037,8 @@
     "https://www.tvo.de/betrug-in-bayreuth-senior-uebergibt-goldmuenzen-im-wert-von-ueber-100-000-euro-847271/",
     "https://news.google.com/rss/articles/CBMipAFBVV95cUxOQVJhaXZjSkZjSjAyQUNfdFZaX3M2ajN6M1dSU2Vic1p2MXllODlBZEtRQVI2UXMydXJpRVFncVVPVHViOWJpeDJJd0w4aDZKX2dtaE9Gc184eml2TmJ6emJmVmlfQ29OZE51NDMzcVMyYkp1SlVxQm8tMUlmbkJBcm11TEZjR3diczJ1UnFzeTJEQWdZNjJNTTZaMXYwTGF4bnZtaw?oc=5",
     "https://news.google.com/rss/articles/CBMivgFBVV95cUxQMUw3T003SXZxbVQxaGNxVU5vcGxjLVdxcG9oZHVvWUJaUU9qNmNpMkhnVFF1bkhLcC1PRWhGQVkwaF94N0NmU3ZuQnFfT1QzcGJkMEtTNVlIT0pWV25UeXJ5X2xjaVVXUjlsT2Z5c3RKTmlQMHFNeTZQS25LNVZvbUhOQjE1UldCVFpJVVNCcDdXSkR5TU85cjY2Rnd4RDFpajRST3VuWTBFcGM5VkpVd2RDQlZwMUpKQzdsWE13?oc=5",
-    "https://news.google.com/rss/articles/CBMihAFBVV95cUxPQ2lDaklNMDl0dzd0TWJqLVU1bTR6VzhpY25kNnRCTHFxa3dUUHNMb0FMN1pyQndCY2R6S3BiVTM5S05IMWN2NFJCaXdjQTN5R3d0N1JyZDhWeGNkdDRNeDM5TFZ2SzYzQV8zc3d4N1pJZWdyZlkzU1pOMlNoSGhwaktqYlI?oc=5"
+    "https://news.google.com/rss/articles/CBMihAFBVV95cUxPQ2lDaklNMDl0dzd0TWJqLVU1bTR6VzhpY25kNnRCTHFxa3dUUHNMb0FMN1pyQndCY2R6S3BiVTM5S05IMWN2NFJCaXdjQTN5R3d0N1JyZDhWeGNkdDRNeDM5TFZ2SzYzQV8zc3d4N1pJZWdyZlkzU1pOMlNoSGhwaktqYlI?oc=5",
+    "https://www.br.de/nachrichten/bayern/falscher-polizist-erbeutet-goldmuenzen-im-wert-von-100-000-euro,VeY0hex"
    ]
   },
   {
@@ -10530,6 +10531,35 @@
    "urls": [
     "https://www.bayreuther-tagblatt.de/bayreuther_tagblatt/allgemein/zivilcourage-frau-rettet-passagierin-vor-tritten/"
    ]
+  },
+  {
+   "id": "a7713326717b",
+   "status": "duplicate",
+   "title_de": "Vor 5 Minuten Falscher Polizist erbeutet Goldmünzen im Wert von 100.000 Euro Ein Anruf, eine erfundene Geschichte und ein Schaden von mehr als 100.000 Euro: In Bayreuth ist ein Senior auf einen dreisten Polizeibetrüger hereingefallen. Jetzt sucht die Kriminalpolizei nach dem Täter.",
+   "tokens": [
+    "anruf",
+    "dreisten",
+    "erbeutet",
+    "erfundene",
+    "euro",
+    "falscher",
+    "geschichte",
+    "goldmunzen",
+    "hereingefallen",
+    "kriminalpolizei",
+    "minuten",
+    "polizeibetruger",
+    "polizist",
+    "schaden",
+    "senior",
+    "sucht",
+    "tater",
+    "wert"
+   ],
+   "ts": 1797957666.4298856,
+   "urls": [
+    "https://www.br.de/nachrichten/bayern/falscher-polizist-erbeutet-goldmuenzen-im-wert-von-100-000-euro,VeY0hex"
+   ]
   }
  ],
  "flags": {
@@ -10541,67 +10571,67 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1797957065.617569,
+   "ok": 1797957657.432845,
    "zero": 0
   },
   "Bayreuther Tagblatt": {
    "err": 0,
-   "ok": 1797957056.5186489,
+   "ok": 1797957648.7939138,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1797957068.1856208,
+   "ok": 1797957659.817344,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1797957069.215701,
+   "ok": 1797957660.643948,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1797957070.092181,
+   "ok": 1797957661.4117594,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1797957048.4509432,
+   "ok": 1797957641.304363,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1797957048.2362056,
+   "ok": 1797957641.0393634,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1797957049.3168926,
+   "ok": 1797957642.2713168,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1797957049.0007,
+   "ok": 1797957641.954135,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1797957048.7354546,
+   "ok": 1797957641.6375296,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1797957063.9851727,
+   "ok": 1797957655.6819544,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1797957067.2526352,
+   "ok": 1797957658.9779112,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1797957058.064802,
+   "ok": 1797957650.2203703,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
@@ -10611,67 +10641,67 @@
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1797957050.5147064,
+   "ok": 1797957643.0434887,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1797957061.784977,
+   "ok": 1797957653.5386312,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1797957071.9036393,
+   "ok": 1797957662.9873962,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1797957052.4198864,
+   "ok": 1797957644.8615167,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1797957071.0163565,
+   "ok": 1797957662.199354,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1797957072.7159111,
+   "ok": 1797957663.9929159,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1797957073.8611507,
+   "ok": 1797957665.188235,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1797957059.6535895,
+   "ok": 1797957651.6475232,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1797957060.8021672,
+   "ok": 1797957652.7188845,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1797957055.0180447,
+   "ok": 1797957647.1934333,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1797957053.2177904,
+   "ok": 1797957645.8117814,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1797957054.025011,
+   "ok": 1797957646.4866383,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1797957064.6713316,
+   "ok": 1797957656.2633748,
    "zero": 0
   }
  },
@@ -10827,6 +10857,7 @@
   "br.de/nachrichten/bayern/betrugsmasche-quishing-auch-in-bayern-120-000-euro-schaden,vcdc4tk": 1796923400.101189,
   "br.de/nachrichten/bayern/br24-newsletter-anmeldung,rkxzr4k": 1796923400.101189,
   "br.de/nachrichten/bayern/entfuehrter-junge-aus-bayreuth-polizei-fahndet-europaweit,vd1jk4n": 1796923400.101189,
+  "br.de/nachrichten/bayern/falscher-polizist-erbeutet-goldmuenzen-im-wert-von-100-000-euro,vey0hex": 1797957665.1882813,
   "br.de/nachrichten/bayern/fehlende-markierung-aerger-um-gluehwein-tassen-in-bayreuth,ve9dbgq": 1797602472.0118978,
   "br.de/nachrichten/bayern/fuenf-jahre-haft-heilerziehungspfleger-fuer-missbrauch-verurteilt,vdrvgpj": 1797344470.164809,
   "br.de/nachrichten/bayern/junge-frauen-erfuellen-sich-traum-von-eigener-baeckerei,vdyiudm": 1797084065.1995766,
@@ -17513,7 +17544,7 @@
    }
   },
   "2026-12-22": {
-   "runs": 85,
+   "runs": 86,
    "skipped": [
     {
      "reason": "второстепенное",
@@ -17638,42 +17669,46 @@
     {
      "reason": "повтор: В Вайшенфельде закрывают аварийный мост через реку Wiesent",
      "title": "Wiesent-Brücke in Waischenfeld wird gesperrt"
+    },
+    {
+     "reason": "повтор",
+     "title": "Vor 5 Minuten Falscher Polizist erbeutet Goldmünzen im Wert von 100.000 Euro Ein Anruf, eine erfundene Geschichte und ei"
     }
    ],
    "sources": {
     "BR24 Oberfranken · /nachrichten/oberfranken": {
      "errors": 0,
-     "found": 22,
-     "new": 0,
-     "runs": 84,
+     "found": 23,
+     "new": 1,
+     "runs": 85,
      "sent": 0
     },
     "Bayreuther Tagblatt": {
      "errors": 0,
      "found": 10,
      "new": 11,
-     "runs": 84,
+     "runs": 85,
      "sent": 5
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 20,
      "new": 0,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 1,
-     "runs": 84,
+     "runs": 85,
      "sent": 1
     },
     "Google News: \"Landkreis Bayreuth\"": {
@@ -17681,7 +17716,7 @@
      "found": 10,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "Google News: Bayreuth": {
@@ -17689,7 +17724,7 @@
      "found": 92,
      "last_error": "HTTPError",
      "new": 26,
-     "runs": 84,
+     "runs": 85,
      "sent": 10
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
@@ -17697,7 +17732,7 @@
      "found": 29,
      "last_error": "HTTPError",
      "new": 1,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
@@ -17705,7 +17740,7 @@
      "found": 14,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
@@ -17713,14 +17748,14 @@
      "found": 32,
      "last_error": "HTTPError",
      "new": 7,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
@@ -17728,116 +17763,116 @@
      "found": 4,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 2,
-     "runs": 84,
+     "runs": 85,
      "sent": 1
     },
     "Polizei Oberfranken": {
      "errors": 0,
      "found": 18,
      "new": 4,
-     "runs": 84,
+     "runs": 85,
      "sent": 1
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 2,
-     "runs": 84,
+     "runs": 85,
      "sent": 1
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 8,
      "new": 0,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 0,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 1,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
      "new": 3,
-     "runs": 84,
+     "runs": 85,
      "sent": 1
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 84,
+     "runs": 85,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 40,
-    "dup_ai": 8,
+    "clusters": 41,
+    "dup_ai": 9,
     "dup_rules": 10,
     "sent": 16,
     "sent_major": 4,
     "sent_normal": 12,
-    "signals_new": 93,
+    "signals_new": 94,
     "skip_ads": 2,
     "skip_editorial": 13,
     "skip_geo": 35,
