@@ -2161,33 +2161,6 @@
    ]
   },
   {
-   "id": "a37b9aa589ab",
-   "status": "skipped",
-   "title_de": "EHC Bayreuth erobert Rang 2 zurück",
-   "title_ru": "",
-   "tokens": [
-    "erobert",
-    "rang",
-    "zuruck"
-   ],
-   "ts": 1797123680.4207566,
-   "urls": [
-    "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQSE0zQlhORGFWNkdGVXQtcXFJVXc4SkhoNlhEdHZmb0tRc2VtM01DYzM0Mk5hRjVZNF9Ea1EzTXdSLWRxRi12eUE1cTBaYjdna2R3Q0JDVkd5WEZGU0xpN1lKaGJYUjdqXzhxRG92ZWdkMklITGNoUmRlLW5XOUEybFU4blVSUU9VWHBZVlRHemcyRUlxTWRvaHJmN19lWWM0Y2UybUlVaGVsd1E?oc=5"
-   ]
-  },
-  {
-   "id": "ed17753c1317",
-   "status": "old",
-   "title_de": "Krampus- und Hexenlauf am Christkindlesmarkt (Unser Bayreuth)",
-   "tokens": [
-    "christkindlesmarkt",
-    "hexenlauf",
-    "krampus",
-    "unser"
-   ],
-   "ts": 1797130268.2102597
-  },
-  {
    "category": "events",
    "id": "984080fd56c8",
    "importance": "normal",
@@ -10551,6 +10524,24 @@
    "urls": [
     "https://news.google.com/rss/articles/CBMihgFBVV95cUxOeXNoV3pwQWZjV0FIaUIzX1p6REF0N0tETHlvcVUzd3MzX1Z3Q3g0aVBHTV9MY2xBdkJxN2ZoZW5sNjVWNWRUYV9INVQyVHMxU0FaSXU5NXJhcXhTZWVGYUJaNDRDem9NczJCeWYybGE2NnZiNmtjSTZLM0FTOGZ6LXJTcFNndw?oc=5"
    ]
+  },
+  {
+   "id": "ae2ce18acaad",
+   "status": "skipped",
+   "title_de": "Knappe Auswärtssniederlage am Freitag - am Mittwoch Heimspiel gegen Schlusslicht Bayreuth",
+   "title_ru": "",
+   "tokens": [
+    "auswartssniederlage",
+    "freitag",
+    "heimspiel",
+    "knappe",
+    "mittwoch",
+    "schlusslicht"
+   ],
+   "ts": 1797996688.2955577,
+   "urls": [
+    "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBTN0xJdzRLQ3VzTVNWYk9yQWZKOXRrNVVQMDJmN0ltU0lEa0htVUpNVlp2U0FlZU9scGNPUHp3aHBYdFdOZXhMWDNLYVRVU2c?oc=5"
+   ]
   }
  ],
  "flags": {
@@ -10562,67 +10553,67 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1797976875.078725,
+   "ok": 1797996675.1831636,
    "zero": 0
   },
   "Bayreuther Tagblatt": {
    "err": 0,
-   "ok": 1797976861.9394968,
+   "ok": 1797996662.2202458,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1797976877.683026,
+   "ok": 1797996677.6555295,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1797976878.632549,
+   "ok": 1797996679.1137106,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1797976879.8670468,
+   "ok": 1797996680.1670084,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
-   "err": 0,
+   "err": 1,
    "ok": 1797976851.959186,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1797976851.7611053,
+   "ok": 1797996652.5317924,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1797976852.7368271,
+   "ok": 1797996653.7084131,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1797976852.473182,
+   "ok": 1797996653.4246323,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1797976852.210768,
+   "ok": 1797996653.1847003,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1797976872.582065,
+   "ok": 1797996672.9747925,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1797976876.7255082,
+   "ok": 1797996676.7077384,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1797976863.9718351,
+   "ok": 1797996664.2735572,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
@@ -10632,67 +10623,67 @@
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1797976854.2408214,
+   "ok": 1797996654.8284945,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1797976870.1533992,
+   "ok": 1797996670.9211252,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1797976881.95729,
+   "ok": 1797996682.9883583,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1797976856.7277675,
+   "ok": 1797996657.1086156,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1797976880.9092264,
+   "ok": 1797996682.048166,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1797976882.9089618,
+   "ok": 1797996683.937289,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1797976884.2707386,
+   "ok": 1797996685.235076,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1797976867.6642303,
+   "ok": 1797996668.2100255,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1797976868.9863608,
+   "ok": 1797996669.5207288,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1797976860.066219,
+   "ok": 1797996660.3722856,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1797976857.6958058,
+   "ok": 1797996658.0758126,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1797976858.703611,
+   "ok": 1797996659.0499144,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1797976873.3189182,
+   "ok": 1797996673.813657,
    "zero": 0
   }
  },
@@ -11038,6 +11029,7 @@
   "gn:CBMiRkFVX3lxTFA0X2VTYWo3Z0tWTHZGektVcTl4STNzV05Vb2xXcVdiZzB4Tk5TaW05MGdRNi11RVdBS3lPM0laVHFIMlBFclE": 1797849076.7724352,
   "gn:CBMiS0FVX3lxTE5pLW11YzVpdEFMU2ZnQ0Y2SXhuNDJUSkx3LWVPUnJaVGJtQnJZNWpfTEZ2R0hqakxnODFyMlVSWm9YV1I0UUpaZExlYw": 1797345069.9565325,
   "gn:CBMiS0FVX3lxTE8xbGt0LVF5WVFLQlZsZVRNaVdnVEs1SGk2XzIzQTJjMS1ITkw2X0dzTXpFM0l5NEpUNlVKeG9jVjA2YXNHWkF1bERiVQ": 1797078677.5885031,
+  "gn:CBMiT0FVX3lxTFBTN0xJdzRLQ3VzTVNWYk9yQWZKOXRrNVVQMDJmN0ltU0lEa0htVUpNVlp2U0FlZU9scGNPUHp3aHBYdFdOZXhMWDNLYVRVU2c": 1797996685.235138,
   "gn:CBMiU0FVX3lxTFBDTV90dkd0VzcwdzNDeXlKQklhU3F4aVJiMjFuTmpQOGQ0VHQ5S0FwNVRiWGpiWF9qLWxPRkNjRW5pUnh4a3BTMDNoakJtRjVPWWVv": 1797474683.9737785,
   "gn:CBMiUkFVX3lxTE4yYmNvRk9xY1JRNElwRGZKUF8xT0RQNWwwZGdXcFhQUU1XMGlhRnN4S3JQemJLbTQzOFVfWTNXNExtRW5RSVFUOWNuLTVTOVRqc0E": 1797156676.5465345,
   "gn:CBMiW0FVX3lxTE0xcmtxbG1jcXIxWVZyY0MxeFQ2UGNrN0J0OS1pVktaeEVXWWZPam5xTVVub2JOV1dJQmdyN1d0ajZ4VUU1ckFfeVlPbDBhTUx6Q2hBWnRXX3JwS2M": 1797582084.2237358,
@@ -11444,6 +11436,7 @@
   "gn:CBMimAFBVV95cUxPMUg4cndkN0g2VC1mNlNjbHhMMFYzMjFMYlprNzZqZlFRY0tOQkx6NllDby1zTXJGWURxZ3dwRTN5cEtKLWdqS2lraHhVVG5vTzZQbjRFRWRBSWVUaGZneEhjUGlNZXp2U01VSUhNdkhYM2tzZ3hwRjB4VW94Y3lvN0V0NGpxbUFXcDNpclRvZFdwMmJxVmNuSQ": 1796923400.101189,
   "gn:CBMimAFBVV95cUxPRnk1NDdmbjNSblF3SjFpOFFEUnQyN3I1cnNvSF9zSFBqT1h4Z096WVR0NktLa3VYNUNHQXBZYXM5NUZWS0R3NF8wUmxESWZ2S0tJVUt4WmZJZ0diSF9tMDIzbjhRLUFTZmJaRWlzdE02ZnBPTG1GY1I3NWhHYmZiTURGY05LQVpaMEoxVl9HZEpfWlJJT3FGQw": 1797621080.4295945,
   "gn:CBMimAFBVV95cUxPT19lbFRuQlVKTVZjQWE4VkRvOGlPQlZ3ZURvV3hDaFJiNmVSZkw3RzN1WjZDdVY3MU1rMDItRE9aaHBESEJpVTc5LXhscWFISTVTR3cwWUdaNnN6TkxLR0xCTWY2ejdHanpqaUN6SDVicGJITWVyTzd5RWdMakJyTFJYRVFvVlJyLTg4dmcxc0ROQmg0NVNmVw": 1797358266.6551263,
+  "gn:CBMimAFBVV95cUxPeGljaG9QM2dLendyNHRwd25GSkVOSFptYWM0dUd4WW1tY0tSQVREbTBrZGZJTjBQZVJSU2pUVGxuZ0VuLTZ5c2FLYzR1cU1KS20xbzgtNXVBUEZMT25vZ3k1S1VZX0lLaUk0QU9WT0EzQ0lZQ0RhVmI2T1k3Z3JpblFNb2VMSmpjX25SRmUzenctWV9QbnJPaw": 1797996685.235138,
   "gn:CBMimAFBVV95cUxQOWM4YUZEN0dZS09VN3l1am9qa1B5Tk5vbHY3VW5Pc2YzVzNFcEpOZjR0cWhWa1U0TzQ1andHRzgzMzR5eXB6VklKUzFmbHNYMXlxVzkyWUoxcEpZS2owT1hqelVDTkxiSFZ6VFhKNzA1NkE4eGRhSkE0YWZtTWZRWUgzbDlOY3Rwd0hqd2hNSFN3RkxBeDlFeg": 1797940869.3788104,
   "gn:CBMimAFBVV95cUxQRHJ2WTJNdUZKdHdCWWlFbkljZjhKV2wteEtpY1lvcHhzSkE0cXVVd0pPOFFyZjI1RFVkS25Za2FLV2NVWnhGQURZRlRnaUlOVzMtYXN1NklGWFcyNmZOdkZKY3h0RGFnWEJOUXRYZTc2dmRMajFTSkZURzBySVM0T2pmTmFtbDJnTkpvMWRGOTlIbW13blJrWg": 1797541868.4761543,
   "gn:CBMimAFBVV95cUxQSXJEZERySWluLVNUVkdXY1dhQnJBZTgyZzBJZnVveV9Rb1hBa3Z6MUJWQmhuTTBXTmViSExEOVpTdGhlR1N2TWk1YWs2akRxN2NhdERPbWhpNHJrMjBFSVQybXc3VnNzRVI3M3NucUNCZW9SQzJHWWswaU9XMmpJTnY0QXdjaVpmRU0yN3BBaTVod3ZvLXc0NA": 1797735681.0392666,
@@ -12843,6 +12836,7 @@
   "tvo.de/verfahren-gegen-heilerziehungspfleger-wegen-sexuellen-missbrauchs-urteil-kurz-vor-der-verkuendung-842714": 1796923400.101189,
   "tvo.de/viereth-trunstadt-ronja-hartmann-ist-deutschlands-beste-floristin-843635": 1797250879.2963922,
   "tvo.de/vorfall-am-landgericht-hof-war-eine-machete-im-spiel-845534": 1797502275.8922756,
+  "tvo.de/weihnachten-in-oberfranken-die-tvo-weihnachtsansprachen-2026-846854": 1797996685.235138,
   "tvo.de/zentralstelle-cybercrime-in-bamberg-anklage-gegen-mutmassliches-mitglied-der-ransomware-gruppe-blacknevas-846089": 1797589311.6317377,
   "warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.dwd.pvw.1796722800000.32cd249e-ef4a-4a21-8a3e-6fe21188989a.mul": 1796923369.4246242,
   "warnung.bund.de/meldungen/dwd.2.49.0.0.276.0.dwd.pvw.1796753520000.b1648333-37bc-40c6-b158-6d494da05515.mul": 1796923369.424628,
@@ -17894,6 +17888,206 @@
     "skip_editorial": 16,
     "skip_geo": 45,
     "skip_old": 1
+   }
+  },
+  "2026-12-23": {
+   "runs": 1,
+   "skipped": [
+    {
+     "reason": "выездной матч баскетбольного клуба Medi Bayreuth в Тюбингене, слишком мелкий спо",
+     "title": "Knappe Auswärtssniederlage am Freitag - am Mittwoch Heimspiel gegen Schlusslicht Bayreuth"
+    }
+   ],
+   "sources": {
+    "BR24 Oberfranken · /nachrichten/oberfranken": {
+     "errors": 0,
+     "found": 23,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Bayreuther Tagblatt": {
+     "errors": 0,
+     "found": 10,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Gemeinde Eckersdorf · /": {
+     "errors": 0,
+     "found": 2,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Gemeinde Heinersreuth · /news/1": {
+     "errors": 0,
+     "found": 20,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Gemeinde Mistelgau · /": {
+     "errors": 0,
+     "found": 6,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Google News: \"Landkreis Bayreuth\"": {
+     "errors": 1,
+     "found": 0,
+     "last_error": "HTTPError",
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Google News: Bayreuth": {
+     "errors": 0,
+     "found": 90,
+     "new": 1,
+     "runs": 1,
+     "sent": 0
+    },
+    "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
+     "errors": 0,
+     "found": 28,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
+     "errors": 0,
+     "found": 13,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
+     "errors": 0,
+     "found": 30,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "KFV Bayreuth · /aktuelles/einsaetze/": {
+     "errors": 0,
+     "found": 10,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Klinikum Bayreuth · /aktuell/news": {
+     "errors": 0,
+     "found": 4,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Landkreis Bayreuth · /": {
+     "errors": 0,
+     "found": 14,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Polizei Oberfranken": {
+     "errors": 0,
+     "found": 18,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
+     "errors": 0,
+     "found": 10,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Stadt Bad Berneck · /nachrichten": {
+     "errors": 0,
+     "found": 2,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Stadt Bayreuth": {
+     "errors": 0,
+     "found": 10,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Stadt Creußen · /nachrichten/seite-1": {
+     "errors": 0,
+     "found": 5,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Stadt Goldkronach · /news/index.php": {
+     "errors": 0,
+     "found": 8,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Stadt Pegnitz · /": {
+     "errors": 0,
+     "found": 17,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
+     "errors": 0,
+     "found": 3,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
+     "errors": 0,
+     "found": 6,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "TVO": {
+     "errors": 0,
+     "found": 15,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Wiesentbote Bayreuth": {
+     "errors": 0,
+     "found": 30,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Wiesentbote Landkreis": {
+     "errors": 0,
+     "found": 30,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "inFranken Bayreuth · /lk/bayreuth/": {
+     "errors": 0,
+     "found": 3,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    }
+   },
+   "stages": {
+    "clusters": 1,
+    "signals_new": 3,
+    "skip_editorial": 1,
+    "skip_geo": 2
    }
   }
  },
