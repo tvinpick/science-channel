@@ -9585,7 +9585,8 @@
    "update_of": "",
    "urls": [
     "https://www.bayreuther-tagblatt.de/nachrichten-meldungen-news/neue-akkuzuege-fuer-bayreuth-geplant/",
-    "https://news.google.com/rss/articles/CBMioAFBVV95cUxQSnlwdGhDS01xNTlVMlpNdnBEMzkxaHAxMWdrdzFGeWhva2g4anJFcU0yTW50Q2Fvbk10dkRIVnpvbjAtdXB4N2wwZi1BSlRBTWV4anBzMEE1Q3pyUU05dzdKYUhPNWROWXloTnRFZ3ZnZ3ZMbURNaXpFZjIzX1Y4UXFiOHVmRDlCdmRucm1ZVzI5SURFcmRERTZ3UG9GYVZK?oc=5"
+    "https://news.google.com/rss/articles/CBMioAFBVV95cUxQSnlwdGhDS01xNTlVMlpNdnBEMzkxaHAxMWdrdzFGeWhva2g4anJFcU0yTW50Q2Fvbk10dkRIVnpvbjAtdXB4N2wwZi1BSlRBTWV4anBzMEE1Q3pyUU05dzdKYUhPNWROWXloTnRFZ3ZnZ3ZMbURNaXpFZjIzX1Y4UXFiOHVmRDlCdmRucm1ZVzI5SURFcmRERTZ3UG9GYVZK?oc=5",
+    "https://www.wiesentbote.de/2026/12/24/bayern-beschafft-akku-neigetechnikfahrzeuge-fuer-das-allgaeu-und-nordostbayern/"
    ]
   },
   {
@@ -10880,6 +10881,23 @@
     "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPVEQzLTJmLTJvQWZZUmtLcm15VVVWSmdRNktYczlCSFhqeGhHUEtyZDFPcVdnYm1BNVBkMXB6T0ZOT1pVYlJGVlRDUlFQS2p6N0kySTEyZ3FlcTFPX2RrMEREdkt2Sy1sWjFXMHk0T3hKMlRtSVI1Um4zZEJPMHk5TjhMZlZFLU5Ib0Fn?oc=5",
     "https://news.google.com/rss/articles/CBMinAFBVV95cUxQMy1kdnpEVnRwem11MWVTSjVrMmgtYkk0SlA0VV9SVnRxUlJIZ3hEUllZTThIRVc3ZTk5ODZlSUE4TzJYcHhBSmdFUXd1OUQtSVlMaVc0R2l4ZlM5b3dnblhHNWp6M0VIRGdZZEMwbml0OWhtdkhJNVl0YlJyUjdaZXhhMDRJaFBaU3RGQzlvOE1sWlVyYVN3eFhRR1Q?oc=5"
    ]
+  },
+  {
+   "id": "c38539ddaa04",
+   "status": "duplicate",
+   "title_de": "Bayern beschafft Akku-Neigetechnikfahrzeuge für das Allgäu und Nordostbayern",
+   "tokens": [
+    "akku",
+    "allgau",
+    "bayern",
+    "beschafft",
+    "neigetechnikfahrzeuge",
+    "nordostbayern"
+   ],
+   "ts": 1798068665.7171283,
+   "urls": [
+    "https://www.wiesentbote.de/2026/12/24/bayern-beschafft-akku-neigetechnikfahrzeuge-fuer-das-allgaeu-und-nordostbayern/"
+   ]
   }
  ],
  "flags": {
@@ -10891,67 +10909,67 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1798068083.9904385,
+   "ok": 1798068656.969923,
    "zero": 0
   },
   "Bayreuther Tagblatt": {
    "err": 0,
-   "ok": 1798068076.4047065,
+   "ok": 1798068648.0335155,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1798068086.4274063,
+   "ok": 1798068658.8380353,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1798068087.3937025,
+   "ok": 1798068659.540549,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1798068088.5451705,
+   "ok": 1798068660.3342946,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1798068069.998521,
+   "ok": 1798068641.558217,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1798068069.7531798,
+   "ok": 1798068641.2891963,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1798068070.750945,
+   "ok": 1798068642.4046533,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1798068070.502895,
+   "ok": 1798068642.126125,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1798068070.2552843,
+   "ok": 1798068641.8505561,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1798068082.2319322,
+   "ok": 1798068655.522534,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1798068085.3641927,
+   "ok": 1798068658.1382208,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1798068077.578247,
+   "ok": 1798068648.9864361,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
@@ -10961,67 +10979,67 @@
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1798068071.6441832,
+   "ok": 1798068643.1114178,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1798068080.5087562,
+   "ok": 1798068653.7334013,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1798068090.82864,
+   "ok": 1798068661.6462443,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1798068073.1518826,
+   "ok": 1798068644.8057592,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1798068089.610521,
+   "ok": 1798068661.0155075,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1798068091.865282,
+   "ok": 1798068662.2904425,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1798068093.1614635,
+   "ok": 1798068663.245642,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1798068078.8693757,
+   "ok": 1798068652.1034033,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1798068079.7550879,
+   "ok": 1798068652.9942153,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1798068074.815067,
+   "ok": 1798068646.7603338,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1798068073.6635966,
+   "ok": 1798068645.4193385,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1798068074.186777,
+   "ok": 1798068645.9593194,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1798068082.9262936,
+   "ok": 1798068656.0395439,
    "zero": 0
   }
  },
@@ -13411,7 +13429,8 @@
   "wiesentbote.de/2026/12/23/brandeinsatz-in-plech-mit-vielen15-verletzten": 1798051897.9928901,
   "wiesentbote.de/2026/12/23/dlrg-bayreuth-70-jahre-verbundenheit-ehrungen-und-dank-bei-der-weihnachtsfeier": 1798054875.4188743,
   "wiesentbote.de/2026/12/23/falsche-polizeibeamte-erbeuten-in-bindlach-edelmetall-im-wert-von-rund-250-000-euro": 1798057280.0679705,
-  "wiesentbote.de/2026/12/23/falscher-polizeibeamter-erbeutet-in-bayreuth-goldmuenzen-im-wert-von-ueber-100-000-euro": 1798060874.5150473
+  "wiesentbote.de/2026/12/23/falscher-polizeibeamter-erbeutet-in-bayreuth-goldmuenzen-im-wert-von-ueber-100-000-euro": 1798060874.5150473,
+  "wiesentbote.de/2026/12/24/bayern-beschafft-akku-neigetechnikfahrzeuge-fuer-das-allgaeu-und-nordostbayern": 1798068663.2456834
  },
  "stats": {
   "2026-12-11": {
@@ -18345,194 +18364,201 @@
    }
   },
   "2026-12-24": {
-   "runs": 3,
-   "skipped": [],
+   "runs": 4,
+   "skipped": [
+    {
+     "reason": "повтор",
+     "title": "Bayern beschafft Akku-Neigetechnikfahrzeuge für das Allgäu und Nordostbayern"
+    }
+   ],
    "sources": {
     "BR24 Oberfranken · /nachrichten/oberfranken": {
      "errors": 0,
      "found": 22,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Bayreuther Tagblatt": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 20,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Google News: \"Landkreis Bayreuth\"": {
      "errors": 0,
      "found": 22,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Google News: Bayreuth": {
      "errors": 0,
      "found": 81,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
      "errors": 0,
      "found": 28,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
      "errors": 0,
      "found": 29,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Polizei Oberfranken": {
      "errors": 0,
      "found": 23,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 8,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
-     "new": 0,
-     "runs": 3,
+     "new": 1,
+     "runs": 4,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 3,
+     "runs": 4,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 0
+    "clusters": 1,
+    "dup_ai": 1,
+    "signals_new": 1
    }
   }
  },
