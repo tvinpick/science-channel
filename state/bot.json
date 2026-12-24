@@ -2775,22 +2775,6 @@
    ]
   },
   {
-   "id": "a6479ade03b7",
-   "status": "old",
-   "title_de": "Von Krankheiten gebeutelt: Wie die NN-Aktion „Schmücken + Helfen“ im Raum Pegnitz hilft",
-   "tokens": [
-    "aktion",
-    "gebeutelt",
-    "helfen",
-    "hilft",
-    "krankheiten",
-    "pegnitz",
-    "raum",
-    "schmucken"
-   ],
-   "ts": 1797247271.1473339
-  },
-  {
    "category": "sport",
    "id": "6b0e9bfc3c0e",
    "importance": "normal",
@@ -10916,6 +10900,31 @@
    "urls": [
     "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQQ2ZuVTA1YjlnWFAyTEFsNlVLNWpOOENOSmNuZzExS2FVbXB4TFBDS1dfU19OMWh4dEVGdWNXakZvUk1iWDBudW5UYWNlTzhpNU9JZm5KREJaSVA0Z0RWcHQ2YlMtYWxQRDB1QXFybTU1SjVweEt0eGdjcHdTSmhucWlGVWt4TC1LaEwxQ0dYT0tBNEFMWTROOFBjR1JGSktCak53Q3pidU1iU3Q2ZlRhTjNzS3dOeDhyRXppaHhhU1loWlk?oc=5"
    ]
+  },
+  {
+   "category": "fire",
+   "id": "8cf29301c40e",
+   "importance": "major",
+   "msg": 503,
+   "place": "Вайденберг",
+   "status": "proposed",
+   "story_tag": "ПожарВайденберг",
+   "title_de": "Drei Verletzte: Reihenhaus steht an Heiligabend in Weidenberg in Brand",
+   "title_ru": "Пожар в жилом доме в Вайденберге: трое пострадавших",
+   "tokens": [
+    "brand",
+    "heiligabend",
+    "reihenhaus",
+    "steht",
+    "verletzte",
+    "weidenberg"
+   ],
+   "track": true,
+   "ts": 1798111342.4588387,
+   "update_of": "",
+   "urls": [
+    "https://www.tvo.de/drei-verletzte-reihenhaus-steht-an-heiligabend-in-weidenberg-in-brand-848582/"
+   ]
   }
  ],
  "flags": {
@@ -10927,67 +10936,67 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1798110673.385271,
+   "ok": 1798111273.1030908,
    "zero": 0
   },
   "Bayreuther Tagblatt": {
    "err": 0,
-   "ok": 1798110662.1311471,
+   "ok": 1798111259.8364944,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1798110676.104587,
+   "ok": 1798111275.9272199,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1798110677.2159476,
+   "ok": 1798111276.9009907,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1798110678.5815845,
+   "ok": 1798111278.2089474,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1798110652.226209,
+   "ok": 1798111250.5151715,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1798110651.9877234,
+   "ok": 1798111250.2350867,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1798110653.0218773,
+   "ok": 1798111251.4104607,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1798110652.7472074,
+   "ok": 1798111251.0962222,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1798110652.5226254,
+   "ok": 1798111250.859061,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1798110670.9821506,
+   "ok": 1798111270.6525414,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1798110675.006484,
+   "ok": 1798111274.9053764,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1798110664.0952058,
+   "ok": 1798111261.5741904,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
@@ -10997,67 +11006,67 @@
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1798110654.4776804,
+   "ok": 1798111252.7933748,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1798110668.2955875,
+   "ok": 1798111268.2265995,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1798110680.712992,
+   "ok": 1798111280.2217665,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1798110656.6404898,
+   "ok": 1798111254.773002,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1798110679.6706133,
+   "ok": 1798111279.2393367,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1798110682.0411649,
+   "ok": 1798111281.2974515,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1798110683.409963,
+   "ok": 1798111282.6535764,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1798110665.874076,
+   "ok": 1798111265.7140093,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1798110666.961013,
+   "ok": 1798111266.972655,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1798110660.4170673,
+   "ok": 1798111258.1209342,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1798110657.622616,
+   "ok": 1798111255.6708133,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1798110658.4918594,
+   "ok": 1798111256.652212,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1798110671.8031514,
+   "ok": 1798111271.4052958,
    "zero": 0
   }
  },
@@ -13301,6 +13310,7 @@
   "tvo.de/deutschlandweite-rueckrufaktion-plastikteil-in-nuernberger-lebkuchen-842675": 1796923400.101189,
   "tvo.de/doerfles-esbach-vier-maenner-werden-dank-einer-app-zu-lebensrettern-845528": 1797505880.9082146,
   "tvo.de/dormitz-55-jaehriger-wird-vermisst-847757": 1797952271.2427971,
+  "tvo.de/drei-verletzte-reihenhaus-steht-an-heiligabend-in-weidenberg-in-brand-848582": 1798111282.6536462,
   "tvo.de/drogenfund-bei-fahrzeugkontrolle-in-kronach-zwei-maenner-vorlaeufig-festgenommen-844757": 1797415881.2235136,
   "tvo.de/ebersdorf-kaengurus-speedy-und-hansi-ausgebuext-843854": 1797262876.779919,
   "tvo.de/egloffstein-59-jaehrige-verschwunden-wer-hat-sie-gesehen-843419": 1797007271.0464072,
@@ -18423,7 +18433,7 @@
    }
   },
   "2026-12-24": {
-   "runs": 59,
+   "runs": 60,
    "skipped": [
     {
      "reason": "повтор",
@@ -18527,7 +18537,7 @@
      "errors": 0,
      "found": 22,
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Bayreuther Tagblatt": {
@@ -18535,42 +18545,42 @@
      "found": 10,
      "last_error": "ConnectTimeout",
      "new": 4,
-     "runs": 58,
+     "runs": 59,
      "sent": 2
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 20,
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Google News: \"Landkreis Bayreuth\"": {
      "errors": 0,
      "found": 25,
      "new": 2,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Google News: Bayreuth": {
      "errors": 0,
      "found": 83,
      "new": 13,
-     "runs": 58,
+     "runs": 59,
      "sent": 3
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
@@ -18578,7 +18588,7 @@
      "found": 30,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
@@ -18586,7 +18596,7 @@
      "found": 11,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
@@ -18594,14 +18604,14 @@
      "found": 35,
      "last_error": "HTTPError",
      "new": 9,
-     "runs": 58,
+     "runs": 59,
      "sent": 1
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 1,
-     "runs": 58,
+     "runs": 59,
      "sent": 1
     },
     "Klinikum Bayreuth · /aktuell/news": {
@@ -18609,117 +18619,117 @@
      "found": 4,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Polizei Oberfranken": {
      "errors": 0,
      "found": 23,
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 8,
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
-     "new": 1,
-     "runs": 58,
-     "sent": 0
+     "new": 2,
+     "runs": 59,
+     "sent": 1
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 3,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 1,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 58,
+     "runs": 59,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 22,
+    "clusters": 23,
     "dup_ai": 6,
     "dup_rules": 8,
-    "sent": 6,
-    "sent_major": 3,
+    "sent": 7,
+    "sent_major": 4,
     "sent_normal": 1,
     "sent_urgent": 2,
-    "signals_new": 42,
+    "signals_new": 43,
     "skip_editorial": 10,
     "skip_geo": 7,
     "skip_old": 1
