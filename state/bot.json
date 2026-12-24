@@ -3083,36 +3083,6 @@
    ]
   },
   {
-   "id": "2d7234dd4d75",
-   "status": "duplicate",
-   "title_de": "Winterdienst in Pottenstein Neuer Schlepper spart Zeit beim Räumen Von Rosi Thiem In den Gassen räumt der Bauhof jetzt schneller. Das neue Fahrzeug kostet fast 75.000 Euro. Für zwei Kollegen verändert es vor allem die Arbeitsteilung.",
-   "tokens": [
-    "arbeitsteilung",
-    "bauhof",
-    "euro",
-    "fahrzeug",
-    "fast",
-    "gassen",
-    "kollegen",
-    "kostet",
-    "pottenstein",
-    "raumen",
-    "raumt",
-    "rosi",
-    "schlepper",
-    "schneller",
-    "spart",
-    "thiem",
-    "verandert",
-    "winterdienst",
-    "zeit"
-   ],
-   "ts": 1797258740.2279155,
-   "urls": [
-    "https://www.kurier.de/inhalt.winterdienst-in-pottenstein-neuer-schlepper-spart-zeit-beim-raeumen.97c97b96-c9a8-4f87-94e4-23eeaaa95724.html"
-   ]
-  },
-  {
    "category": "city",
    "id": "beae9e500031",
    "importance": "normal",
@@ -3151,70 +3121,6 @@
    "update_of": "",
    "urls": [
     "https://www.kurier.de/inhalt.waischenfeld-plant-fuer-2027-neues-rathaus-hat-vorrang.c7710777-f308-487f-90d4-c01504942afd.html"
-   ]
-  },
-  {
-   "id": "93c8181f1647",
-   "status": "skipped",
-   "title_de": "Handball-Bezirksoberliga: Der TV Gefrees scheitert an sich selbst",
-   "title_ru": "",
-   "tokens": [
-    "bezirksoberliga",
-    "gefrees",
-    "handball",
-    "scheitert",
-    "selbst"
-   ],
-   "ts": 1797258740.9622076,
-   "urls": [
-    "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPM0trcGF6OEdTQ3RYNWNySXZ3TG92VDd1a1lVSjI5VlVmZzJ4bjlsVlRrQkRXaG9MTUlaWFhHQ3dmXzA1dFR2djNkM1FKVGQ1OWxDUmdxZ25DT1MxLXBWdGFwMlByWDJsYjVITVRIZ2NqNXpkZnM4QjhmcFZlZkQyeFZvMllzNXo0c0ZiRGczUmRSWXE5OTYtRXJYSGVMM25waWlNS1BfMmNOVm56Q2UydS0xT1lDMG1YSHBPYUY5Rl9iX1lLUUg0bWg5RlF1VWU4ZmVpSjFlOA?oc=5"
-   ]
-  },
-  {
-   "id": "75eb2e521593",
-   "status": "duplicate",
-   "title_de": "A9 / Streitau: 30 Fernseher von der Ladefläche eines Lkw-Anhängers verschwunden",
-   "tokens": [
-    "anhangers",
-    "fernseher",
-    "ladeflache",
-    "streitau",
-    "verschwunden"
-   ],
-   "ts": 1797259276.184465,
-   "urls": [
-    "https://www.tvo.de/a9-streitau-30-fernseher-von-der-ladeflaeche-eines-lkw-anhaengers-verschwunden-843842/"
-   ]
-  },
-  {
-   "id": "771fa0d8f022",
-   "status": "skipped",
-   "title_de": "Weihnachtsmarkt in Bad Berneck Christkind eröffnet die Budenstadt Von Harald Judas Neue Händler, Kulinarisches und Musik prägten den Markt am Fuß der Burgruinen. Nach Einbruch der Dunkelheit folgte noch ein besonderer Besuch.",
-   "title_ru": "",
-   "tokens": [
-    "berneck",
-    "besonderer",
-    "besuch",
-    "budenstadt",
-    "burgruinen",
-    "christkind",
-    "dunkelheit",
-    "einbruch",
-    "eroffnet",
-    "folgte",
-    "fuss",
-    "handler",
-    "harald",
-    "judas",
-    "kulinarisches",
-    "markt",
-    "musik",
-    "pragten",
-    "weihnachtsmarkt"
-   ],
-   "ts": 1797259276.184558,
-   "urls": [
-    "https://www.kurier.de/inhalt.weihnachtsmarkt-in-bad-berneck-christkind-eroeffnet-die-budenstadt.05042180-47f2-45b3-bc33-3b35a3197f3b.html"
    ]
   },
   {
@@ -10820,6 +10726,30 @@
    "urls": [
     "https://www.tvo.de/eilmeldung-schwerer-unfall-auf-der-a70-im-landkreis-kulmbach-848597/"
    ]
+  },
+  {
+   "category": "fire",
+   "id": "d0832b1a9ff9",
+   "importance": "major",
+   "msg": 509,
+   "place": "Вайденберг",
+   "status": "proposed",
+   "story_tag": "",
+   "title_de": "Wohnhausbrand in Weidenberg (Ldkr. Bayreuth) mit 22 zu betreuenden Bewohnern",
+   "title_ru": "Пожар в жилом доме в Вайденберге с 22 эвакуированными жильцами",
+   "tokens": [
+    "betreuenden",
+    "bewohnern",
+    "ldkr",
+    "weidenberg",
+    "wohnhausbrand"
+   ],
+   "track": false,
+   "ts": 1798123348.1007044,
+   "update_of": "",
+   "urls": [
+    "https://www.wiesentbote.de/2026/12/24/wohnhausbrand-in-weidenberg-ldkr-bayreuth-mit-22-zu-betreuenden-bewohnern/"
+   ]
   }
  ],
  "flags": {
@@ -10831,67 +10761,67 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1798122692.1419375,
+   "ok": 1798123273.7771788,
    "zero": 0
   },
   "Bayreuther Tagblatt": {
    "err": 0,
-   "ok": 1798122682.1140218,
+   "ok": 1798123263.3021414,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1798122694.5389433,
+   "ok": 1798123276.4274106,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1798122695.5471182,
+   "ok": 1798123277.4026825,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1798122696.7067,
+   "ok": 1798123278.6985178,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
-   "err": 1,
-   "ok": 1798122056.6251745,
+   "err": 0,
+   "ok": 1798123254.3260052,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1798122674.651597,
+   "ok": 1798123254.0166004,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1798122675.8264563,
+   "ok": 1798123255.233251,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1798122675.5542412,
+   "ok": 1798123254.964177,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
-   "err": 3,
-   "ok": 1798120254.4940145,
+   "err": 0,
+   "ok": 1798123254.7018704,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1798122690.59396,
+   "ok": 1798123271.5560682,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1798122693.5628195,
+   "ok": 1798123275.4204955,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1798122683.4654858,
+   "ok": 1798123264.997937,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
@@ -10901,67 +10831,67 @@
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1798122676.7572453,
+   "ok": 1798123256.567811,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1798122688.7943048,
+   "ok": 1798123269.345339,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1798122698.980475,
+   "ok": 1798123280.7239764,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1798122678.5373456,
+   "ok": 1798123258.6493669,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1798122697.8030858,
+   "ok": 1798123279.7264614,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1798122699.9273646,
+   "ok": 1798123281.7808025,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1798122701.2168226,
+   "ok": 1798123283.1255126,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1798122686.961945,
+   "ok": 1798123266.8443894,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1798122687.850921,
+   "ok": 1798123267.958311,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1798122680.4736187,
+   "ok": 1798123261.5077567,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1798122679.2723365,
+   "ok": 1798123259.5249572,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1798122679.809646,
+   "ok": 1798123260.431472,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1798122691.3213491,
+   "ok": 1798123272.3348184,
    "zero": 0
   }
  },
@@ -13404,7 +13334,8 @@
   "wiesentbote.de/2026/12/24/bayern-beschafft-akku-neigetechnikfahrzeuge-fuer-das-allgaeu-und-nordostbayern": 1798068663.2456834,
   "wiesentbote.de/2026/12/24/bruecke-ueber-die-wiesent-in-waischenfeld-muss-gesperrt-werden": 1798071077.1203206,
   "wiesentbote.de/2026/12/24/die-oberfraenkische-bundestagsabgeordnete-dr-silke-launert-wird-50": 1798071077.1203206,
-  "wiesentbote.de/2026/12/24/nachbericht-zum-auswaertsspiel-von-medikamente-per-klick-bayreuth-bei-den-wgv-tigers-tuebingen": 1798072277.7332225
+  "wiesentbote.de/2026/12/24/nachbericht-zum-auswaertsspiel-von-medikamente-per-klick-bayreuth-bei-den-wgv-tigers-tuebingen": 1798072277.7332225,
+  "wiesentbote.de/2026/12/24/wohnhausbrand-in-weidenberg-ldkr-bayreuth-mit-22-zu-betreuenden-bewohnern": 1798123283.1255705
  },
  "stats": {
   "2026-12-11": {
@@ -18338,7 +18269,7 @@
    }
   },
   "2026-12-24": {
-   "runs": 73,
+   "runs": 74,
    "skipped": [
     {
      "reason": "повтор",
@@ -18450,7 +18381,7 @@
      "errors": 0,
      "found": 22,
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Bayreuther Tagblatt": {
@@ -18458,28 +18389,28 @@
      "found": 10,
      "last_error": "ConnectTimeout",
      "new": 6,
-     "runs": 72,
+     "runs": 73,
      "sent": 3
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 20,
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Google News: \"Landkreis Bayreuth\"": {
@@ -18487,14 +18418,14 @@
      "found": 25,
      "last_error": "HTTPError",
      "new": 2,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Google News: Bayreuth": {
      "errors": 0,
      "found": 83,
      "new": 15,
-     "runs": 72,
+     "runs": 73,
      "sent": 5
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
@@ -18502,7 +18433,7 @@
      "found": 30,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
@@ -18510,7 +18441,7 @@
      "found": 11,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
@@ -18518,14 +18449,14 @@
      "found": 36,
      "last_error": "HTTPError",
      "new": 9,
-     "runs": 72,
+     "runs": 73,
      "sent": 1
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 1,
-     "runs": 72,
+     "runs": 73,
      "sent": 1
     },
     "Klinikum Bayreuth · /aktuell/news": {
@@ -18533,117 +18464,117 @@
      "found": 4,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Polizei Oberfranken": {
      "errors": 0,
      "found": 23,
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 8,
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
      "new": 3,
-     "runs": 72,
+     "runs": 73,
      "sent": 1
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
-     "new": 3,
-     "runs": 72,
-     "sent": 0
+     "new": 4,
+     "runs": 73,
+     "sent": 1
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 1,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 72,
+     "runs": 73,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 26,
+    "clusters": 27,
     "dup_ai": 6,
     "dup_rules": 9,
-    "sent": 9,
-    "sent_major": 4,
+    "sent": 10,
+    "sent_major": 5,
     "sent_normal": 3,
     "sent_urgent": 2,
-    "signals_new": 53,
+    "signals_new": 54,
     "skip_editorial": 11,
     "skip_geo": 12,
     "skip_old": 1
