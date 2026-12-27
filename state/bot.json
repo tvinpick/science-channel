@@ -10454,6 +10454,29 @@
    "urls": [
     "https://www.bayreuther-tagblatt.de/nachrichten-meldungen-news/das-habt-ihr-2026-am-meisten-gelesen/"
    ]
+  },
+  {
+   "category": "fire",
+   "id": "91d952d4f49f",
+   "importance": "major",
+   "msg": 538,
+   "place": "Вайденберг",
+   "status": "proposed",
+   "story_tag": "ПожарВайденберг",
+   "title_de": "Reihenmittelhaus steht an Weihnachten in Vollbrand",
+   "title_ru": "Пожар в жилом доме в Вайденберге: трое пострадавших",
+   "tokens": [
+    "reihenmittelhaus",
+    "steht",
+    "vollbrand",
+    "weihnachten"
+   ],
+   "track": true,
+   "ts": 1798362185.4242303,
+   "update_of": "",
+   "urls": [
+    "https://polizei.bayern.de/aktuelles/pressemitteilungen/113371/index.html"
+   ]
   }
  ],
  "flags": {
@@ -10465,67 +10488,67 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1798360879.027167,
+   "ok": 1798362069.6394494,
    "zero": 0
   },
   "Bayreuther Tagblatt": {
    "err": 0,
-   "ok": 1798360869.4370213,
+   "ok": 1798362059.3733273,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1798360882.309757,
+   "ok": 1798362072.3611724,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1798360883.2536666,
+   "ok": 1798362073.454227,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
-   "err": 38,
+   "err": 39,
    "ok": 1798327868.5458488,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1798360862.685463,
+   "ok": 1798362050.3643847,
    "zero": 0
   },
   "Google News: Bayreuth": {
-   "err": 1,
+   "err": 0,
    "ok": 1798360247.7016933,
-   "zero": 0
+   "zero": 1
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1798360863.4597013,
+   "ok": 1798362051.1428373,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
-   "err": 1,
-   "ok": 1798360248.4578447,
+   "err": 0,
+   "ok": 1798362050.8954906,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
-   "err": 1,
-   "ok": 1798360248.2072737,
+   "err": 0,
+   "ok": 1798362050.650362,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1798360877.5063283,
+   "ok": 1798362067.8104305,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1798360881.3848736,
+   "ok": 1798362071.4309778,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1798360870.603959,
+   "ok": 1798362060.933051,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
@@ -10535,67 +10558,67 @@
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1798360864.3525386,
+   "ok": 1798362052.1221027,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1798360873.6165228,
+   "ok": 1798362065.1707115,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1798360886.4077954,
+   "ok": 1798362076.54791,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1798360866.370911,
+   "ok": 1798362054.8373373,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1798360885.1364725,
+   "ok": 1798362075.478924,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1798360887.385481,
+   "ok": 1798362077.7080061,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1798360888.6857915,
+   "ok": 1798362079.1189978,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1798360871.9999797,
+   "ok": 1798362062.7291315,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1798360872.8557668,
+   "ok": 1798362064.0008473,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1798360868.100603,
+   "ok": 1798362057.8579118,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1798360866.8844323,
+   "ok": 1798362055.7997532,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1798360867.3949466,
+   "ok": 1798362056.7819793,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1798360878.203253,
+   "ok": 1798362068.532849,
    "zero": 0
   }
  },
@@ -11482,6 +11505,7 @@
   "gn:CBMiqAFBVV95cUxOaXk1SkplYVA2bW5HZnBQOWtNRzlRZkNkU3BGNkFlOFBJREpTQ1VrMWZfaGpHMTZOdGRRUUl5TVVtdk1hZVo4VEFIWXRQS3Nvc2xFdUNQNEtMR3E3NVV6OVpUYWRoLTBodGpUVEJ5aUpNYUJrbmwxX0xCYU5BQmZ5VFpDSF9YOVRQMVAzeE1nczlPd0NRVlRDZTJ3cDgtWkpCajBNNkRjMko": 1797319270.4594696,
   "gn:CBMiqAFBVV95cUxOajBXUVZ6NU9WZXRhbTRGTkladGNFLXgxVGlwSWltN1NCb1AzSkw5S2NyYzlHbUlqNGduZXBBSVIwS3RMS2pVQmZWbDQwTVFKSlRXUFpxUmxwWkUwSDVLLUEwQUJLUXBxcFg1QkE1N3NuUmtQMFFxSGI3dDJXdFpsY0JxSmVpalZrNTd1U3BRLWlVYW5KaGRQRXl5b1U2LXJ4cHR6R0pMV2w": 1797537677.6887355,
   "gn:CBMiqAFBVV95cUxPNG1LaXlDRzFsaWJQTmFad0ZUNF9seTktMUpYX0FWNDFhYmIyY3lBNVdmV2QzTWpQV2pEVkdJRnZndmlJUVk2MkNteXY1cFc3LUQ3aU05NzZGcTJkLUdmOXhxZ01HLTZWSV9ndlFyZVJJSUI4c3JadnhvMERDTFhabXdaZnJYNzByNE51Zm5ZWllSMEhMaFNSS3A3bFl1QmpDTlVlc3Q4WGY": 1797603088.5379992,
+  "gn:CBMiqAFBVV95cUxPSi1aeUQ4aXAzTEdYY0NLaEtrNVhTeWRLSS02RzlNSmRlSHVZaVJSdlZVMVZOMnZPa3pISThRZElZcjdTSENZNHpCcGRoM1BwSUdOdnUtTG1UMjVlc0pVQUNzR3RzODBHeVM1c0IydkRZTWs4LW5yV3dhQW5ITHBWU29YRkpfNkFPNGtLb0ZpRHk5c2QzYlMwd2ZHS0RRRXREZFNoMW9wZmM": 1798362079.119047,
   "gn:CBMiqAFBVV95cUxPVG91Um1zb0xGWmk0cDNPdE1LSUVKVDVUZDJXTVhmcDJZWkNQcFVIbnZ6N2dpczF5OTNvS3RTaWozZzNKcjI4alE5dWVJa2ZWY1BxZTZFYXV0XzdpcWJCaDNDWHI4NnNCNXMxQ2oyLUpfMFA0Z2lDWVF1aEppU0dJazV0RzZITEx6NGduTXdyOUd3dGdZUVJraDN0eHo0VWQ4MTAybUliVVQ": 1797619870.6305823,
   "gn:CBMiqAFBVV95cUxQRkVmLVBnQW84djRsSHFYUFQ2MTg0LXVBeEpHWGVYTlFDdl9PN3IwWnhCSktTUFZscDA5QkFJZ3NrTHp5U3hhdUh2S1FTS2JvX1VCSXMzeml5M21xa1FCMEE4Z0xDTzh3ZWdpNkZYWEUwZV9vNzdpc2hxNnNYVmc5SEZFcXdfeE1IOXNOOUZfRFQ0S3FlRDgydEhGbDRFNkg4NGZJSEd3SEw": 1798341678.440432,
   "gn:CBMiqAFBVV95cUxQWU5tbkZaZFQwalNPMEVQX050Zi1QTzJSUUdZX2dPTVZjWmNaZC14YU5yb3JDZUdyTE05ekZYV3pkaGxLR2s4UE9XcERzd1FHYzBvZlV4c0dQX2diWks3UTJrMG95YldXalRqa1ZxY0VIX091Y2ZXTWdvRGhGZnBDeGVmQWtPZHlJNlA5VDNsaTBqd3J3OFZNZTQwTkJiQUl4WHptSk0zT3k": 1797611483.1189194,
@@ -11655,7 +11679,6 @@
   "gn:CBMitwFBVV95cUxPZUE1RW9tWUZ0QnhRejZ2VE8ybE9xZExGMUg2R3M4blJSY0pfeENVOW54RC1NS05RWE8wOTR6TWdEeXNTVWVOTmRIYWFsUnNXTUtxZ1VQMEFsWVYtVEp4MzhSdWlIc1JLT1N2c09ub1YxSzRfZFczM29yZjBIcGluQzhuLWU5aTZNLURfUHJhUjVVcG1nUElBUVA0M3lvUzhVUjFodk9yZDlBSGFJQnpSWXF2aUZGQjg": 1798033875.5008266,
   "gn:CBMitwFBVV95cUxPb0p4bFhWaU5zUjA5UEtPZG5YblNSaVdreFg0TXBweDMwRmhHMllzM0FTTFo5ZjhReUFSN0l3NnJRMUtveWhOQVp2UkdXX1hjc21iMGpCZ3pqS1hQbVkwSEdyaWtqYXp3V2wxeWtXQzdYRkx2TTVzbXhUM0dBT05ZRzVpZUhaaTRIcUVHbHZPQUlRNi12SVpCNk9SMUtGbUVyS2JxN2dXYUd2ZVZaZXUzM0JPR3FFS0E": 1797495067.3133645,
   "gn:CBMitwFBVV95cUxQMFhydHB2d0htUFhMbGthNHdObDF6NEJ2MkN3RXBqY0dDbDBsRnVMVm1xaHVEa1lrRGltdDJYblBEWjl1dWFTU2x2OHFkVnFDUmREcnZCN1BZdXNiT3dlc0lNa1Q0cjdDb1RBLXJuTEppVkxVRTBuRUdhbUpDVGEwMDViY2N6czBBNVZ4T19hY2laWmVWMk5SOFZ5dzBwMDFtcVplbDVIRGZ4SFBRWFVqZlpCN25TM2M": 1797739888.6199582,
-  "gn:CBMitwFBVV95cUxQNzJrTXQxUDMxNjRrZ1ppbmdmb3l6bGJzN2tIYUlKVXg3NVFmVWxWWjlxRFVFME1jRnNKRDlzLXR1NEMwRlQySGw2V2ktZE80RjFJVGo0RXJiaDAzRnlUOFhmWXRjWGROY1RKWEIxSlhTWHFmeWRDT3lNSmZZV1VUWnlyZmNIM1dhMGw0RnZfU2VxdHNyd1RVYTU1dXN5SS05NEE0TDdONTFETFlNNVA4VVphd1R4VEU": 1797152471.59379,
   "gn:CBMitwFBVV95cUxQQ3hkYkpJaGpBVkh1QUVvZ292LXYxOV9TUlB4dmFELUtDTzJLSDZleHVnS1B1c3AzSlJiOTA1ZllrNXB2UC02Y1FXQXJndGtZcG16ak90RUE0b2lILXRlT3ZpbHVfc3BWby1BLXpkVnYxN1FjdUlpdjI1YnY5NWpSajM3TXJmei1KS1BIZHVVQjFmZHoyUmhlRWtvWktibXd2cWVWSE15OUdLbG1OMktaU1hxZlFyclk": 1797690073.5363662,
   "gn:CBMitwFBVV95cUxQcGdzeHAyNGI3STFJekhJQ1lHdjlFQUtpY1JuSTlkbXNjcWo1LUJJaVByXzNCRFFXN0t5TkUtUzcxLVdzNG9SbDJuNWgyX0ItTzliZjdGTy1ma0tZaFBrM0QxSmV0RmdnOEZUb1l0NXRMR1FkbG1qU3E0VG5EUnlCNnA3MVdNQnpDbkFpSElFMzFYeUJHWWgyU0FLR1RROWk0U3hDSVQ1MEk1bVYwU2NDZDhjbnVudmc": 1797366670.8142538,
   "gn:CBMiuAFBVV95cUxNUWpnamEtekYtYUxfZTB6SzA1TklxWjlGWVRaMG5OZ2FsNVR4QzcyV3J2b0xRYlIwLU1EaFQyWDU4Z3BIZHpoeFdWX3NwWFl5bGczdFM4VUthZlM1azBNRHR1Z2tzTW9ibUxwN3g4S1BGMENWbmxpeWE1ZkVpVGVEVDRUQnJodlc3UkU2dEhZcUNseXVaeGpZUTRmQkRWSVlFdTdwM3psYWVvWm1YMzhfMXZFVnRVV2pw": 1798171868.5849502,
@@ -11852,6 +11875,7 @@
   "gn:CBMiygFBVV95cUxNNGhnQ2IwMGxOUzQ2Qk04dEMzRk1GTWlYUkE2WE5UclRwWFNFcEZ1bklENEg3SzktR29TQUpSVk41SThsdUIzcFFnUDRqTG1VTUQyWFo5OEQ5SGpNa2RCVzhhaGxrZnFrY2JrVjdYWWkxc2QtZmZ4dzlzVXZXZW5SNl9yZjI4VTZJbXdJSW8xRTZkZF9vbVc0RUFwQ3dNbW5OUEFNUnFMTHg2RG5RSmwzckZYQVMxQ2puUkptaUdNcEFlYzNacTNDNV9B": 1797235871.532711,
   "gn:CBMiygFBVV95cUxNRHhSb3JRU1MwNV9MQ202U3NZZWg2cWhiWUVqd1UzZXZ1WmJPWTNOQ3RmNl9ka0QyeXl1TnoyRE0yckVvLXZPc1liN1Utank4VS0yUUxxVGpqT2FUV29vNWttalNaU2w4TEJfYXRvVVhGZEgtNmFZd2dhVmlZSnN0ZUJmdkdEd3Zfd2tDRlZRQ0VFV3V2aV9kV3NTbWx0empQRFY0UVE3V1laRXFPWGtzRG43UF9UT0JEcnRsNlZiVktsR3JoUHROcWxR": 1797850270.4659061,
   "gn:CBMiygFBVV95cUxNSGlWQ1d2Mm96cWliYi1KVXp2UEU5WmRUZFNzd3ZXakdrYUMzRXh2NzR3Slh0MTNBeXYxVEpwZXJMNkdBbmVnOVNza3B6XzhITElzUElQSXh2Z0N2bUJfMWVxR2M3SV9SVGd2NFhxT05fRmc4aFBNdmg4WFR0UGQxdkJkUDlJMy1rS1VzN0VicjMzSlNNdkwxN2dvQm16d1V0dG1vd3g3UUk3cmdKQ2dEUlNFdEE4b0Z3YnhMc2RmRHRNcWU1UXF1Sk93": 1797495067.3133645,
+  "gn:CBMiygFBVV95cUxNb1BKX0w5alp5aHdCYWU0UDNqRm9uYUVGdWNLOVNKNzJnWHFwbVZDYmk2MDVrdFRDRlJXdWpTQkU5Q0JNNV9LUVVSWEFLV21fdFZyUFE3d3dvS3FYTWNGbVRaeTh5UExVTjVMdjk5RzlydnBaV2p6eDJubkJlS0wxV1dIM05lZ3RXT0Q3LW44M1dRSkpSaXpwX05IY2kwR0Y3SExKOUNVZFh2Nm5yb1dkNGpMMVU2M2FJRjBZMTFsS1gyMmcwNUpfWDFB": 1798362079.119047,
   "gn:CBMiygFBVV95cUxOR3N1cW1TbEVJc0VHNGlkQ1ZOVkFSamdGUG02YmFmSnNBRU9qQWMtZjBZWHZpTEFsVzJJM2xDYlBuenRjbWRleVZ0c2pOOHR4MVNjZHpiZ0tWU0ZxWnBRUERYQ0lGY0k4WW1rUjg4aXFCUE14dXdEWkJnSlBjRnRyYTFJU3FiSW9jb2hZTkt0MUo4QU4tNFV6RTIwSkFZcVBQbUlQZ0hMbWlMeWk0T2R0WkdaYTFTM0VDWklDUE1NcUM3S0JHa250UkVB": 1797171077.5350914,
   "gn:CBMiygFBVV95cUxORDFyM01nTjdIQk5wYkZROEJMU0xFdUY5VUJlMGlEYnc5ZkFQN1ZOY1BxSGxJZko4VmxWQlNkV21ZU3RWazVtWU5zSDNsQUxIQl9lSTFJZ0d6bkhhVllHRFFDekQ1WFRtTTlVMjZOX1AtbnUxazFDYVpiUm81ZklablZxQzVER3RtaTZmSm1TaGgwRlpfUHRjM0NjUUdkeEZDVDl4cC1YM1lKOTZDanExam1jRzFsLWVCbVJhUmVwV3NfeUFZN29BYURB": 1797855669.692741,
   "gn:CBMiygFBVV95cUxOSFhjc1R4Qi04VUJUNGRJYnpLa2JudE1HSHU2V1VkbWVFQVQybUIwTnlWY1B0MkpsZThpNXRIeGx3aGFQc2UyV0tzdGFSRVVHOFlWNXJ1enBfZk1jeFJjaFVMSmQ2ZmlrSC1zUmdvemU0WGdjdEpuTFQxZjlXWk1vLW5qZFZoVUF5N1hGVE9Xc3FtY3ZPYXJKcF9nYzJuWnZDTU0yOFJTVlJsSjh4LTZmaXh4YTVPNlhCRlVmamtEMlpuNVgwZGFkR3NR": 1797676869.106764,
@@ -12149,7 +12173,6 @@
   "kurier.de/inhalt.wildnis-in-der-metropole-zebras-mit-skyline-blick-nairobi-nationalpark-wird-80.f8d16fd5-f869-4b90-841b-c03052461e4c.html": 1797311470.4220076,
   "kurier.de/inhalt.winterdienst-in-pottenstein-neuer-schlepper-spart-zeit-beim-raeumen.97c97b96-c9a8-4f87-94e4-23eeaaa95724.html": 1797258692.880272,
   "kurier.de/inhalt.winterpause-beim-kanalbau-pruellsbirkig-und-mandlau-bald-ohne-umweg.79b2e958-81b5-4092-8f99-9acec5314095.html": 1797240082.7414675,
-  "kurier.de/inhalt.youtube-star-mrbeast-sorgt-mit-dreh-im-kolosseum-in-rom-fuer-aerger.0c36b618-b248-4bf8-96c3-fcd75726673b.html": 1797152471.59379,
   "kurier.de/inhalt.zu-gast-bei-trump-in-florida-europaeer-wollen-putin-bei-g20-gipfel-die-stirn-bieten.fe2547c7-2c51-4267-ae80-b7f0cae0c930.html": 1797222073.7462308,
   "kurier.de/inhalt.zu-jung-fuer-den-kinofilm-kinos-wollen-lockerung-bei-altersfreigaben-fuer-filme.19781699-7c6f-41c3-b3e6-86ca6ca4af97.html": 1797181868.1347058,
   "kurier.de/inhalt.zweiter-sportler-ueberlebt-deutscher-stirbt-bei-lawinen-abgang-in-der-schweiz.376f5cbf-0ba5-41f5-aec1-9d1308184345.html": 1797180662.727625,
@@ -12230,6 +12253,7 @@
   "polizei.bayern.de/aktuelles/pressemitteilungen/113284/index.html": 1798029686.0801158,
   "polizei.bayern.de/aktuelles/pressemitteilungen/113291/index.html": 1798035075.086699,
   "polizei.bayern.de/aktuelles/pressemitteilungen/113339/index.html": 1798199469.9950318,
+  "polizei.bayern.de/aktuelles/pressemitteilungen/113371/index.html": 1798362079.119047,
   "stadt-creussen.de/nachrichten/artikel/buergerversammlungen-der-stadt-creussen-ueber-das-jahr-2025": 1798135877.6923497,
   "stadt-creussen.de/nachrichten/artikel/ferienprogramm-creussen-2026": 1798135877.6923497,
   "stadt-creussen.de/nachrichten/artikel/informationen-fuer-betreiber-von-abwassersammelgruben": 1798135877.6923497,
@@ -17261,7 +17285,7 @@
    }
   },
   "2026-12-27": {
-   "runs": 40,
+   "runs": 41,
    "skipped": [
     {
      "reason": "только заголовок, без текста",
@@ -17289,36 +17313,36 @@
      "errors": 0,
      "found": 22,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Bayreuther Tagblatt": {
      "errors": 0,
      "found": 10,
      "new": 1,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 20,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
-     "errors": 38,
+     "errors": 39,
      "found": 6,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Google News: \"Landkreis Bayreuth\"": {
@@ -17326,7 +17350,7 @@
      "found": 10,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Google News: Bayreuth": {
@@ -17334,7 +17358,7 @@
      "found": 30,
      "last_error": "HTTPError",
      "new": 3,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
@@ -17342,7 +17366,7 @@
      "found": 20,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
@@ -17350,7 +17374,7 @@
      "found": 4,
      "last_error": "HTTPError",
      "new": 1,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
@@ -17358,127 +17382,129 @@
      "found": 23,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Polizei Oberfranken": {
      "errors": 0,
-     "found": 20,
-     "new": 0,
-     "runs": 39,
-     "sent": 0
+     "found": 21,
+     "new": 1,
+     "runs": 40,
+     "sent": 1
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 8,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 39,
+     "runs": 40,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 5,
-    "signals_new": 14,
+    "clusters": 6,
+    "sent": 1,
+    "sent_major": 1,
+    "signals_new": 17,
     "skip_editorial": 5,
-    "skip_geo": 9
+    "skip_geo": 11
    }
   }
  },
