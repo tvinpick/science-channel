@@ -4834,38 +4834,6 @@
    ]
   },
   {
-   "id": "bb8e96fa5fee",
-   "status": "duplicate",
-   "title_de": "Feuer in Pottenstein breitet sich auf Dach eines Nebengebäudes aus",
-   "tokens": [
-    "breitet",
-    "dach",
-    "feuer",
-    "nebengebaudes",
-    "pottenstein"
-   ],
-   "ts": 1797579668.1132407,
-   "urls": [
-    "https://news.google.com/rss/articles/CBMiugFBVV95cUxNcnpwYV9CeGdEUWR6eW5WcHpLY09aZlN3V1VWS1l1YmoxTTNhSXpRZE9vUWpLSDRZeFY1MUtodnUxcV9aUGhXZVlnQmU3Ujcwa043a014aXdVWENPM0ctUmpjbURwWEx4aGlWcEVyOUsxUENiZ0NqRHJrakJvN09PLTlXQldTUWFqb2xaeUhsZ29BckVyQnZ2d2pMSWxVQno3cXE4cDFicHVjN0RWV3l0R1JwNVRJRUJodWc?oc=5"
-   ]
-  },
-  {
-   "id": "3b1d667c8ea5",
-   "status": "skipped",
-   "title_de": "Rathaus VG am geschlossen",
-   "title_ru": "",
-   "tokens": [
-    "geschlossen",
-    "rathaus"
-   ],
-   "ts": 1797579668.1133525,
-   "urls": [
-    "https://www.mistelgau.de/nachrichten/artikel/rathaus-vg-am-04012027-geschlossen",
-    "https://www.goldkronach.de/news/13/1326912/aktuelles/rathaus-geschlossen-am-28.12.30.12.2026.html",
-    "https://www.heinersreuth.de/news/1/1324926/nachrichten/rathaus-geschlossen.html"
-   ]
-  },
-  {
    "id": "efd67733e870",
    "status": "skipped",
    "title_de": "Weihnachtsdeko selbst gemacht: Kleines Christbäumchen aus Tannengrün",
@@ -10535,67 +10503,67 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1798443081.0027623,
+   "ok": 1798443664.492768,
    "zero": 0
   },
   "Bayreuther Tagblatt": {
    "err": 0,
-   "ok": 1798443070.8500142,
+   "ok": 1798443657.3118424,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1798443083.4325707,
+   "ok": 1798443666.334604,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1798443084.4047644,
+   "ok": 1798443667.0251453,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
-   "err": 29,
+   "err": 30,
    "ok": 1798416092.7492151,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1798443059.0445905,
+   "ok": 1798443650.6093576,
    "zero": 0
   },
   "Google News: Bayreuth": {
-   "err": 1,
-   "ok": 1798441848.7102258,
+   "err": 0,
+   "ok": 1798443650.3836954,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
-   "err": 1,
-   "ok": 1798441849.7091537,
+   "err": 0,
+   "ok": 1798443651.4219038,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1798443059.6738527,
+   "ok": 1798443651.1498628,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1798443059.3574052,
+   "ok": 1798443650.9193077,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1798443078.962207,
+   "ok": 1798443663.2246065,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1798443082.4153519,
+   "ok": 1798443665.6989295,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1798443072.1914976,
+   "ok": 1798443658.4259076,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
@@ -10605,67 +10573,67 @@
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1798443061.1353314,
+   "ok": 1798443652.0893722,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1798443077.1575327,
+   "ok": 1798443661.4378355,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1798443087.5465293,
+   "ok": 1798443669.0413315,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1798443062.9223952,
+   "ok": 1798443653.8283403,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1798443086.327676,
+   "ok": 1798443668.3357968,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1798443088.5340664,
+   "ok": 1798443669.8177989,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1798443089.8415325,
+   "ok": 1798443670.9366426,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1798443075.5012057,
+   "ok": 1798443659.635915,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1798443076.3963985,
+   "ok": 1798443660.5230017,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1798443069.2714412,
+   "ok": 1798443656.0044374,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1798443063.434361,
+   "ok": 1798443654.438237,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1798443063.965681,
+   "ok": 1798443655.1239293,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1798443079.7284944,
+   "ok": 1798443663.6778843,
    "zero": 0
   }
  },
@@ -10686,6 +10654,7 @@
   "bayreuth.de/fokus-immer-auf-tier-und-verbraucherschutz-gerichtet": 1797946270.7566705,
   "bayreuth.de/historisches-museum-ueber-jahreswechsel-geschlossen": 1797318670.0242562,
   "bayreuth.de/kinaesthetik-fuer-pflegende-angehoerige-2": 1797417674.7764542,
+  "bayreuth.de/oeffnungszeiten-der-stadtverwaltung-ueber-weihnachten-und-neujahr": 1798443670.936687,
   "bayreuth.de/oeffnungszeiten-des-rw21-zu-weihnachten-und-neujahr": 1797577273.966785,
   "bayreuth.de/oeffnungszeiten-des-stadtarchivs": 1797492065.2402003,
   "bayreuth.de/stadtrat-macht-weg-frei-fuer-zwei-neue-referenten": 1797840074.9311438,
@@ -17159,7 +17128,7 @@
    }
   },
   "2026-12-28": {
-   "runs": 36,
+   "runs": 37,
    "skipped": [
     {
      "reason": "повтор: Пожар в жилом доме в Вайденберге: трое пострадавших",
@@ -17175,7 +17144,7 @@
      "errors": 0,
      "found": 22,
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Bayreuther Tagblatt": {
@@ -17183,7 +17152,7 @@
      "found": 10,
      "last_error": "ConnectionError",
      "new": 1,
-     "runs": 35,
+     "runs": 36,
      "sent": 1
     },
     "Gemeinde Eckersdorf · /": {
@@ -17191,7 +17160,7 @@
      "found": 2,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
@@ -17199,15 +17168,15 @@
      "found": 20,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
-     "errors": 30,
+     "errors": 31,
      "found": 6,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Google News: \"Landkreis Bayreuth\"": {
@@ -17215,7 +17184,7 @@
      "found": 10,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Google News: Bayreuth": {
@@ -17223,7 +17192,7 @@
      "found": 37,
      "last_error": "HTTPError",
      "new": 6,
-     "runs": 35,
+     "runs": 36,
      "sent": 4
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
@@ -17231,7 +17200,7 @@
      "found": 22,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
@@ -17239,7 +17208,7 @@
      "found": 8,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
@@ -17247,63 +17216,63 @@
      "found": 34,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Polizei Oberfranken": {
      "errors": 0,
      "found": 20,
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
@@ -17311,56 +17280,56 @@
      "found": 9,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 3,
      "new": 1,
-     "runs": 35,
+     "runs": 36,
      "sent": 1
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "TVO": {
      "errors": 0,
      "found": 15,
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 35,
+     "runs": 36,
      "sent": 0
     }
    },
@@ -17369,10 +17338,11 @@
     "dup_rules": 1,
     "sent": 5,
     "sent_normal": 5,
-    "signals_new": 18,
+    "signals_new": 19,
     "skip_ads": 1,
     "skip_editorial": 1,
-    "skip_geo": 9
+    "skip_geo": 9,
+    "skip_old": 1
    }
   }
  },
