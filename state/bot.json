@@ -3663,7 +3663,8 @@
     "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQcFBLSTA0eHZqbGdJd3NkaHBPYmlFeGpaTjZfQUk4SE1sYll4RHRuc2VGbFNDakt1NDRZU24zT0lnTjc5SUZRYUotTG9yeENERF9sYU9mUVAwSXdGX2puNUpsTWtCdUJ0V2VkSGtWb04wZnBhQ040RXY0eEQ5RkZhWUJQWUM1U3AyVGdTUmZwZEJTSl80R3BIOFZKbUVuS1Fvc3BsaU90V3o?oc=5",
     "https://news.google.com/rss/articles/CBMijAFBVV95cUxOaVF2cU1sYjNGdjREQVBRTHlfMmZXRldDb0RJNzhMZ0NHbEE2clRwNF9zTXlORkM2UmJJVzFvTVRDWTBuUEM4OFBaNTliTzZHai1ZaFBHNng5RVNlNFJuRmR0S1RVcFN1dGR5Z211R0RFY2pKdWJjOFhLVm1BdEcwS1h6U3RxNWV6YlBWMA?oc=5",
     "https://www.kfv-bayreuth.de/2026/12/grossbrand-in-mengersreuth-fordert-zahlreiche-einsatzkraefte/",
-    "https://news.google.com/rss/articles/CBMiugFBVV95cUxQZVJMdTlYSUdacHNoZDA3ZTJjZjU2MEFWYTJjTnQwZGdwcXg1bG4tNUw2SG84ejAyaG9KUTJQUzhMcERLUThqLUhZdE1rU0xNZHZQWGk5Qi10S1gtRndRcGJyeXpBRW1vdDhEc0o4MmVVY0xhcUpRdE5OSjRUR3pmUkxRUi1iTFlmNXJ6ZTg1ZnR3UzhjREdRWXpwMFF6cGQtbWtqTXRGeTcyVTNIXzBrbXIwU3V1dXFjTGc?oc=5"
+    "https://news.google.com/rss/articles/CBMiugFBVV95cUxQZVJMdTlYSUdacHNoZDA3ZTJjZjU2MEFWYTJjTnQwZGdwcXg1bG4tNUw2SG84ejAyaG9KUTJQUzhMcERLUThqLUhZdE1rU0xNZHZQWGk5Qi10S1gtRndRcGJyeXpBRW1vdDhEc0o4MmVVY0xhcUpRdE5OSjRUR3pmUkxRUi1iTFlmNXJ6ZTg1ZnR3UzhjREdRWXpwMFF6cGQtbWtqTXRGeTcyVTNIXzBrbXIwU3V1dXFjTGc?oc=5",
+    "https://www.kfv-bayreuth.de/2026/12/grossbrand-in-mengersreuth-fordert-zahlreiche-einsatzkraefte/"
    ]
   },
   {
@@ -10801,6 +10802,22 @@
    "urls": [
     "https://news.google.com/rss/articles/CBMizgFBVV95cUxOT2k4SlctenVMcHBQWGpxYW40dDdzU09VdjJWTmxGeE1uZ0V5dkJKUUpDZFFXblZrclZOUHZGYVF4ejVhVFFfWW5FRVJ2cmZNU1d0MlY4dllGQWFMZ3U2Z3laeDVPZlhKN2JvSWM3blFhSF9wYXdFSzE1WUw5TUxhUFN5RVBndnp5YnRpZ0hLaFY2TjhzbENDUHNlOWRfaHFSRWxXTXAxSnc5akFpWlE1Nmh3TEVIRDNVckZfVHd2VWJOd2JUWmhNcTJxNi15UQ?oc=5"
    ]
+  },
+  {
+   "id": "81210b5dd4a9",
+   "status": "duplicate",
+   "title_de": "Großbrand in Mengersreuth fordert zahlreiche Einsatzkräfte",
+   "tokens": [
+    "einsatzkrafte",
+    "fordert",
+    "grossbrand",
+    "mengersreuth",
+    "zahlreiche"
+   ],
+   "ts": 1798578075.0178416,
+   "urls": [
+    "https://www.kfv-bayreuth.de/2026/12/grossbrand-in-mengersreuth-fordert-zahlreiche-einsatzkraefte/"
+   ]
   }
  ],
  "flags": {
@@ -10812,67 +10829,67 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1798577469.5828085,
+   "ok": 1798578063.6314952,
    "zero": 0
   },
   "Bayreuther Tagblatt": {
    "err": 0,
-   "ok": 1798577457.7692208,
+   "ok": 1798578054.5082624,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1798577471.7298348,
+   "ok": 1798578066.046626,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1798577473.069755,
+   "ok": 1798578066.862442,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1798577474.011513,
+   "ok": 1798578067.8191106,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1798577449.584756,
+   "ok": 1798578046.4050758,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1798577449.3180048,
+   "ok": 1798578046.1315687,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1798577450.6284773,
+   "ok": 1798578047.5055473,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1798577450.2697089,
+   "ok": 1798578047.0225933,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1798577449.8978288,
+   "ok": 1798578046.7304282,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1798577467.561406,
+   "ok": 1798578061.7147167,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1798577470.9423697,
+   "ok": 1798578065.1369896,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1798577459.2515452,
+   "ok": 1798578056.1282122,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
@@ -10882,67 +10899,67 @@
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1798577451.7363296,
+   "ok": 1798578048.4919307,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1798577465.462276,
+   "ok": 1798578059.856183,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1798577477.3512208,
+   "ok": 1798578069.5508444,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1798577453.5782528,
+   "ok": 1798578050.6417809,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1798577476.439031,
+   "ok": 1798578068.6929033,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1798577478.4047675,
+   "ok": 1798578070.552984,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1798577479.7001808,
+   "ok": 1798578071.954536,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1798577463.1757412,
+   "ok": 1798578057.579333,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1798577464.5275068,
+   "ok": 1798578058.7427974,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1798577456.1670258,
+   "ok": 1798578053.086832,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1798577454.3390179,
+   "ok": 1798578051.4484928,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1798577455.1872523,
+   "ok": 1798578052.1180117,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1798577468.1844587,
+   "ok": 1798578062.3707142,
    "zero": 0
   }
  },
@@ -11451,6 +11468,7 @@
   "gn:CBMiiAFBVV95cUxPeXNsUkhZdXFzNUxhZEZUbjl2WTdWSldtMkN3dWpGUGNlYW9BRDRsWjdNcGszbUZoT2tIUmNxcWJnN1AzSm5LRFhkWGZYcVRTY1JqWjZNSzgtX1Roc2N2akFTQ3BVaGx0Wk1rS0ltdnhadDF5NUhFbmRyRDZSallxdEJCbFFHZE9G": 1797565268.7991924,
   "gn:CBMiiAFBVV95cUxPemt6RHJCMFltbVRnR0E1Z1VpaXRmbmlKeUtVTkJjS2xZNU45VndDUXhYNEJpMGVwbzJlVU5oU3FJd1M2ZkoyS1NfNVVCVnNZR3pKRXB2QlNFM0JZQXNuRGU2T0R1V010TGd6dU11QmpMTkMtMDBsd2lGV3haYmxLNERiQzJrTjlL": 1797972070.4932463,
   "gn:CBMiiAFBVV95cUxQVG1BVjZQeC1HaTlwQ3d5NDJ1dzI5TWRpQlg0NVA1ck5tdXNRYlpOdG1jVTJBMk9qekxjR0djdVA0ZUhrc3pMOHF2M21rQk1pWUZxYTZhdFlEdEVZc2lTRVN5bm9sNUdxdGxleGdsTlF2UVVBRG1PR0JQS0dzOWtCQ19sd0s1eWl1": 1797415881.2235136,
+  "gn:CBMiiAFBVV95cUxQaW1IM2czdHc4ODU2dFdoaFczMW1CNm13NjlEUDE4dUI1R1lobTJLaFdBZERBc0pBLU9sQUNqMWlDZVF5YmoyWjlKVENVTDhiWU5MOFRCZDFFU0lhdzNobW5GVThDYzg5UzBOY1U1TmpyUUJ1b3lOS2x4Y0E3LVdwSEc4RjRDak85": 1798578071.9545949,
   "gn:CBMiigFBVV95cUxNOWpma0dqdzhVWEg5ZlZVaUZNLVJIaTNFdTZScHMtUVhZbnZWS0dnQ1pEa0FRdFZPcXIxZ1VOTkdvb2E5dHJLcFRfeWdmUWFpQlVPUVRnOTZLUjZ0M1pqRVJ5X2J4YmhMNzFLUUJYc20xYXV2NDV2VUI2LTVyei1iVno1V0hMXzFGeVE": 1797421278.229919,
   "gn:CBMiigFBVV95cUxNTHc1em1MWUNqMEVuMFZRdjl3dE1YamhzYUlVY3hGUnFsdkhsaWl2dTdxMC1CQ0wtQnJfeC1fSlN3VFFVM0lSanc5emkxTTFaWkdYZE5BNzUtaUxLOUFDb3B6aXBXLUMySEQxN0x6R2ZvMFpYV3gzWVd4MUNTc0lkWlduRUFsYXBzNGc": 1798018878.9766262,
   "gn:CBMiigFBVV95cUxNU2o3NlFMbTNBVG5WZS1WRU4zSklVclVoaEpCcE4wdGMzMTZpVV93WGw3Q2xnazNpUWdld0NHTTBFZk1lMW9SSE4ya04xVm50VnpvaFZRbjhJaENtZ0dfNnpuMUVwaTZEaGMteS01ZTY2RjNBdE5zTkozd0drN3RmV0VCNDNFYktmdXc": 1798027284.0162992,
@@ -12210,6 +12228,7 @@
   "kfv-bayreuth.de/2026/12/brand-in-metzgerei-in-plech-sechs-personen-vom-dach-gerettet": 1798041700.4015462,
   "kfv-bayreuth.de/2026/12/fahrzeughallenbrand-in-bronn-rund-140-einsatzkraefte-im-naechtlichen-grosseinsatz": 1797456081.1216588,
   "kfv-bayreuth.de/2026/12/grossbrand-am-weihnachtsmorgen-rund-250-einsatzkraefte-bei-gebaeudebrand-in-weidenberg-gefordert": 1798106472.944425,
+  "kfv-bayreuth.de/2026/12/grossbrand-in-mengersreuth-fordert-zahlreiche-einsatzkraefte": 1798578071.9545949,
   "kfv-bayreuth.de/2026/12/schwerer-verkehrsunfall-in-creussen-technische-rettung-und-erheblicher-gebaeudeschaden": 1798048282.2017334,
   "kfv-bayreuth.de/2026/12/waschmaschinenbrand-in-bad-berneck-greift-auf-dachstuhl-ueber": 1797800472.220977,
   "kfv-bayreuth.de/2026/12/zwei-einsaetze-am-ersten-weihnachtsfeiertag-in-weidenberg": 1798191080.1808298,
@@ -17102,7 +17121,7 @@
    }
   },
   "2026-12-29": {
-   "runs": 101,
+   "runs": 102,
    "skipped": [
     {
      "reason": "Местное партийное собрание и завтрак, незначительно для широкой аудитории канала",
@@ -17247,6 +17266,14 @@
     {
      "reason": "только заголовок, без текста",
      "title": "Arthur der Große in Bayreuth"
+    },
+    {
+     "reason": "только заголовок, без текста",
+     "title": "Einbruch in Goldkronach: Beute im Wert von 10.000 Euro"
+    },
+    {
+     "reason": "повтор",
+     "title": "Großbrand in Mengersreuth fordert zahlreiche Einsatzkräfte"
     }
    ],
    "sources": {
@@ -17254,35 +17281,35 @@
      "errors": 0,
      "found": 23,
      "new": 0,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "Bayreuther Tagblatt": {
      "errors": 0,
      "found": 10,
      "new": 3,
-     "runs": 99,
+     "runs": 100,
      "sent": 2
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 20,
      "new": 0,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "Google News: \"Landkreis Bayreuth\"": {
@@ -17290,7 +17317,7 @@
      "found": 12,
      "last_error": "HTTPError",
      "new": 1,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "Google News: Bayreuth": {
@@ -17298,7 +17325,7 @@
      "found": 49,
      "last_error": "HTTPError",
      "new": 16,
-     "runs": 99,
+     "runs": 100,
      "sent": 1
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
@@ -17306,15 +17333,15 @@
      "found": 28,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
      "errors": 6,
      "found": 9,
      "last_error": "HTTPError",
-     "new": 3,
-     "runs": 99,
+     "new": 4,
+     "runs": 100,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
@@ -17322,28 +17349,28 @@
      "found": 38,
      "last_error": "HTTPError",
      "new": 9,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
-     "new": 0,
-     "runs": 99,
+     "new": 1,
+     "runs": 100,
      "sent": 0
     },
     "Klinikum Bayreuth · /aktuell/news": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 1,
-     "runs": 99,
+     "runs": 100,
      "sent": 1
     },
     "Polizei Oberfranken": {
@@ -17351,7 +17378,7 @@
      "found": 18,
      "last_error": "ConnectTimeout",
      "new": 4,
-     "runs": 99,
+     "runs": 100,
      "sent": 1
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
@@ -17359,56 +17386,56 @@
      "found": 10,
      "last_error": "ConnectTimeout",
      "new": 0,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 1,
-     "runs": 99,
+     "runs": 100,
      "sent": 1
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 8,
      "new": 0,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 0,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "TVO": {
@@ -17416,41 +17443,41 @@
      "found": 15,
      "last_error": "ReadTimeout",
      "new": 3,
-     "runs": 99,
+     "runs": 100,
      "sent": 1
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 4,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 4,
-     "runs": 99,
+     "runs": 100,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 4,
      "new": 1,
-     "runs": 99,
+     "runs": 100,
      "sent": 1
     }
    },
    "stages": {
-    "clusters": 36,
-    "dup_ai": 7,
+    "clusters": 38,
+    "dup_ai": 8,
     "dup_rules": 10,
     "sent": 7,
     "sent_major": 1,
     "sent_normal": 5,
     "sent_urgent": 1,
-    "signals_new": 97,
-    "skip_editorial": 16,
+    "signals_new": 99,
+    "skip_editorial": 17,
     "skip_geo": 43,
     "skip_old": 10
    }
