@@ -10757,67 +10757,67 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1798757471.7431424,
+   "ok": 1798758086.2951953,
    "zero": 0
   },
   "Bayreuther Tagblatt": {
    "err": 0,
-   "ok": 1798757457.6479158,
+   "ok": 1798758078.2887201,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1798757474.4162393,
+   "ok": 1798758088.804752,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1798757475.4284332,
+   "ok": 1798758089.7356803,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1798757476.5649421,
+   "ok": 1798758090.7972572,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1798757448.8026762,
+   "ok": 1798758066.7401834,
    "zero": 0
   },
   "Google News: Bayreuth": {
-   "err": 0,
+   "err": 1,
    "ok": 1798757448.5634315,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1798757449.6593876,
+   "ok": 1798758067.484751,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
    "err": 0,
-   "ok": 1798757449.380394,
+   "ok": 1798758067.223632,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1798757449.1430783,
+   "ok": 1798758067.0101695,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1798757469.26359,
+   "ok": 1798758084.5958655,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1798757473.4059565,
+   "ok": 1798758087.7564685,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1798757459.5822818,
+   "ok": 1798758079.6567183,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
@@ -10827,67 +10827,67 @@
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1798757450.8039992,
+   "ok": 1798758068.1957831,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1798757466.9803078,
+   "ok": 1798758082.7262142,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1798757478.5717056,
+   "ok": 1798758094.7306104,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1798757452.9413576,
+   "ok": 1798758069.7769144,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1798757477.5731168,
+   "ok": 1798758092.7570877,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1798757479.9420156,
+   "ok": 1798758095.7622833,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1798757481.323928,
+   "ok": 1798758097.1297648,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1798757464.035058,
+   "ok": 1798758080.9386148,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1798757465.3884113,
+   "ok": 1798758081.784403,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1798757456.0246887,
+   "ok": 1798758074.4865746,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1798757453.9731731,
+   "ok": 1798758070.485661,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1798757454.838925,
+   "ok": 1798758070.9982743,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1798757470.0163827,
+   "ok": 1798758085.3418627,
    "zero": 0
   }
  },
@@ -12246,427 +12246,6 @@
   "wiesentbote.de/2026/12/31/winterfuehrung-im-bayreuther-tierpark-roehrensee-2": 1798753271.2904801
  },
  "stats": {
-  "2026-12-18": {
-   "runs": 112,
-   "skipped": [
-    {
-     "reason": "устарело (198 дн.)",
-     "title": "„Eine einmalige Chance“: Das wird jetzt aus dem Alten Bahnhof in Pegnitz"
-    },
-    {
-     "reason": "устарело (17 дн.)",
-     "title": "Pegnitz: Verkehrsstörungen auf der A9 auf Höhe Neudorf heute, am 18.12.2026"
-    },
-    {
-     "reason": "уже прошедшее событие",
-     "title": "Advents-Abendgottesdienst in Schnabelwaid"
-    },
-    {
-     "reason": "только заголовок, без текста",
-     "title": "Jugendhilfe im Kreis Bayreuth wird teurer: Kita-Reform und Familienkrisen treiben Kosten"
-    },
-    {
-     "reason": "только заголовок, без текста",
-     "title": "Führungswechsel bei der Arbeitsagentur Bayreuth Hof"
-    },
-    {
-     "reason": "мелкая новость общины",
-     "title": "Windkraftpläne in Pegnitz ausgebremst: Modellflieger fürchten um ihr Gelände"
-    },
-    {
-     "reason": "устарело (376 дн.)",
-     "title": "Der junge CSU-Mann Maximilian Raimund will 2026 Bürgermeister in Creußen werden"
-    },
-    {
-     "reason": "повтор",
-     "title": "Brand in Pottenstein: Weihnachtsschinken fängt Feuer, Dachkonstruktion in Brand geraten"
-    },
-    {
-     "reason": "повтор: График работы городской администрации Байройта в праздники",
-     "title": "Öffnungszeiten des RW21 zu Weihnachten und Neujahr"
-    },
-    {
-     "reason": "повтор",
-     "title": "Feuer in Pottenstein breitet sich auf Dach eines Nebengebäudes aus"
-    },
-    {
-     "reason": "not_informative",
-     "title": "Rathaus VG am geschlossen"
-    },
-    {
-     "reason": "Советы по садоводству и рукоделию (мастер-класс по созданию мини-елочки), не явл",
-     "title": "Weihnachtsdeko selbst gemacht: Kleines Christbäumchen aus Tannengrün"
-    },
-    {
-     "reason": "только заголовок, без текста",
-     "title": "Low Expectations in Bayreuth"
-    },
-    {
-     "reason": "устарело (1082 дн.)",
-     "title": "FC Augsburg II - SpVgg Bayreuth, 2:0"
-    },
-    {
-     "reason": "только заголовок, без текста",
-     "title": "Taxi Teheran in Bayreuth"
-    },
-    {
-     "reason": "not our district (Landkreis Kulmbach)",
-     "title": "Dorferneuerung Lindau II Gemeinde Trebgast, Landkreis Kulmbach"
-    },
-    {
-     "reason": "обычный прогноз погоды для конкретной общины района, не несет срочной или уникал",
-     "title": "Wetter Mistelgau 14 Tage: Trend für zwei Wochen"
-    },
-    {
-     "reason": "повтор: ",
-     "title": "Rathaus geschlossen am 28.12.+"
-    },
-    {
-     "reason": "мелкая новость общины",
-     "title": "Freizeit Ochsenkopf bereit für die Wintersaison 2026/2027 Neue Ticket-Automaten und ein besonderes Jubiläum Vom Weiterle"
-    },
-    {
-     "reason": "общие административные советы и старые объявления об утилизации отходов",
-     "title": "Silvester-Abfälle richtig entsorgen"
-    },
-    {
-     "reason": "обычное собрание общины в районе, вопросы местного значения",
-     "title": "Bürgerversammlung Speichersdorf: Verkehrsfragen, Flüchtlinge und Dorftreff im Fokus"
-    },
-    {
-     "reason": "устарело (18 дн.)",
-     "title": "Müllkalender 2027"
-    },
-    {
-     "reason": "Поздравления с праздниками от администрации не являются новостью",
-     "title": "Weihnachtsgrüße"
-    },
-    {
-     "reason": "повтор",
-     "title": "Bayreuther Stadtbauhof verkürzt Öffnungszeiten"
-    },
-    {
-     "reason": "Частный юбилей (бриллиантовая свадьба), не влияет на жизнь города",
-     "title": "„Es gibt keinen Zorn bis in die Nacht“: Die Zischows feiern 60 Jahre Ehe in Pottenstein"
-    },
-    {
-     "reason": "повтор",
-     "title": "MpK Bayreuth will gegen Bremerhaven nachlegen"
-    },
-    {
-     "reason": "повтор: Машинист поезда оштрафован за столкновение составов в Байрой",
-     "title": "Zugunfall Bayreuth: Triebwagenführer verurteilt"
-    },
-    {
-     "reason": "повтор",
-     "title": "Digitale Angebote auf dem Vormarsch – Stadtbauhof passt Öffnungszeiten an"
-    },
-    {
-     "reason": "реклама студенческого стартапа",
-     "title": "Bayreuth: Fünf Euro gegen kalte Füße"
-    },
-    {
-     "reason": "повтор: Студенты из Байройта создали набор для утепления квартир",
-     "title": "Bayreuth: Fünf Euro gegen kalte Füße"
-    },
-    {
-     "reason": "Не наш район: событие происходит в Хофе (Hof), а упоминание Байройта касается ли",
-     "title": "Polizei Hof - Führungswechsel bei den Zentralen Einsatzdiensten"
-    },
-    {
-     "reason": "повтор: В Хаинерсройте разыскивают пропавшего 89-летнего пенсионера",
-     "title": "Update zur Vermisstensuche in Heinersreuth"
-    },
-    {
-     "reason": "повтор: ",
-     "title": "Wetter Bad Berneck 14 Tage: Trend für zwei Wochen"
-    },
-    {
-     "reason": "повтор",
-     "title": "Thermengäste erfüllen 80 Wünsche des Frauenhauses Bayreuth"
-    },
-    {
-     "reason": "устарело (239 дн.)",
-     "title": "„Es war uns eine Ehre“: Waischenfeld verabschiedet langjährige Stadträte"
-    },
-    {
-     "reason": "повтор: ",
-     "title": "Thermengäste erfüllen 80 Wünsche des Frauenhauses Bayreuth"
-    },
-    {
-     "reason": "повтор: ",
-     "title": "Drei neue Linearbeschleuniger: Klinikum Bayreuth schließt Modernisierung der Strahlentherapie ab"
-    },
-    {
-     "reason": "только заголовок, без текста",
-     "title": "Bayreuther Gymnasium ist oberfränkischer Spitzenreiter beim Naturschutz"
-    },
-    {
-     "reason": "только заголовок, без текста",
-     "title": "SG Auerbach/Pegnitz empfängt HSG Weidhausen-Ebersdorf - eine vermeintlich klare Sache"
-    },
-    {
-     "reason": "только заголовок, без текста",
-     "title": "Wer tritt bei der SpVgg Bayreuth die Kalemba-Nachfolge an? Einer schweigt, einer winkt ab"
-    },
-    {
-     "reason": "повтор",
-     "title": "Schlägerei in Bayreuth eskaliert: 21-Jähriger attackiert Polizisten"
-    },
-    {
-     "reason": "повтор",
-     "title": "Das Rettungs-Duo ist zurück – und der Aufsichtsrat erklärt die Kehrtwende"
-    },
-    {
-     "reason": "Внутренние кадровые изменения и выборы руководства политического объединения/пар",
-     "title": "Neue Doppelspitze für die Bayreuther Gemeinschaft"
-    },
-    {
-     "reason": "Отчет о прошедшем детском математическом конкурсе, событие локального характера ",
-     "title": "57 junge Mathetalente knobeln beim Wettbewerb „Matheglück“ in der Regierung von Oberfranken"
-    },
-    {
-     "reason": "Прошедшее событие (юбилей отмечали 12 декабря)",
-     "title": "Jubiläum einer Bayreuther Städtepartnerschaft"
-    },
-    {
-     "reason": "второстепенное",
-     "title": "Bundesförderung für die Zither: 18.499 Euro für „Zither goes plugged“"
-    },
-    {
-     "reason": "повтор: ",
-     "title": "Jubiläum einer Bayreuther Städtepartnerschaft"
-    },
-    {
-     "reason": "устаревшая информация (ноябрь 2025 года)",
-     "title": "Amtliche WARNUNG vor GLÄTTE in Teilen Oberfrankens und Mittelfrankens"
-    },
-    {
-     "reason": "прогноз погоды в небольшой общине Мистельгау, не имеет широкой ценности для всег",
-     "title": "Wetter Mistelgau 7 Tage: Vorhersage für die Woche"
-    },
-    {
-     "reason": "только заголовок, без текста",
-     "title": "Bietigheim u. Bayreuth gastieren in der erdgas schwaben arena"
-    },
-    {
-     "reason": "только заголовок, без текста",
-     "title": "Bayreuther Basketballer wollen dritten Saisonsieg nachlegen"
-    },
-    {
-     "reason": "Ложный вызов экстренных служб без происшествия и пострадавших",
-     "title": "Feuerwehreinsatz in Pottenstein endet mit Entwarnung"
-    },
-    {
-     "reason": "повтор: ",
-     "title": "Wetter Pegnitz 14 Tage: Trend für zwei Wochen"
-    }
-   ],
-   "sources": {
-    "BR24 Oberfranken · /nachrichten/oberfranken": {
-     "errors": 0,
-     "found": 23,
-     "new": 1,
-     "runs": 110,
-     "sent": 1
-    },
-    "Bayreuther Tagblatt": {
-     "errors": 0,
-     "found": 10,
-     "new": 9,
-     "runs": 110,
-     "sent": 4
-    },
-    "Gemeinde Eckersdorf · /": {
-     "errors": 0,
-     "found": 2,
-     "new": 0,
-     "runs": 110,
-     "sent": 0
-    },
-    "Gemeinde Heinersreuth · /news/1": {
-     "errors": 0,
-     "found": 19,
-     "new": 1,
-     "runs": 110,
-     "sent": 0
-    },
-    "Gemeinde Mistelgau · /": {
-     "errors": 0,
-     "found": 6,
-     "new": 1,
-     "runs": 110,
-     "sent": 0
-    },
-    "Google News: \"Landkreis Bayreuth\"": {
-     "errors": 4,
-     "found": 21,
-     "last_error": "HTTPError",
-     "new": 0,
-     "runs": 110,
-     "sent": 0
-    },
-    "Google News: Bayreuth": {
-     "errors": 2,
-     "found": 99,
-     "last_error": "HTTPError",
-     "new": 19,
-     "runs": 110,
-     "sent": 2
-    },
-    "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
-     "errors": 4,
-     "found": 28,
-     "last_error": "HTTPError",
-     "new": 1,
-     "runs": 110,
-     "sent": 0
-    },
-    "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
-     "errors": 1,
-     "found": 25,
-     "last_error": "HTTPError",
-     "new": 5,
-     "runs": 110,
-     "sent": 0
-    },
-    "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
-     "errors": 2,
-     "found": 34,
-     "last_error": "HTTPError",
-     "new": 12,
-     "runs": 110,
-     "sent": 1
-    },
-    "KFV Bayreuth · /aktuelles/einsaetze/": {
-     "errors": 0,
-     "found": 10,
-     "new": 0,
-     "runs": 110,
-     "sent": 0
-    },
-    "Klinikum Bayreuth · /aktuell/news": {
-     "errors": 1,
-     "found": 4,
-     "last_error": "ConnectTimeout",
-     "new": 0,
-     "runs": 110,
-     "sent": 0
-    },
-    "Landkreis Bayreuth · /": {
-     "errors": 0,
-     "found": 14,
-     "new": 1,
-     "runs": 110,
-     "sent": 0
-    },
-    "Polizei Oberfranken": {
-     "errors": 3,
-     "found": 20,
-     "last_error": "ReadTimeout",
-     "new": 3,
-     "runs": 110,
-     "sent": 0
-    },
-    "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
-     "errors": 0,
-     "found": 10,
-     "new": 0,
-     "runs": 110,
-     "sent": 0
-    },
-    "Stadt Bad Berneck · /nachrichten": {
-     "errors": 0,
-     "found": 2,
-     "new": 0,
-     "runs": 110,
-     "sent": 0
-    },
-    "Stadt Bayreuth": {
-     "errors": 1,
-     "found": 10,
-     "last_error": "HTTPError",
-     "new": 3,
-     "runs": 110,
-     "sent": 2
-    },
-    "Stadt Creußen · /nachrichten/seite-1": {
-     "errors": 0,
-     "found": 5,
-     "new": 0,
-     "runs": 110,
-     "sent": 0
-    },
-    "Stadt Goldkronach · /news/index.php": {
-     "errors": 0,
-     "found": 8,
-     "new": 4,
-     "runs": 110,
-     "sent": 0
-    },
-    "Stadt Pegnitz · /": {
-     "errors": 0,
-     "found": 17,
-     "new": 0,
-     "runs": 110,
-     "sent": 0
-    },
-    "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
-     "errors": 0,
-     "found": 4,
-     "new": 0,
-     "runs": 110,
-     "sent": 0
-    },
-    "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
-     "errors": 0,
-     "found": 6,
-     "new": 1,
-     "runs": 110,
-     "sent": 1
-    },
-    "TVO": {
-     "errors": 0,
-     "found": 15,
-     "new": 1,
-     "runs": 110,
-     "sent": 0
-    },
-    "Wiesentbote Bayreuth": {
-     "errors": 0,
-     "found": 30,
-     "new": 4,
-     "runs": 110,
-     "sent": 0
-    },
-    "Wiesentbote Landkreis": {
-     "errors": 0,
-     "found": 30,
-     "new": 2,
-     "runs": 110,
-     "sent": 0
-    },
-    "inFranken Bayreuth · /lk/bayreuth/": {
-     "errors": 0,
-     "found": 4,
-     "new": 0,
-     "runs": 110,
-     "sent": 0
-    }
-   },
-   "stages": {
-    "clusters": 54,
-    "dup_ai": 8,
-    "dup_rules": 10,
-    "sent": 9,
-    "sent_major": 1,
-    "sent_normal": 8,
-    "signals_new": 146,
-    "skip_editorial": 29,
-    "skip_geo": 58,
-    "skip_old": 28
-   }
-  },
   "2026-12-19": {
    "runs": 129,
    "skipped": [
@@ -17013,6 +16592,198 @@
     "skip_editorial": 8,
     "skip_geo": 40,
     "skip_old": 10
+   }
+  },
+  "2027-01-01": {
+   "runs": 1,
+   "skipped": [],
+   "sources": {
+    "BR24 Oberfranken · /nachrichten/oberfranken": {
+     "errors": 0,
+     "found": 23,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Bayreuther Tagblatt": {
+     "errors": 0,
+     "found": 10,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Gemeinde Eckersdorf · /": {
+     "errors": 0,
+     "found": 2,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Gemeinde Heinersreuth · /news/1": {
+     "errors": 0,
+     "found": 20,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Gemeinde Mistelgau · /": {
+     "errors": 0,
+     "found": 6,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Google News: \"Landkreis Bayreuth\"": {
+     "errors": 0,
+     "found": 10,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Google News: Bayreuth": {
+     "errors": 1,
+     "found": 0,
+     "last_error": "HTTPError",
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
+     "errors": 0,
+     "found": 21,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
+     "errors": 0,
+     "found": 4,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
+     "errors": 0,
+     "found": 29,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "KFV Bayreuth · /aktuelles/einsaetze/": {
+     "errors": 0,
+     "found": 10,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Klinikum Bayreuth · /aktuell/news": {
+     "errors": 0,
+     "found": 4,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Landkreis Bayreuth · /": {
+     "errors": 0,
+     "found": 14,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Polizei Oberfranken": {
+     "errors": 0,
+     "found": 12,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
+     "errors": 0,
+     "found": 10,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Stadt Bad Berneck · /nachrichten": {
+     "errors": 0,
+     "found": 2,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Stadt Bayreuth": {
+     "errors": 0,
+     "found": 10,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Stadt Creußen · /nachrichten/seite-1": {
+     "errors": 0,
+     "found": 5,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Stadt Goldkronach · /news/index.php": {
+     "errors": 0,
+     "found": 8,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Stadt Pegnitz · /": {
+     "errors": 0,
+     "found": 17,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
+     "errors": 0,
+     "found": 3,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
+     "errors": 0,
+     "found": 6,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "TVO": {
+     "errors": 0,
+     "found": 15,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Wiesentbote Bayreuth": {
+     "errors": 0,
+     "found": 30,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "Wiesentbote Landkreis": {
+     "errors": 0,
+     "found": 30,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    },
+    "inFranken Bayreuth · /lk/bayreuth/": {
+     "errors": 0,
+     "found": 3,
+     "new": 0,
+     "runs": 1,
+     "sent": 0
+    }
+   },
+   "stages": {
+    "clusters": 0
    }
   }
  },
