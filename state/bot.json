@@ -6146,24 +6146,6 @@
    ]
   },
   {
-   "id": "e00e597e81bd",
-   "status": "duplicate",
-   "title_de": "+UPDATE+ Heinersreuth: Suche nach vermisstem 89-Jährigen geht weiter",
-   "tokens": [
-    "geht",
-    "heinersreuth",
-    "jahrigen",
-    "suche",
-    "vermisstem",
-    "weiter"
-   ],
-   "ts": 1797940887.0709944,
-   "urls": [
-    "https://news.google.com/rss/articles/CBMimAFBVV95cUxQOWM4YUZEN0dZS09VN3l1am9qa1B5Tk5vbHY3VW5Pc2YzVzNFcEpOZjR0cWhWa1U0TzQ1andHRzgzMzR5eXB6VklKUzFmbHNYMXlxVzkyWUoxcEpZS2owT1hqelVDTkxiSFZ6VFhKNzA1NkE4eGRhSkE0YWZtTWZRWUgzbDlOY3Rwd0hqd2hNSFN3RkxBeDlFeg?oc=5",
-    "https://www.tvo.de/update-heinersreuth-suche-nach-vermisstem-89-jaehrigen-geht-weiter-847406/"
-   ]
-  },
-  {
    "id": "72fad540cdce",
    "status": "skipped",
    "title_de": "Immer mehr E-Autos in Pegnitz und im Landkreis: Reichen die Ladesäulen noch aus?",
@@ -10793,7 +10775,8 @@
    "ts": 1798795878.89993,
    "urls": [
     "https://www.bayreuther-tagblatt.de/nachrichten-meldungen-news/fitnessstudio-evakuiert-motorrad-geloescht-hier-war-die-bayreuther-feuerwehr-silvester-im-einsatz/",
-    "https://news.google.com/rss/articles/CBMi8gFBVV95cUxQNG9YS0V0cC10OGtuSHNwWkpYVy1ZeEZsTU9TNWVSVkM2QTRDN1hQeVEtR0h6SDdyWlE0MTJhR2x3cXl4dDR4c0J4aG1XVDhnN2hhV1otUXJQUFNMNEJpRG9oYmU0SFhzS1ZxNHhzX1VndEFSMi1lXzM0ZngzY3VIempoMUlOVm8wY2NJYkszcHAxUlNEV2w1UnFWb09icnVBN1MtU2U0RE10dkxGb1ZVMlZtRTA3eUd0TEU5bVJrT1kwSlVpdXZKVlFkcHdyQWVPWnNWNWhvM1N2OEJ1emNSSVFRZGhwdHRWcGNxUHZUelZ3UQ?oc=5"
+    "https://news.google.com/rss/articles/CBMi8gFBVV95cUxQNG9YS0V0cC10OGtuSHNwWkpYVy1ZeEZsTU9TNWVSVkM2QTRDN1hQeVEtR0h6SDdyWlE0MTJhR2x3cXl4dDR4c0J4aG1XVDhnN2hhV1otUXJQUFNMNEJpRG9oYmU0SFhzS1ZxNHhzX1VndEFSMi1lXzM0ZngzY3VIempoMUlOVm8wY2NJYkszcHAxUlNEV2w1UnFWb09icnVBN1MtU2U0RE10dkxGb1ZVMlZtRTA3eUd0TEU5bVJrT1kwSlVpdXZKVlFkcHdyQWVPWnNWNWhvM1N2OEJ1emNSSVFRZGhwdHRWcGNxUHZUelZ3UQ?oc=5",
+    "https://www.tvo.de/neun-einsaetze-in-der-silvesternacht-feuerwehr-bayreuth-zieht-bilanz-850196/"
    ]
   },
   {
@@ -10872,6 +10855,23 @@
    "urls": [
     "https://www.kfv-bayreuth.de/2027/01/ruhige-silvesternacht-fuer-die-feuerwehren-im-landkreis-bayreuth/"
    ]
+  },
+  {
+   "id": "45cac4d51819",
+   "status": "duplicate",
+   "title_de": "Neun Einsätze in der Silvesternacht: Feuerwehr Bayreuth zieht Bilanz",
+   "tokens": [
+    "bilanz",
+    "einsatze",
+    "feuerwehr",
+    "neun",
+    "silvesternacht",
+    "zieht"
+   ],
+   "ts": 1798805485.234567,
+   "urls": [
+    "https://www.tvo.de/neun-einsaetze-in-der-silvesternacht-feuerwehr-bayreuth-zieht-bilanz-850196/"
+   ]
   }
  ],
  "flags": {
@@ -10883,67 +10883,67 @@
  "health": {
   "BR24 Oberfranken · /nachrichten/oberfranken": {
    "err": 0,
-   "ok": 1798804280.3337896,
+   "ok": 1798805472.1466858,
    "zero": 0
   },
   "Bayreuther Tagblatt": {
    "err": 0,
-   "ok": 1798804272.6453657,
+   "ok": 1798805459.225744,
    "zero": 0
   },
   "Gemeinde Eckersdorf · /": {
    "err": 0,
-   "ok": 1798804282.6119776,
+   "ok": 1798805474.7801673,
    "zero": 0
   },
   "Gemeinde Heinersreuth · /news/1": {
    "err": 0,
-   "ok": 1798804283.555222,
+   "ok": 1798805476.014834,
    "zero": 0
   },
   "Gemeinde Mistelgau · /": {
    "err": 0,
-   "ok": 1798804284.6785853,
+   "ok": 1798805477.1262631,
    "zero": 0
   },
   "Google News: \"Landkreis Bayreuth\"": {
    "err": 0,
-   "ok": 1798804264.3781624,
+   "ok": 1798805449.88479,
    "zero": 0
   },
   "Google News: Bayreuth": {
    "err": 0,
-   "ok": 1798804264.1758559,
+   "ok": 1798805449.6735678,
    "zero": 0
   },
   "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
    "err": 0,
-   "ok": 1798804265.345767,
+   "ok": 1798805450.684027,
    "zero": 0
   },
   "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
-   "err": 1,
-   "ok": 1798803653.558243,
+   "err": 0,
+   "ok": 1798805450.4350247,
    "zero": 0
   },
   "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
    "err": 0,
-   "ok": 1798804264.6466014,
+   "ok": 1798805450.1978338,
    "zero": 0
   },
   "KFV Bayreuth · /aktuelles/einsaetze/": {
    "err": 0,
-   "ok": 1798804278.7553794,
+   "ok": 1798805469.92551,
    "zero": 0
   },
   "Klinikum Bayreuth · /aktuell/news": {
    "err": 0,
-   "ok": 1798804281.7195761,
+   "ok": 1798805473.8142488,
    "zero": 0
   },
   "Landkreis Bayreuth · /": {
    "err": 0,
-   "ok": 1798804273.9939551,
+   "ok": 1798805460.872842,
    "zero": 0
   },
   "Nordbayerischer Kurier · /": {
@@ -10953,67 +10953,67 @@
   },
   "Polizei Oberfranken": {
    "err": 0,
-   "ok": 1798804266.2364736,
+   "ok": 1798805452.0431578,
    "zero": 0
   },
   "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
    "err": 0,
-   "ok": 1798804276.9014664,
+   "ok": 1798805467.722383,
    "zero": 0
   },
   "Stadt Bad Berneck · /nachrichten": {
    "err": 0,
-   "ok": 1798804286.990783,
+   "ok": 1798805479.15484,
    "zero": 0
   },
   "Stadt Bayreuth": {
    "err": 0,
-   "ok": 1798804268.9108882,
+   "ok": 1798805454.5374725,
    "zero": 0
   },
   "Stadt Creußen · /nachrichten/seite-1": {
    "err": 0,
-   "ok": 1798804285.7803938,
+   "ok": 1798805478.1347198,
    "zero": 0
   },
   "Stadt Goldkronach · /news/index.php": {
    "err": 0,
-   "ok": 1798804287.9806213,
+   "ok": 1798805480.395083,
    "zero": 0
   },
   "Stadt Pegnitz · /": {
    "err": 0,
-   "ok": 1798804289.2661128,
+   "ok": 1798805481.7336133,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
    "err": 0,
-   "ok": 1798804275.2706919,
+   "ok": 1798805465.2826,
    "zero": 0
   },
   "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
    "err": 0,
-   "ok": 1798804276.134615,
+   "ok": 1798805466.605675,
    "zero": 0
   },
   "TVO": {
    "err": 0,
-   "ok": 1798804271.056863,
+   "ok": 1798805457.590658,
    "zero": 0
   },
   "Wiesentbote Bayreuth": {
    "err": 0,
-   "ok": 1798804269.42924,
+   "ok": 1798805455.4094594,
    "zero": 0
   },
   "Wiesentbote Landkreis": {
    "err": 0,
-   "ok": 1798804269.947995,
+   "ok": 1798805456.2457488,
    "zero": 0
   },
   "inFranken Bayreuth · /lk/bayreuth/": {
    "err": 0,
-   "ok": 1798804279.4295874,
+   "ok": 1798805470.6666708,
    "zero": 0
   }
  },
@@ -11367,6 +11367,7 @@
   "gn:CBMifEFVX3lxTE1jcFFfTlBFSXFPdXktR1pCTkZBM3h1VENub0l3UHJGbk1kcy1mQTdqV19TODFydDJneFVjNG05UjhnRmVJbGlwdlBMMEV1MWdrX3dKeFJFZzlCMW1vZDN6eDBqU2dwT3lBa2JMUTJGUW5pdGlBcnVXVHBjQkg": 1797667270.736748,
   "gn:CBMifEFVX3lxTE5oWkxSTFpaeS1LUndjcExkc2NlZ1dpaExvSDlZQnJ6Nk9SU2xXQ0NnRkpqbnhxZ1JKa2k3UTM1SHhBeHBGdHluYVBDWGQ1UGk0NVBGUTR6Y0NheWw2Yzk2dkRVZDJEZlJrUDRiYnBITHMtWHhEMEI5bTZEWFc": 1798196475.58622,
   "gn:CBMifEFVX3lxTE9NQ0dYLWFpX0l3MXhLVzdNR3hCOFdhR2hKYzByb25HNzNNQkxielJiTEM1bVpwbkhvRGhTRTktaTJ0V2NDWkpva0dtc1pXR0lmSXBqbDhLZTl2LWlGZUoxeWNYdGMwU2pISFhfUmxBT0hPVk5BRFZJRERUQXM": 1798789865.6047952,
+  "gn:CBMifEFVX3lxTFAyU09TRDZVVVJ4QklZOXpneDhLb1FBNVZMa2NOV3ZIbkNJYVZuVjAwTmN3X2ExTmdoYWM1ODhqT2VaN05LeFVOM25vSmlXaXlBemlxWGhJbTdUVnNWbS1yMXNTMl9YWUpJWC00WTRKZm94WW1tSVhiTHJuYWc": 1798805481.7336652,
   "gn:CBMifkFVX3lxTE1RZ2plRFI2M2RhajVUd1pFb29jelRvODJZOVhUVUt5TXlYRWFwT3BxZlZCQ3h4MmJPX2dsX1JWMTNVcWNlTlI0aWFfZVY0Qjc4ZHVNdWk5UklOeGJYV19vaGowekI4QVlqTUcxRnBZNjNRcGRBQjd5VjdrMnh0UQ": 1797936679.3896601,
   "gn:CBMifkFVX3lxTE1aU0t3OVBWa2RCRTNNYTFCSHJYZ3kxU1gtRDhmVmhJd0pIQU12UkgzSlFrZ2lCLS1sbm9JREltTk03Mkh0Qmo2Wk9nSllQSE1pcXVkVmlQeXl0VVdWSEdNUVdBLWNMbVAwTmRuRHdRMlA3ekpFdWk1YmZFS2NMQQ": 1798738267.0939116,
   "gn:CBMifkFVX3lxTE54SVpsNkxfT0FNbDN4Z1EyRXlIV2hrdVV0YjhzcDhWTGtGXzhiN2RwYTdTOXMzLTU5SjM1Mnd0RXFxempyd2xSSmdZV1FuR3lEZnVBWnZITDRKY0g0VTRDNVd0QVZQcXdXTzNzdXpQUV96dU1TNlM0NXdKTnNpUQ": 1797851447.4605255,
@@ -12139,7 +12140,6 @@
   "pegnitz.de/aktuelles/veranstaltungskalender/2027/ladiesbeautytime-damensauna.html": 1798300869.3250942,
   "pegnitz.de/aktuelles/veranstaltungskalender/2027/second-hand-basar-troschenreuth.html": 1797961866.9318926,
   "pegnitz.de/aktuelles/veranstaltungskalender/2027/staerke-antrinken.html": 1797791474.0292988,
-  "polizei.bayern.de/aktuelles/pressemitteilungen/113053/index.html": 1797595272.8791506,
   "polizei.bayern.de/aktuelles/pressemitteilungen/113105/index.html": 1797769278.971735,
   "polizei.bayern.de/aktuelles/pressemitteilungen/113107/index.html": 1797770471.4765623,
   "polizei.bayern.de/aktuelles/pressemitteilungen/113108/index.html": 1797771041.696193,
@@ -12210,6 +12210,7 @@
   "tvo.de/basketball-proa-luis-wulff-bleibt-bis-saisonende-in-bayreuth-850085": 1798762268.2568398,
   "tvo.de/bayreuth-66-jaehriger-tritt-frau-im-regionalzug-couragierte-reisende-greift-ein-847706": 1797952271.2427971,
   "tvo.de/bayreuth-boellerexplosion-am-zoh-verletzt-16-jaehrige-849299": 1798561281.0373945,
+  "tvo.de/beamte-in-hof-knapp-verfehlt-17-jaehriger-schiesst-silvesterrakete-auf-polizisten-850205": 1798805481.7336652,
   "tvo.de/betrueger-schlagen-in-bindlach-zu-edelmetalle-im-wert-von-ueber-250-000-euro-erbeutet-848150": 1798029075.3629057,
   "tvo.de/betrug-in-bayreuth-senior-uebergibt-goldmuenzen-im-wert-von-ueber-100-000-euro-847271": 1797934273.1692777,
   "tvo.de/beutezug-in-goldkronach-einbrecher-raeumen-haus-leer-849128": 1798543868.8672526,
@@ -12259,6 +12260,7 @@
   "tvo.de/nach-kindesentfuehrung-in-bayreuth-41-jaehriger-festgenommen-vater-und-sohn-in-griechenland-846779": 1797847882.362746,
   "tvo.de/nach-spielabbruch-selber-woelfe-gewinnen-nachtraeglich-gegen-deggendorf-847262": 1797930672.9062562,
   "tvo.de/nasse-weihnachten-in-rattelsdorf-die-itz-tritt-ueber-die-ufer-848645": 1798212680.757938,
+  "tvo.de/neun-einsaetze-in-der-silvesternacht-feuerwehr-bayreuth-zieht-bilanz-850196": 1798805481.7336652,
   "tvo.de/nur-ein-punkt-selber-woelfe-verlieren-im-penaltyschiessen-847916": 1798017068.1890857,
   "tvo.de/pkw-ueberschlaegt-sich-bei-regnitzlosau-autofahrer-schwer-verletzt-849092": 1798532209.187035,
   "tvo.de/plech-15-verletzte-nach-brand-in-metzgerei-848399": 1798038670.6147144,
@@ -16694,7 +16696,7 @@
    }
   },
   "2027-01-01": {
-   "runs": 63,
+   "runs": 64,
    "skipped": [
     {
      "reason": "только заголовок, без текста",
@@ -16779,6 +16781,10 @@
     {
      "reason": "повтор: Городской чемпионат по зальному футболу в Байройте 2027",
      "title": "Bayreuther Stadtmeisterschaft 2027: Titelverteidiger hofft, Altstädter powern"
+    },
+    {
+     "reason": "повтор",
+     "title": "Neun Einsätze in der Silvesternacht: Feuerwehr Bayreuth zieht Bilanz"
     }
    ],
    "sources": {
@@ -16786,35 +16792,35 @@
      "errors": 0,
      "found": 23,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Bayreuther Tagblatt": {
      "errors": 0,
      "found": 10,
      "new": 1,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Gemeinde Eckersdorf · /": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Gemeinde Heinersreuth · /news/1": {
      "errors": 0,
      "found": 20,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Gemeinde Mistelgau · /": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Google News: \"Landkreis Bayreuth\"": {
@@ -16822,7 +16828,7 @@
      "found": 10,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Google News: Bayreuth": {
@@ -16830,7 +16836,7 @@
      "found": 32,
      "last_error": "HTTPError",
      "new": 13,
-     "runs": 62,
+     "runs": 63,
      "sent": 1
     },
     "Google News: Bayreuth Polizei OR Feuerwehr OR Unfall ": {
@@ -16838,7 +16844,7 @@
      "found": 22,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Google News: Eckersdorf OR Heinersreuth OR Goldkronac": {
@@ -16846,7 +16852,7 @@
      "found": 4,
      "last_error": "HTTPError",
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Google News: Pegnitz OR Creußen OR Bindlach OR Weiden": {
@@ -16854,133 +16860,133 @@
      "found": 30,
      "last_error": "HTTPError",
      "new": 2,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "KFV Bayreuth · /aktuelles/einsaetze/": {
      "errors": 0,
      "found": 10,
      "new": 1,
-     "runs": 62,
+     "runs": 63,
      "sent": 1
     },
     "Klinikum Bayreuth · /aktuell/news": {
      "errors": 0,
      "found": 4,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Landkreis Bayreuth · /": {
      "errors": 0,
      "found": 14,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Polizei Oberfranken": {
      "errors": 0,
      "found": 14,
      "new": 2,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Staatliches Bauamt Bayreuth · /service/medien/pressemitteilu": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Stadt Bad Berneck · /nachrichten": {
      "errors": 0,
      "found": 2,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Stadt Bayreuth": {
      "errors": 0,
      "found": 10,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Stadt Creußen · /nachrichten/seite-1": {
      "errors": 0,
      "found": 5,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Stadt Goldkronach · /news/index.php": {
      "errors": 0,
      "found": 8,
      "new": 3,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Stadt Pegnitz · /": {
      "errors": 0,
      "found": 17,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /bus-parken/fahrplanaenderunge": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "Stadtwerke Bayreuth · /unternehmen/presse/pressemeld": {
      "errors": 0,
      "found": 6,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "TVO": {
      "errors": 1,
      "found": 15,
      "last_error": "ReadTimeout",
-     "new": 1,
-     "runs": 62,
+     "new": 2,
+     "runs": 63,
      "sent": 0
     },
     "Wiesentbote Bayreuth": {
      "errors": 0,
      "found": 30,
      "new": 3,
-     "runs": 62,
+     "runs": 63,
      "sent": 1
     },
     "Wiesentbote Landkreis": {
      "errors": 0,
      "found": 30,
      "new": 1,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     },
     "inFranken Bayreuth · /lk/bayreuth/": {
      "errors": 0,
      "found": 3,
      "new": 0,
-     "runs": 62,
+     "runs": 63,
      "sent": 0
     }
    },
    "stages": {
-    "clusters": 16,
-    "dup_ai": 1,
+    "clusters": 17,
+    "dup_ai": 2,
     "dup_rules": 9,
     "sent": 3,
     "sent_normal": 3,
-    "signals_new": 56,
+    "signals_new": 59,
     "skip_editorial": 9,
-    "skip_geo": 23,
-    "skip_old": 9
+    "skip_geo": 24,
+    "skip_old": 10
    }
   }
  },
